@@ -124,7 +124,7 @@ export const DLG5 = {
     { if: '!flag:w_read_pup', s: 'n', t: 'Sirius reads it twice. Then he puts two fingers in his mouth, the way he never learned to, and whistles. It comes out perfectly.' },
     { if: '!flag:w_read_pup', s: 'n', t: 'The dog is on his feet before the note has finished.' },
     { if: '!flag:w_read_pup', s: 'capella', t: 'Sirius. You can\'t whistle. You\'ve never been able to whistle. You tried at my wedding and the band stopped.' },
-    { if: '!flag:w_read_pup', s: 'sirius', t: 'I know.', fx: [['flag', 'w_read_pup'], ['residue', 'whistle', 'Sirius can whistle now. He doesn\'t know who taught him.']] },
+    { if: '!flag:w_read_pup', s: 'sirius', t: 'I know.', fx: [['flag', 'w_read_pup'], ['residue', 'whistle', 'Sirius can whistle now. He doesn\'t know who taught him.']], end: true },
     { if: 'flag:w_read_pup', s: 'n', t: 'The plaque has not changed. Sirius reads it again anyway.' },
   ],
   w_gomeisa: [
