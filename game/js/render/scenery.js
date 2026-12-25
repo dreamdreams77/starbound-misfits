@@ -2,7 +2,7 @@
 // great gears and the skyline beyond. Everything is collected into per-material bags and baked into a
 // handful of meshes per 26 m block, so a dense street costs about as many draw calls as a bare one.
 import * as THREE from 'three';
-import { E } from './engine.js';
+import { E, seeThrough } from './engine.js';
 import { matFor } from './textures.js';
 import { Bag, gearGeo } from './sculpt.js';
 
@@ -38,6 +38,7 @@ export function sceneMat(cls) {
   else if (cls === 'halo') m = new THREE.MeshBasicMaterial({ map: haloTexture(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   else if (cls === 'plasma') m = new THREE.ShaderMaterial({ ...PLASMA, uniforms: { t: clock }, vertexColors: true, toneMapped: false });
   else m = matFor({ plate: 'plate', wood: 'planks', bark: 'bark', brass: 'brass', stone: 'ashlar', brick: 'brick', slab: 'concrete' }[cls], 1, 1, { vertexColors: true });
+  if (cls === 'bark') seeThrough(m);
   m.userData.shared = true; mats.set(cls, m); return m;
 }
 // Texture coordinates by the way each face points, in metres, so nothing is ever stretched.

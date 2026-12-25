@@ -88,6 +88,8 @@ export const TANNOY = {
   coalsack_wood: ['A small brass plaque', [
     'Here stands the life in which he took the other job. He\'d have been hit by the same tram.',
     'Here stands the life in which she said what she thought at the wedding. It is a short tree.',
+    'Here stands the life in which he invented a better umbrella. He left it on a bus.',
+    'Here stands the life in which they both rang at the same time, and it was engaged.',
     'Here stands the life in which he learned the cello. The neighbouring trees have asked to be moved.',
   ]],
   deleted_library: ['Library notice', [
@@ -171,6 +173,10 @@ export const QUIPS = {
     start: ['You weren\'t here. Hold still.', 'You are about to be struck from the record. It\'s more of a thump.'],
     kill: ['I\'d like that taken out of the minutes.', 'This never happened. Please.', 'I can\'t feel my footnotes.'],
   },
+  pruner: {
+    start: ['Hard hats on. Yours will be extra.', 'Mind the roots. They were somebody\'s.'],
+    kill: ['Timber. Sorry. Habit.', 'I only ever wanted to do hedges.', 'Put me somewhere with a bit of light.'],
+  },
   acolyte: {
     start: ['This won\'t hurt. That is the entire idea.', 'You poor things. You still know each other\'s names.'],
     kill: ['Oh. There it is. I\'d forgotten that one.', 'I had a sister. I had a sister!', 'It\'s so loud. Was it always this loud?'],
@@ -186,6 +192,9 @@ export const QUIPS = {
 };
 // fights that are allowed to be sad
 export const STRAIGHT = new Set(['keeper', 'polaris', 'polaris_final', 'maia', 'achernar']);
+
+// nobody jokes about beating these
+export const HUSHED = new Set(['shade']);
 
 export const CERTIFICATE = [
   'Cause of incident: "Overconfidence". It has been underlined.',

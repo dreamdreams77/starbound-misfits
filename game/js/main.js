@@ -25,7 +25,7 @@ import * as CB from './game/combat.js';
 import { UI } from './game/ui.js';
 import { runScene, cond, applyFx } from './game/scenes.js';
 import { rollDie } from './game/die.js';
-import { TANNOY, QUIPS, STRAIGHT, CERTIFICATE } from './data/wit.js';
+import { TANNOY, QUIPS, STRAIGHT, HUSHED, CERTIFICATE } from './data/wit.js';
 
 const G = {
   mode: 'title', world: null, areaId: null, party: {}, leader: null, npcs: [], temps: [], paused: false, busy: false, t: 0,
@@ -752,11 +752,12 @@ function fresh(list) { const l = (list || []).filter(t => !said.has(t)); if (!l.
 function tannoy(dt) { // only while the player is wandering with nothing else on screen, and never the same line twice in a sitting
   const set = (G.areaId === 'penumbra_hospice' && S.flag('engine_done') && TANNOY.hospice_after) || TANNOY[G.areaId] || (G.areaId?.startsWith('kiln') ? S.flag('alcyone_done') ? TANNOY.kiln_after : TANNOY.kiln : null);
   if (!set || G.busy || G.radio < RADIO.length && !$('radio-sub').classList.contains('hidden') || !$('menu').classList.contains('hidden')) return;
+  if (G.areaId === 'coalsack_wood' && dist(G.leader.pos.x, G.leader.pos.z, 0, -8) < 15) return; // quiet by the boy's tree
   if ((tannoyT -= dt) > 0) return; tannoyT = 38 + Math.random() * 22;
   const t = fresh(set[1]); if (t) { sfx('static'); UI.aside(set[0], t); }
 }
 bus.on('quip', ({ kind, who, foe }) => {
-  const C = CB.C; if (G.simulating || C.lesson || !$('lesson').classList.contains('hidden') || C.enemies.some(e => STRAIGHT.has(e.type))) return;
+  const C = CB.C; if (HUSHED.has(foe) || G.simulating || C.lesson || !$('lesson').classList.contains('hidden') || C.enemies.some(e => STRAIGHT.has(e.type))) return;
   if (kind !== 'start' && (G.t - quipAt < 10 || Math.random() < 0.45)) return;
   const foeTalks = !!QUIPS[foe] && Math.random() < 0.5, id = foeTalks ? foe : who, t = fresh(QUIPS[id]?.[kind]); if (!t) return;
   quipAt = G.t; UI.aside(foeTalks ? ENEMIES[foe].name : id === 'gomeisa' ? '' : CHARS[id].name, t);
