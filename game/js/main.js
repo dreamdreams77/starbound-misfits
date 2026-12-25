@@ -43,7 +43,7 @@ async function boot() {
   for (const b of document.querySelectorAll('[data-icon]')) b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon));
   initEngine($('view'), qualityFor(S.options));
   initInput($('view'));
-  UI.bind(G, CB.C, { statsFor: CB.statsFor, synergyOf: CB.synergyOf, currentTarget: CB.currentTarget, skillFx: CB.skillFx, nearCover: CB.nearCover, portrait: id => portraitFor(id, E.renderer) });
+  UI.bind(G, CB.C, { statsFor: CB.statsFor, synergyOf: CB.synergyOf, currentTarget: CB.currentTarget, skillFx: CB.skillFx, nearCover: CB.nearCover, endLesson: CB.endLesson, portrait: id => portraitFor(id, E.renderer) });
   try { await document.fonts?.ready; } catch {}
   await preloadFaces();
   $('load-progress').textContent = 'The Terminal is open. Mind the gap.';
@@ -138,7 +138,7 @@ function loadArea(id, spawnKey = 'start', titleOnly = false) {
   refreshNpcs();
   if (!titleOnly) {
     UI.hudArea(def.name, def.chapter || 1); music(def.music || 'concourse'); if (!S.flag('visited_' + id)) S.setFlag('visited_' + id, true, 'visit'); UI.objective(S.meta.objective || '');
-    if (id !== 'freight_prologue') { S.meta.pos = null; S.autosave(); }
+    if (id !== 'freight_prologue') { S.meta.pos = null; S.autosave(); savedLog = S.log.length; savedAt = G.t; settled = 0; }
   }
   G.exitCooldown = 1;
 }
@@ -356,7 +356,7 @@ function loop(now) {
   if (G.mode !== 'title' && !G.paused) S.meta.playtime += dt;
   if (I.pressed('menu') && (G.mode === 'explore') && !G.busy) { if (!$('menu').classList.contains('hidden')) UI.closeMenu(); else if (!G.paused) UI.openMenu('items'); }
   if (!G.paused && G.world) {
-    if (G.mode === 'explore') explore(dt);
+    if (G.mode === 'explore') { explore(dt); autoKeep(dt); }
     else if (G.mode === 'combat') combat(dt);
     else if (G.mode === 'title') { E.cam.yaw += dt * 0.04; }
     for (const n of G.npcs) n.actor.update(dt, G.world, G.leader?.pos);
@@ -744,6 +744,18 @@ function combat(dt) {
 function thumb() {
   try { render(G.t); const c = document.createElement('canvas'); c.width = 160; c.height = 90; c.getContext('2d').drawImage(E.renderer.domElement, 0, 0, 160, 90); return c.toDataURL('image/jpeg', 0.6); } catch { return null; }
 }
+// Progress inside an area is kept too: once the player has control again after a fight, scene or pick-up, and when the page is put away.
+let settled = 0, savedLog = -1, savedAt = 0;
+const canKeep = () => G.mode === 'explore' && !G.busy && !G.paused && !combatDone && G.leader && !G.leader.air && G.areaId !== 'freight_prologue' && $('menu').classList.contains('hidden') && $('dialogue').classList.contains('hidden') && $('title').classList.contains('hidden');
+function keep(quiet) {
+  const L = G.leader; S.meta.pos = { x: L.pos.x, y: L.pos.y, z: L.pos.z, rot: L.rot }; S.meta.active = L.id; if (!quiet) S.meta.thumb = thumb();
+  savedLog = S.log.length; savedAt = G.t; if (S.autosave() && !quiet) UI.saved();
+}
+function autoKeep(dt) {
+  if (!canKeep()) { settled = 0; return; }
+  settled += dt; if (settled > 1.5 && S.log.length !== savedLog && G.t - savedAt > 15) keep();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && settled > 1 && canKeep()) keep(true); });
 function saveTo(slot) {
   S.meta.pos = { x: G.leader.pos.x, y: G.leader.pos.y, z: G.leader.pos.z, rot: G.leader.rot }; S.meta.thumb = thumb(); S.meta.active = G.leader.id;
   if (S.writeSlot(slot, 'Entry')) { UI.toast('Written in the Ledger.', 'good'); sfx('stamp'); } else UI.toast('The Ledger is full. Strike something out.', 'red');

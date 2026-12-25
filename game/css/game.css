@@ -424,3 +424,30 @@ body.touch #target:not(.open) .rw:nth-of-type(n+6){display:none}
   body.touch:not(.in-combat) #stick-zone #stick{top:calc(100% - 118px)}
   body.touch #prompt{bottom:84px}
 }
+/* the guided first fight, and the autosave note */
+#lesson{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));box-sizing:border-box;padding:10px 14px 12px;background:#0b0d10f0;border:1px solid var(--brass2);border-left:4px solid #6ff3ff;border-radius:4px;pointer-events:none;z-index:6;font-family:var(--ui)}
+#lesson h4{margin:0 0 2px;font-size:19px;line-height:1.2;color:#f1dcaa;display:flex;justify-content:space-between;align-items:baseline}
+#lesson h4 i{margin-right:auto;font-style:normal;font-size:13px;color:#b9ad90}
+#lesson p{margin:0;font-size:16px;line-height:1.35;color:#efe9da}
+#lesson p b{color:#6ff3ff}
+#lesson button{pointer-events:auto;margin:6px 0 -6px -8px;padding:8px;min-height:0;background:none;border:0;box-shadow:none;color:#b9ad90;font:500 14px var(--ui);text-decoration:underline;text-transform:none;letter-spacing:0}
+#lesson.done{border-left-color:#9be27a}
+#lesson.done h4::after{content:'Done';margin-left:auto;font-size:15px;color:#9be27a}#lesson.done h4 i,#lesson.done button{display:none}
+.teach{animation:teach 1.1s ease-in-out infinite;outline:2px solid #6ff3ff;outline-offset:1px}
+#stick.teach{border-radius:50%}
+.teach-now .teach{animation:none;outline:4px solid #fff;filter:brightness(1.9)}
+@keyframes teach{50%{outline-color:#6ff3ff30}}
+#saved{position:absolute;left:50%;top:14px;transform:translateX(-50%);font:500 14px var(--ui);color:#e6d9b8;background:#0b0d10d0;padding:3px 10px;border-radius:3px;pointer-events:none;opacity:0}
+#saved.go{animation:saved 2.4s ease-out}
+@keyframes saved{12%,70%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.teach{animation:none}}
+@media (max-width:640px) and (orientation:portrait){body.touch #lesson{top:160px;padding:8px 12px}body.touch #saved{top:64px}}
+@media (max-height:480px){#lesson{top:96px;padding:6px 12px}#lesson p{font-size:14px}}
+/* the ledger and options open from the title screen, so they sit above it */
+#ledger,#options{z-index:35}
+/* the lesson takes the enemy panel's place on a phone, so it never covers the fight */
+body.lesson-on #target{display:none}
+#lesson h4 button{margin:-6px -6px -6px auto}
+#lesson h4 i{margin-left:10px}
+@media (max-width:640px) and (orientation:portrait){body.touch #lesson{top:54px}body.touch.in-combat.lesson-on #party{top:172px}}
+@media (max-height:480px){body.lesson-on:has(#lesson-skip) #ribbon{visibility:hidden}body.lesson-on #lesson:has(#lesson-skip){top:8px}}

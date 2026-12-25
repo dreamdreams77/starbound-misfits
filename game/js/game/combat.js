@@ -16,6 +16,7 @@ import { sfx, music, intensity } from '../core/audio.js';
 import { I } from '../core/input.js';
 import { clamp, dist, angTo, wrapAng, rng, bus } from '../core/util.js';
 import { UI } from './ui.js';
+import { sparks, tickSparks, clearSparks } from '../render/sparks.js';
 
 export const BOSS = { hp: 4.2, dmg: 1.55 };
 // ordinary fights: tuned with the same simulator (see the design document's playtest section)
@@ -100,7 +101,7 @@ export function startCombat(encId, world, leader, followers, center) {
   showGrid(true);
   if (!C.light) { C.light = new THREE.PointLight(0xe8e0c8, 0, 46, 1.2); E.scene.add(C.light); }
   C.light.position.set(cx, (C.party[0]?.pos.y || 0) + 11, cz); C.light.intensity = 22; if (C.light.parent !== E.scene) E.scene.add(C.light);
-  if (enc.tutorial && !S.flag('tut_combat')) UI.tutorial();
+  C.stopT = 0; C.lesson = null; if (enc.tutorial && !S.flag('tut_combat')) setLesson('move');
   bus.emit('combat-start', encId);
 }
 
@@ -110,6 +111,36 @@ function prepFighter(p) {
   p.hp = saved.hp > 0 ? Math.min(saved.hp, st.maxHp) : Math.round(st.maxHp * 0.4);
   p.ap = 3; p.status = {}; p.stagger = 0; p.invuln = 0; p.dead = p.hp <= 0; p.hpHist = []; p.shield = 0;
   p.cdHeavy = 0; p.cdDodge = 0; p.isParty = true; p.speed = p.id === 'gomeisa' ? 5.4 : 4.4; p.ember = 0; p.pressure = 0; p.usedPlace = false; p.freeDodgeCd = 0;
+}
+
+// ---------- the guided first fight: one move at a time, and it waits for the player ----------
+const LESSON = ['move', 'attack', 'guard', 'art1'];
+function setLesson(step) {
+  C.lesson = { step, t: C.t, walked: 0 };
+  for (const e of C.enemies) { e.stagger = 0; if (step !== 'guard' && e.next) { e.next = null; removeTele(e); } }
+  UI.lesson(step);
+}
+function learned(step) {
+  const l = C.lesson; if (l?.step !== step || l.done) return;
+  l.done = true; sfx('perfect'); UI.lessonDone();
+  later(() => { if (!C.active || C.lesson !== l) return; const next = LESSON[LESSON.indexOf(step) + 1]; if (next) setLesson(next); else endLesson(); }, 900);
+}
+export function endLesson() { if (!C.lesson) return; C.lesson = null; S.setFlag('tut_combat'); UI.lesson('finish'); }
+function lessonTick(dt) {
+  const l = C.lesson, L = C.leader; if (!l || !L) return;
+  if (l.step === 'move') { l.walked += Math.hypot(L.vel.x, L.vel.z) * dt; if (l.walked > 3) learned('move'); }
+  else L.ap = Math.max(L.ap, l.step === 'art1' ? 4 : 2);
+  // the parry lesson slows down as the baton comes in, and lights the button while the window is open
+  if (l.step === 'guard' && !l.done) {
+    const n = C.enemies.find(e => !e.dead && e.next && e.next.target === L)?.next; l.slow = !!n && n.left < 0.5;
+    UI.lessonNow(!!n && n.left < diff().win + 0.12);
+  } else l.slow = false;
+}
+// what an enemy may do during the lesson: only one of them, only the baton, only in the parry step
+function lessonAction(e) {
+  if (C.lesson.step !== 'guard' || C.lesson.done) return null;
+  const L = C.leader, first = alive(C.enemies).sort((a, b) => dist(a.pos.x, a.pos.z, L.pos.x, L.pos.z) - dist(b.pos.x, b.pos.z, L.pos.x, L.pos.z))[0];
+  return e === first ? e.def.actions.find(a => a.melee) : null;
 }
 
 export function spawnEnemy(type, x, z) {
@@ -127,6 +158,7 @@ export function spawnEnemy(type, x, z) {
 }
 
 export function endCombat(victory) {
+  C.lesson = null; UI.lesson(null); clearSparks();
   clearMemory(); C.forgotten = new Set();
   C.active = false; while (timers.length) { const t = timers.shift(); try { t.fn(); } catch {} }
   for (const e of C.enemies) e.dispose();
@@ -207,7 +239,7 @@ export function hurtEnemy(e, base, o = {}) {
   if (e.shred > 0) mult *= 1.35;
   let dmg = Math.max(1, Math.round(base * mult * (1 - e.def0 / (e.def0 + 40)) * (0.95 + R() * 0.1)));
   if (e.disguised) e.disguised = false;
-  e.hp -= dmg; hitFlash(e.rig); e.hitTimer = 0.18; if (e.def.boss) { const k = 'dmg_' + (o.from ? (o.from === C.leader ? 'leader' : o.from.id || 'x') : 'other'); TALLY[k] = (TALLY[k] || 0) + dmg; }
+  e.hp -= dmg; if (C.lesson) e.hp = Math.max(e.hp, Math.ceil(e.maxHp * 0.45)); hitFlash(e.rig); e.hitTimer = 0.2; if (e.def.boss) { const k = 'dmg_' + (o.from ? (o.from === C.leader ? 'leader' : o.from.id || 'x') : 'other'); TALLY[k] = (TALLY[k] || 0) + dmg; }
   C.dmgWindow.push([C.t, dmg]);
   // Audit-Break: a hit while the enemy's card is in the red zone
   let broke = false;
@@ -225,9 +257,22 @@ export function hurtEnemy(e, base, o = {}) {
   if (tags.length && !broke) float(e, tags.join(' · '), 'tag');
   sfx(o.heavy ? 'heavy' : 'hit');
   if (o.status) applyStatus(e, o.status, o.statusT || 4);
+  impact(e, o, el, broke);
+  if (o.from === C.leader && !o.from.dead && !o.art) learned('attack');
   if (e.hp <= 0) killEnemy(e);
   return dmg;
 }
+// the weight of a blow: a beat of stillness, sparks off the far side, and a shove
+const SPARK = { frost: 0x9fe8ff, ember: 0xff8a3a, shock: 0xa8c8ff, kinetic: 0xffd9a0 };
+function impact(e, o, el, broke) {
+  if (!o.from || o.noBreak) return; // burns and puddles tick quietly
+  const big = o.perfect || o.heavy || broke || e.hp <= 0, dx = e.pos.x - o.from.pos.x, dz = e.pos.z - o.from.pos.z, d = Math.hypot(dx, dz) || 1;
+  sparks(e.pos.x - dx / d * e.radius, e.pos.y + (e.rig.height || 1.8) * (e.scale || 1) * 0.6, e.pos.z - dz / d * e.radius, SPARK[el] || 0xffffff, big ? 20 : 9, dx / d, dz / d, big ? 1.35 : 1);
+  if (o.from !== C.leader) return;
+  hold(big ? 0.085 : 0.035); shake(big ? 0.22 : 0.08);
+  if (!e.def.boss) { const k = big ? 3.2 : 1.4; e.vel.x += dx / d * k; e.vel.z += dz / d * k; }
+}
+function hold(t) { C.stopT = Math.max(C.stopT || 0, t); }
 function killEnemy(e) {
   e.dead = true; e.state = 'down'; e.next = null; removeTele(e);
   later(() => { e.root.visible = false; if (e.blob) e.blob.visible = false; }, 900);
@@ -253,6 +298,8 @@ export function hurtParty(p, base, o = {}) {
   if (p.shield > 0) { const a = Math.min(p.shield, dmg); p.shield -= a; dmg -= a; if (a) float(p, 'SHIELD', 'tag'); }
   if (fx.loyal) { const sr = C.party.find(x => x.id === 'sirius' && !x.dead); if (sr && sr !== p && dist(sr.pos.x, sr.pos.z, p.pos.x, p.pos.z) < 3) dmg = Math.round(dmg * (1 - fx.loyal)); }
   if (fx.secondPlace && !p.usedPlace && p.hp - dmg <= 0) { p.usedPlace = true; dmg = p.hp - 1; float(p, 'NOT YET', 'crit'); }
+  if (C.lesson) { dmg = Math.max(0, Math.min(dmg, Math.floor(p.hp - p.maxHp * 0.6))); if (p === C.leader && C.lesson.step === 'guard') UI.lesson('guard', 'Nearly. Wait for the button to light up, then press it.'); }
+  sparks(p.pos.x, p.pos.y + 1.2, p.pos.z, 0xff5a3a, 8); if (p === C.leader && !o.quiet) hold(0.05);
   p.hp -= dmg; tally('partyHit'); C.tookWindow.push([C.t, dmg]); hitFlash(p.rig); sfx('hurt'); float(p, String(dmg), 'ally');
   if (o.stagger && !p.guarding) { p.lock = Math.max(p.lock, 0.35); p.state = 'hit'; }
   if (o.status) applyStatus(p, o.status, 6);
@@ -295,6 +342,7 @@ function updateEnemy(e, dt) {
   if (e.staggerImmune > 0) e.staggerImmune -= dt;
   if (e.tapeN > 0) e.tapeN = Math.max(0, e.tapeN - dt * 0.12);
   if (e.status.burn) { e.burnTick = (e.burnTick || 0) + dt; if (e.burnTick > 1) { e.burnTick = 0; hurtEnemy(e, 6, { elem: 'ember', noBreak: true, stagger: 2 }); } }
+  if (e.hitTimer > 0) e.hitTimer -= dt;
   if (e.dead) { e.state = 'down'; e.animate(dt, 0); return; }
   if (e.staggered > 0) { e.staggered -= dt; e.state = e.rig.creature ? 'idle' : 'hit'; e.step(dt, C.world, { x: 0, z: 0 }); e.animate(dt, 0); return; }
   if (e.status.frozen) { e.animate(dt, 0); return; }
@@ -314,10 +362,11 @@ function updateEnemy(e, dt) {
   if (!e.next) {
     e.think -= dt;
     if (e.think <= 0) {
-      const a = chooseAction(e); const target = pickVictim(e);
+      const a = C.lesson ? lessonAction(e) : chooseAction(e); const target = C.lesson ? C.leader : pickVictim(e);
       if (a && target) {
         const fx = skillFx('algol'); const fore = S.d.party.includes('algol') && fx.foresight ? 0 : 0;
         let wind = a.windup * diff().wind * (e.phase >= 2 ? 0.85 : 1);
+        if (C.lesson) wind = 2;
         if (e.status.dazzle) wind += 1.0;
         if (e.status.chill) wind *= 1.3;
         e.next = { def: a, left: wind, total: wind, target, locked: null };
@@ -360,6 +409,7 @@ function updateEnemy(e, dt) {
   const sp = e.step(dt, C.world, want, 18);
   if (wantSp > 1 && Math.hypot(e.pos.x - ox, e.pos.z - oz) < wantSp * dt * 0.25) { e.stuckT = (e.stuckT || 0) + dt; if (e.stuckT > 0.5) { e.stuckT = 0; e.side = 0.9; const s = R() < 0.5 ? 1 : -1; e.sideV = { x: -want.z / wantSp * e.speed * s, z: want.x / wantSp * e.speed * s }; } } else e.stuckT = 0;
   if (def.flying) { e.root.position.y = e.pos.y; }
+  if (e.hitTimer > 0 && !def.boss && !e.rig.creature) e.state = 'hit'; // reel from the blow
   e.animate(dt, sp);
 }
 
@@ -417,6 +467,7 @@ function defendOrHit(p, e, a) {
   const parried = (C.t - p.guardT) < win + 0.06 || (S.options.autoparry && p === C.leader && R() < 0.75);
   if (parried && a.kind !== 'circle') {
     const fx = p.stats.fx; p.ap = Math.min(6, p.ap + 1 + (fx.parryAp || 0)); sfx('parry'); float(p, 'PARRY', 'perfect'); UI.flash(0.35);
+    sparks((p.pos.x + e.pos.x) / 2, p.pos.y + 1.3, (p.pos.z + e.pos.z) / 2, 0xfff0c0, 26, 0, 0, 1.4); if (p === C.leader) { hold(0.1); shake(0.25); learned('guard'); }
     e.stagger += 22; const d = dist(e.pos.x, e.pos.z, p.pos.x, p.pos.z) || 1;
     e.vel.x += (e.pos.x - p.pos.x) / d * 9; e.vel.z += (e.pos.z - p.pos.z) / d * 9;
     checkShoveHazard(e); return;
@@ -576,7 +627,7 @@ function doArt(p, artId, opts = {}) {
   float(p, art.name.toUpperCase(), 'tag');
   later(() => {
     if (!C.active || p.dead) return;
-    runArt(p, artId, tgt, 1);
+    runArt(p, artId, tgt, 1); if (p === C.leader && artId === CHARS[p.id].arts[0]) learned('art1');
     if (echo) doubleExposure(p, echo, artId, tgt);
   }, 260);
   return true;
@@ -932,9 +983,10 @@ export function updateCombat(rawDt) {
   if (!C.active) return; runTimers(rawDt * (C.timeScale || 1));
   // Focus: slow time while held
   const focusHeld = I.held('focus') && C.focus > 0;
-  C.timeScale = focusHeld ? 0.15 : 1;
+  C.timeScale = focusHeld ? 0.15 : C.lesson?.slow ? 0.35 : 1;
+  if (C.stopT > 0) { C.stopT -= rawDt; C.timeScale = Math.min(C.timeScale, 0.06); }
   C.focus = clamp(C.focus + (focusHeld ? -rawDt / 3 : rawDt * 0.08), 0, 1);
-  const dt = rawDt * C.timeScale; C.t += dt;
+  const dt = rawDt * C.timeScale; C.t += dt; tickSparks(rawDt * (focusHeld ? 0.3 : 1)); lessonTick(dt);
   const d = diff();
   for (const p of C.party) {
     if (p.dead) { p.state = 'down'; p.animate(dt, 0); continue; }

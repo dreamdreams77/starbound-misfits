@@ -73,12 +73,28 @@ export const UI = {
     document.body.classList.toggle('in-combat', on);
     if (on) this.buildActionBar();
   },
-  tutorial() {
-    this.toast('The Ribbon shows every enemy move before it lands. Hit them in the red zone to Audit-Break.', 'cyan');
-    setTimeout(() => this.toast('Press Parry (L or right mouse) as the red ring closes on you. Perfect parries refund AP.', 'cyan'), 2600);
-    setTimeout(() => this.toast('Press Attack again as the cyan ring meets the gold one for a Perfect hit.', 'cyan'), 5200);
-    S.setFlag('tut_combat');
+  // the guided first fight: one card at a time, worded for the controls in use
+  lesson(step, note) {
+    const el = $('lesson'); clearTimeout(this._lt); this.lessonNow(false);
+    for (const b of document.querySelectorAll('.teach')) b.classList.remove('teach');
+    document.body.classList.toggle('lesson-on', !!step); if (!step) { el.classList.add('hidden'); return; }
+    const t = I.touch, p = I.padActive && !t, art = ARTS[CHARS[G.leader?.id || 'sirius'].arts[0]].name;
+    const T = {
+      move: ['Move', t ? 'Put your left thumb on the lower left of the screen and drag.' : p ? 'Walk with the left stick.' : 'Walk with W, A, S and D.'],
+      attack: ['Hit', `Walk up to an enforcer and ${t ? 'tap <b>Hit</b>' : p ? 'press <b>X</b>' : 'press <b>J</b> or click'}.`],
+      guard: ['Parry', `A red ring closes around you before a blow lands. ${t ? 'Tap <b>Parry</b>' : p ? 'Press <b>RB</b>' : 'Press <b>L</b> or right-click'} as it reaches the white one.`],
+      art1: ['Ability', `Abilities cost action points, the pips by your name. ${t ? `Tap <b>${esc(art)}</b> in the bottom row` : p ? `Press <b>LB</b> for <b>${esc(art)}</b>` : `Press <b>1</b> for <b>${esc(art)}</b>`}.`],
+      finish: ['Now finish them', `The strip at the top shows each enemy move before it lands. Hit an enemy while its card is in the red to cancel the move.`],
+    }[step];
+    const i = ['move', 'attack', 'guard', 'art1'].indexOf(step);
+    el.className = ''; el.innerHTML = `<h4>${T[0]}${i >= 0 ? `<i>${i + 1} of 4</i><button id="lesson-skip">Skip lesson</button>` : ''}</h4><p>${note ? esc(note) : T[1]}</p>`;
+    if (i >= 0) $('lesson-skip').onclick = () => combatApi.endLesson(); else this._lt = setTimeout(() => this.lesson(null), 7000);
+    const sel = step === 'move' ? '#stick' : `.tb[data-act=${step}],.ab[data-a=${step}]`;
+    if (i >= 0) for (const b of document.querySelectorAll(sel)) b.classList.add('teach');
   },
+  lessonDone() { this.lessonNow(false); $('lesson').classList.add('done'); },
+  lessonNow(on) { if (this._now !== on) { this._now = on; document.body.classList.toggle('teach-now', on); } },
+  saved() { const el = $('saved'); el.classList.remove('hidden', 'go'); void el.offsetWidth; el.classList.add('go'); },
   hudArea(name, ch = 1) { $('area-name').textContent = name; $('chap-name').textContent = CHAPTERS[ch] || CHAPTERS[1]; },
 
   // ---------------- per-frame HUD ----------------
