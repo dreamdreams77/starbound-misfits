@@ -119,7 +119,7 @@ export const DLG5 = {
     { if: 'flag:w_read_pup', s: 'n', t: 'The plaque has not changed. Sirius reads it again anyway.' },
   ],
   w_gomeisa: [
-    { if: '!flag:w_read_pup', s: 'n', t: 'The dog watches Sirius, very carefully, and does not come closer. He\'s waiting for something. A word, maybe, or a sound.' },
+    { if: '!flag:w_read_pup', s: 'n', t: 'The dog watches Sirius, very carefully, and does not come closer. He\'s waiting for something. A word, maybe, or a sound.', end: true },
     { if: 'flag:w_read_pup & !flag:lost_itch', s: 'n', t: 'The dog walks up to Sirius and pushes his nose into the hand that itches, the right one, the one Sirius kept the feeling in. He holds it there. The itch stops for the first time in three hundred and thirty-nine years.' },
     { if: 'flag:w_read_pup & flag:lost_itch', s: 'n', t: 'The dog walks round Sirius twice, sniffing, puzzled, as if he\'s looking for something that ought to be there and isn\'t. Then he sits down on Sirius\'s foot anyway. He\'s decided. Dogs can do that.' },
     { if: 'flag:w_read_pup', s: 'n', t: 'Round his neck there\'s a frayed collar with a brass tag. GOMEISA, it says. And on the back, in scratched capitals: IF FOUND PLEASE RETURN TO PUP, SALTMARCH.', fx: [['give', 'pup_tag', 1]] },

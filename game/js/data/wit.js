@@ -74,7 +74,16 @@ export const TANNOY = {
   meridian_observatory: ['A notice, in Eta Carinae\'s handwriting', [
     'Do not touch the instruments. The last person who touched the instruments is visible on a clear night.',
     'Visitors are welcome. It was a figure of speech. Go home.',
-    'The third dome is closed because it isn\'t there. Please stop asking to see it.',
+    'The missing third of the dome is closed because it is missing. Please stop asking to see it.',
+    'Evening classes resume on Thursday. Bring a coat, a flask and a low opinion of yourself.',
+    'My caravan is not a tourist attraction. I have spoken to the man selling tickets. He says I get in half price.',
+    'It is cloudy tonight. That will be my fault as well, I expect.',
+  ]],
+  meridian_past: ['Observatory notice', [
+    'Tonight\'s viewing of the eastern sky is cancelled. So, shortly, is the east.',
+    'The management is proud to announce that this dome is guaranteed for a thousand years. Please keep the receipt.',
+    'Would whoever is rolling barrels about under the floor kindly use the trolley.',
+    'Tonight\'s musical interlude is a trombone solo. We expect it to bring the house down.',
   ]],
   coalsack_wood: ['A small brass plaque', [
     'Here stands the life in which he took the other job. He\'d have been hit by the same tram.',
@@ -157,6 +166,10 @@ export const QUIPS = {
   lumen: {
     start: ['Mind the floor. We\'ve only just got the last lot out of it.', 'You\'ll be going out by the chimney. Everyone does.'],
     kill: ['Tell her it was my heart. She gets more if it\'s my heart.', 'I was only doing it for the overtime.', 'Just put me down as coal.'],
+  },
+  redactor: {
+    start: ['You weren\'t here. Hold still.', 'You are about to be struck from the record. It\'s more of a thump.'],
+    kill: ['I\'d like that taken out of the minutes.', 'This never happened. Please.', 'I can\'t feel my footnotes.'],
   },
   acolyte: {
     start: ['This won\'t hurt. That is the entire idea.', 'You poor things. You still know each other\'s names.'],
