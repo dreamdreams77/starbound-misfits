@@ -96,6 +96,10 @@ export const TANNOY = {
     'Silence, please. If you require someone silenced, ask at the desk.',
     'Overdue books carry a fine of one memory a day. You will not recall agreeing to this.',
     'The self-help section has been removed. It did not see it coming.',
+    'Story time is at three. Parents may collect whichever children are left.',
+    'We do have a lost child at the front desk. He is a hundred and nine. He is still waiting and he is still being good.',
+    'If you can hear scratching in the stacks, it is mice. If it is spelling something, please write it down.',
+    'The library will close in ten minutes. It will not say which ten.',
   ]],
   pleiades_resort: ['Good morning, campers', [
     'Aqua aerobics begins at ten. It also ended at ten. Wasn\'t it lovely.',
