@@ -17,9 +17,9 @@ let G = null, C = null, combatApi = null;
 const floats = [];
 const portraits = {};
 // Painted portraits from the concept art; everyone else gets a lit render of their model.
-const PAINTED = new Set(['sirius', 'capella', 'algol']);
+const PAINTED = new Set(['sirius', 'capella', 'algol', 'procyon']);
 let CHAPTER_ART = {};
-queueMicrotask(() => { CHAPTER_ART = { [CHAPTERS[1]]: 'desk', [CHAPTERS[3]]: 'arena', [CHAPTERS[5]]: 'forest', [CHAPTERS[6]]: 'library', 'Act II: The Redacted Borough': 'library', [CHAPTERS[9]]: 'yard', [CHAPTERS[10]]: 'library', 'Act III: The Back-Dated Verdict': 'desk', 'The Back-Dated Verdict': 'desk', 'Starbound Misfits': 'forest' }; });
+queueMicrotask(() => { CHAPTER_ART = { [CHAPTERS[1]]: 'platform', [CHAPTERS[2]]: 'penumbra', [CHAPTERS[3]]: 'arena', [CHAPTERS[4]]: 'observatory', [CHAPTERS[5]]: 'forest', [CHAPTERS[6]]: 'library', 'Act II: The Redacted Borough': 'library', [CHAPTERS[9]]: 'yard', [CHAPTERS[10]]: 'library', 'Act III: The Back-Dated Verdict': 'desk', 'The Back-Dated Verdict': 'desk', 'Starbound Misfits': 'platform', 'Deneb Terminal': 'terminal' }; });
 
 export const QUESTS = {
   main: { name: 'The Redacted Briefcase', stages: [
@@ -225,7 +225,7 @@ export const UI = {
     });
   },
   closeDialogue() { $('dialogue').classList.add('hidden'); $('dlg-choices').innerHTML = ''; },
-  letterbox(on, caption = '', sub = '') { this.show('letterbox', on); const art = on && (CHAPTER_ART[caption] || (/^Dossier/.test(caption) ? 'desk' : null)); $('letterbox').classList.toggle('art', !!art); $('letterbox').style.backgroundImage = art ? `linear-gradient(180deg,#000c 0%,#0007 30%,#0009 50%,#0007 70%,#000d 100%),url(assets/art/${art}.jpg)` : ''; $('caption').innerHTML = caption ? `${esc(caption)}${sub ? `<small>${esc(sub)}</small>` : ''}` : ''; },
+  letterbox(on, caption = '', sub = '') { this.show('letterbox', on); const art = on && (CHAPTER_ART[caption] || (/^Dossier/.test(caption) ? 'desk' : null)); $('letterbox').classList.toggle('art', !!art); $('letterbox').style.backgroundImage = art ? `linear-gradient(180deg,#0009 0%,#0002 30%,#0006 50%,#0003 70%,#000b 100%),url(assets/art/${art}.jpg)` : ''; $('caption').innerHTML = caption ? `${esc(caption)}${sub ? `<small>${esc(sub)}</small>` : ''}` : ''; },
   fade(on) { $('fade').classList.toggle('on', on); return new Promise(r => setTimeout(r, 520)); },
 
   // ---------------- menus ----------------

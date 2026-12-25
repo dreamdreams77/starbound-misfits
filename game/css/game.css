@@ -252,7 +252,7 @@ body.touch #gearline{display:none}
 
 /* ---------- Brass Art Deco pass (Christmas build) ---------- */
 :root{--brassG:linear-gradient(180deg,#f3d58f 0%,#c9a35a 28%,#7a5a24 52%,#b88c3e 74%,#e9c779 100%)}
-#title{background:linear-gradient(180deg,#05070acc 0%,#05070a55 35%,#05070ae6 85%),url(../assets/art/forest.jpg) center/cover no-repeat,#05070a}
+#title{background:linear-gradient(180deg,#05070a88 0%,#05070a22 40%,#05070ab0 100%),url(../assets/art/platform.jpg) center/cover no-repeat,#05070a}
 .title-inner{background:radial-gradient(ellipse at 50% 40%,#0a0d10cc 0%,#0a0d1088 55%,transparent 75%);padding:34px 40px;border-radius:12px}
 .title-inner h1{background:var(--brassG);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #2a1a08) drop-shadow(0 0 22px #ffb04a44)}
 .title-inner h1::after{content:'';display:block;height:3px;margin:14px auto 0;width:70%;background:linear-gradient(90deg,transparent,#c9a35a,#6ff3ff,#c9a35a,transparent)}
@@ -380,3 +380,7 @@ body.touch .ab:is([data-a=attack],[data-a=heavy],[data-a=dodge]),body.touch .ab 
   body:has(#dialogue:not(.hidden)) #touch{opacity:0}
 }
 @media (max-width:1500px) and (min-height:521px){body.in-combat #gearline{display:none}body.in-combat #party{bottom:12px}}
+
+@media (max-height:520px) and (orientation:landscape){#gearline{display:none}#party{bottom:8px}}
+@media (min-width:700px){#title{justify-content:flex-end}#title .title-inner{margin-right:4vw;max-width:min(560px,48vw);background:radial-gradient(closest-side,#05070ac0,#05070a00)}}
+@media (max-height:520px) and (orientation:landscape){body.in-combat #party,body.in-combat:not(.touch) #party{bottom:auto}}

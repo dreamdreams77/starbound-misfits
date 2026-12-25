@@ -29,7 +29,7 @@ const PLASMA = { // starlight running through a glass main
   void main(){ vec3 q=vW*2.4+vec3(t*1.1,t*.3,t*.9); float a=n(q)*.6+n(q*2.3+5.)*.4; float wisp=smoothstep(.42,.75,a); float f=1.-abs(dot(normalize(vN),vV)); vec3 c=mix(vec3(.05,.2,.21),vC,.25+wisp*.75)*(.45+1.5*wisp); c+=vC*pow(f,3.)*.5+vec3(1.)*pow(max(0.,dot(normalize(vN),normalize(vV+vec3(.1,.9,.2)))),24.)*.5; gl_FragColor=vec4(c,1.); }`,
 };
 const KEEP_UV = new Set(['pane', 'halo']);
-const UVS = { plate: 0.42, wood: 0.5, brass: 0.8, stone: 0.3, brick: 0.34, slab: 0.25 };
+const UVS = { plate: 0.42, wood: 0.5, bark: 0.45, brass: 0.8, stone: 0.3, brick: 0.34, slab: 0.25 };
 export function sceneMat(cls) {
   if (mats.has(cls)) return mats.get(cls); let m;
   if (cls === 'pane') m = new THREE.MeshBasicMaterial({ map: paneTexture(), vertexColors: true });
@@ -37,7 +37,7 @@ export function sceneMat(cls) {
   else if (cls === 'flat') m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
   else if (cls === 'halo') m = new THREE.MeshBasicMaterial({ map: haloTexture(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   else if (cls === 'plasma') m = new THREE.ShaderMaterial({ ...PLASMA, uniforms: { t: clock }, vertexColors: true, toneMapped: false });
-  else m = matFor({ plate: 'plate', wood: 'planks', brass: 'brass', stone: 'ashlar', brick: 'brick', slab: 'concrete' }[cls], 1, 1, { vertexColors: true });
+  else m = matFor({ plate: 'plate', wood: 'planks', bark: 'bark', brass: 'brass', stone: 'ashlar', brick: 'brick', slab: 'concrete' }[cls], 1, 1, { vertexColors: true });
   m.userData.shared = true; mats.set(cls, m); return m;
 }
 // Texture coordinates by the way each face points, in metres, so nothing is ever stretched.

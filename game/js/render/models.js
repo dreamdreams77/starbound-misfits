@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { clothMaps } from './textures.js';
 import { humanoid, outlineMat } from './figure.js';
+import { unclaimed, moth, automaton, reconciler, quietEngine } from './creatures.js';
 export { humanoid };
 
 let gradTex = null;
@@ -108,91 +109,6 @@ export function weaponModel(kind) {
 }
 
 // ---------- creatures ----------
-function unclaimed() {
-  const root = new THREE.Group(); const rig = { root, parts: {}, t: Math.random() * 10, anim: 'idle', creature: 'unclaimed', animT: 0, flash: 0 };
-  const caseM = toon(0x5a3a22), trim = toon(0x2a1a10);
-  const base = box(0.9, 0.38, 0.55, caseM, 0.03); base.position.y = 0.25; root.add(base);
-  const lid = new THREE.Group(); lid.position.set(0, 0.44, -0.27); root.add(lid);
-  const lidM = box(0.9, 0.12, 0.55, caseM, 0.03); lidM.position.set(0, 0.06, 0.27); lid.add(lidM);
-  const teethM = toon(0xe8e0c8);
-  for (let i = -3; i <= 3; i++) { const t = mesh(new THREE.ConeGeometry(0.035, 0.1, 5), teethM, 0); t.position.set(i * 0.11, -0.03, 0.5); t.rotation.x = Math.PI; lid.add(t); const t2 = mesh(new THREE.ConeGeometry(0.035, 0.1, 5), teethM, 0); t2.position.set(i * 0.11 + 0.05, 0.47, 0.25); root.add(t2); }
-  const strap = box(0.08, 0.52, 0.6, trim, 0.01); strap.position.set(0.25, 0.3, 0); root.add(strap);
-  const handle = mesh(new THREE.TorusGeometry(0.1, 0.025, 6, 10, Math.PI), trim, 0.01); handle.position.set(0, 0.5, 0); root.add(handle);
-  const em = glowMat(0xffa040, 2); for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), em); e.position.set(sx * 0.18, 0.4, 0.29); root.add(e); }
-  const tag = box(0.12, 0.08, 0.01, toon(0xe8dcc0), 0); tag.position.set(-0.3, 0.2, 0.29); root.add(tag);
-  rig.parts.lid = lid; rig.height = 0.6;
-  return rig;
-}
-function moth() {
-  const root = new THREE.Group(); const rig = { root, parts: {}, t: Math.random() * 10, anim: 'idle', creature: 'moth', animT: 0, flash: 0 };
-  const body = capsule(0.11, 0.35, toon(0x4a3a2e), 0.03); body.rotation.x = Math.PI / 2; body.position.y = 1.4; root.add(body);
-  const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d');
-  g.fillStyle = '#d8cdb2'; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#7a6a52'; for (let y = 6; y < 64; y += 6) { g.beginPath(); g.moveTo(0, y); g.lineTo(64, y); g.stroke(); }
-  g.fillStyle = '#2a1e18'; g.beginPath(); g.arc(40, 30, 9, 0, 7); g.fill(); g.fillStyle = '#ff9a40'; g.beginPath(); g.arc(40, 30, 3, 0, 7); g.fill();
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const wm = new THREE.MeshToonMaterial({ map: tex, gradientMap: grad(), side: THREE.DoubleSide });
-  const wings = [];
-  for (const sx of [-1, 1]) for (const fz of [0, 1]) {
-    const piv = new THREE.Group(); piv.position.set(0, 1.42, fz ? -0.1 : 0.08); root.add(piv);
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(0.6, fz ? 0.35 : 0.45), wm); w.position.x = sx * 0.32; w.rotation.x = -Math.PI / 2; piv.add(w); w.castShadow = true;
-    wings.push({ piv, sx });
-  }
-  const ey = glowMat(0x9fffd0, 2); for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 4), ey); e.position.set(sx * 0.06, 1.44, 0.24); root.add(e); }
-  rig.parts.wings = wings; rig.parts.body = body; rig.height = 1.6;
-  return rig;
-}
-function automaton() {
-  const root = new THREE.Group(); const rig = { root, parts: {}, t: 0, anim: 'idle', creature: 'automaton', animT: 0, flash: 0 };
-  const brass = toon(0xb08a3e, { emissive: 0x2a1a05, ei: .4 }), dark = toon(0x3a3028);
-  const body = box(1.1, 1.2, 0.9, brass, 0.03); body.position.y = 1.4; root.add(body);
-  const grille = box(0.7, 0.3, 0.05, dark, 0); grille.position.set(0, 1.6, 0.46); root.add(grille);
-  const eye = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.06), glowMat(0x6ff3ff, 2.5)); eye.position.set(0, 1.62, 0.48); root.add(eye);
-  const shield = box(1.3, 1.1, 0.12, toon(0x8a6a2e, { emissive: 0x1a1005 }), 0.03); shield.position.set(0, 1.2, 0.68); root.add(shield);
-  const seal = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 16), toon(0x7a1a10), 0); seal.rotation.x = Math.PI / 2; seal.position.set(0, 1.25, 0.75); root.add(seal);
-  const armP = new THREE.Group(); armP.position.set(0, 2.0, 0); root.add(armP);
-  const arm = box(0.25, 0.25, 1.1, dark, 0.02); arm.position.z = 0.4; armP.add(arm);
-  const stamp = cyl(0.42, 0.42, 0.35, toon(0x5a1a10), 0.03); stamp.position.set(0, -0.15, 0.95); armP.add(stamp);
-  const legs = [];
-  for (const sx of [-1, 1]) { const l = new THREE.Group(); l.position.set(sx * 0.35, 0.8, 0); root.add(l); const lm = box(0.25, 0.85, 0.3, dark, 0.02); lm.position.y = -0.4; l.add(lm); legs.push(l); }
-  rig.parts = { armP, legs, body }; rig.height = 2.4;
-  return rig;
-}
-function reconciler() {
-  const root = new THREE.Group(); const rig = { root, parts: {}, t: 0, anim: 'idle', creature: 'reconciler', animT: 0, flash: 0 };
-  const iron = toon(0x3c3530), brass = toon(0xa07a36, { emissive: 0x2a1a05, ei: .5 }), rust = toon(0x6a3a22);
-  const hull = new THREE.Group(); hull.position.y = 3.2; root.add(hull); rig.parts.hull = hull;
-  const boiler = cyl(1.3, 1.3, 4.2, rust, 0.02, 18); boiler.rotation.x = Math.PI / 2; hull.add(boiler);
-  for (let i = -2; i <= 2; i++) { const r = cyl(1.34, 1.34, 0.12, brass, 0.0, 18); r.rotation.x = Math.PI / 2; r.position.z = i * 0.9; hull.add(r); }
-  const front = cyl(1.15, 1.15, 0.2, iron, 0.02, 18); front.rotation.x = Math.PI / 2; front.position.z = 2.15; hull.add(front);
-  const grate = new THREE.Mesh(new THREE.CircleGeometry(0.6, 18), glowMat(0xff6a20, 2.4)); grate.position.z = 2.27; hull.add(grate); rig.parts.grate = grate;
-  const chim = cyl(0.3, 0.38, 1.8, iron, 0.02); chim.position.set(0, 1.8, 1.2); hull.add(chim);
-  const chim2 = cyl(0.22, 0.28, 1.3, iron, 0.02); chim2.position.set(0.6, 1.5, -0.8); hull.add(chim2);
-  // cab with Zuben
-  const cab = box(1.6, 1.3, 1.4, iron, 0.02); cab.position.set(0, 1.4, -1.2); hull.add(cab);
-  const win = box(1.2, 0.5, 0.05, glowMat(0xffd28a, 1.3), 0); win.position.set(0, 1.55, -0.48); hull.add(win);
-  const zuben = humanoid({ height: 1.7, coat: 0x1f4a36, coat2: 0x163426, skin: 0xd9c8b0, face: { specs: true, brow: '#222', browTilt: -2 }, specs: true, tie: 0x111111, hat: null, hair: 0x2a2420 });
-  zuben.root.position.set(0, 0.75, -0.6); zuben.root.scale.setScalar(0.8); hull.add(zuben.root); rig.parts.zuben = zuben;
-  // scale pans on the front
-  const beam = box(3.6, 0.08, 0.08, brass, 0.01); beam.position.set(0, 1.0, 2.4); hull.add(beam); rig.parts.beam = beam;
-  const pans = [];
-  for (const sx of [-1, 1]) { const p = new THREE.Group(); p.position.set(sx * 1.7, 1.0, 2.4); hull.add(p); const ch = cyl(0.01, 0.01, 1.0, iron, 0, 4); ch.position.y = -0.5; p.add(ch); const pan = cyl(0.55, 0.35, 0.12, brass, 0.02, 16); pan.position.y = -1.0; p.add(pan); pans.push(p); }
-  rig.parts.pans = pans;
-  // four legs
-  const legs = [];
-  const legPos = [[-1.5, 1.5], [1.5, 1.5], [-1.5, -1.5], [1.5, -1.5]];
-  for (const [lx, lz] of legPos) {
-    const hip = new THREE.Group(); hip.position.set(lx, 2.6, lz); root.add(hip);
-    const th = box(0.45, 1.6, 0.45, iron, 0.02); th.position.y = -0.7; hip.add(th);
-    const gear = mesh(new THREE.TorusGeometry(0.35, 0.09, 6, 12), brass, 0.01); gear.rotation.y = Math.PI / 2; hip.add(gear);
-    const knee = new THREE.Group(); knee.position.y = -1.5; hip.add(knee);
-    const sh = box(0.35, 1.4, 0.35, rust, 0.02); sh.position.y = -0.6; knee.add(sh);
-    const foot = cyl(0.45, 0.55, 0.25, iron, 0.02); foot.position.y = -1.25; knee.add(foot);
-    const arc = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.2, 5), glowMat(0x6ff3ff, 2.8)); arc.position.set(0.25, -0.6, 0); knee.add(arc);
-    legs.push({ hip, knee, phase: (lx > 0) !== (lz > 0) ? Math.PI : 0 });
-  }
-  rig.parts.legs = legs; rig.height = 6.5;
-  return rig;
-}
 
 function wisp() {
   const root = new THREE.Group(); const rig = { root, parts: {}, t: Math.random() * 10, anim: 'idle', creature: 'wisp', animT: 0, flash: 0 };
@@ -224,19 +140,6 @@ function refractor() {
   const shell = mesh(new THREE.SphereGeometry(0.08, 8, 6), glowMat(0xfff0b0, 2.4), 0); core.add(shell);
   const rings = [rim, mesh(new THREE.TorusGeometry(0.5, 0.012, 4, 30), glowMat(0xfff0b0, 1.4), 0)]; core.add(rings[1]);
   rig.parts = { core, shell, rings }; rig.height = 2; return rig;
-}
-function quietEngine() {
-  const root = new THREE.Group(); const rig = { root, parts: {}, t: 0, anim: 'idle', creature: 'quietEngine', animT: 0, flash: 0 };
-  const wood = toon(0x3a2418), brass = toon(0xb08a3e, { emissive: 0x2a1a05, ei: .5 }), pale = toon(0xd8d0e8, { emissive: 0x302840, ei: .6 });
-  const base = box(4.4, 1.6, 2.6, wood, 0.02); base.position.y = 0.8; root.add(base);
-  const console_ = box(3.6, 0.5, 1.2, brass, 0.02); console_.position.set(0, 1.85, 0.9); console_.rotation.x = -0.3; root.add(console_);
-  const pipes = [];
-  for (let i = 0; i < 11; i++) { const h = 2.2 + Math.sin(i / 10 * Math.PI) * 2.6; const p = cyl(0.13, 0.15, h, brass, 0.015, 10); p.position.set(-2 + i * 0.4, 1.6 + h / 2, -0.5); root.add(p); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.12, 10), glowMat(0xd8c8ff, 2)); m.position.y = -h / 2 + 0.5; p.add(m); pipes.push({ p, h }); }
-  const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.7, 24), glowMat(0xb8a8ff, 2.2)); mouth.position.set(0, 1.1, 1.31); root.add(mouth);
-  const veil = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: 0xb8a8ff, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide }));
-  veil.position.y = 1.6; root.add(veil);
-  const jars = []; for (let i = 0; i < 6; i++) { const j = cyl(0.14, 0.14, 0.34, pale, 0.01, 10); j.position.set(-1.8 + i * 0.72, 1.75, 1.15); root.add(j); jars.push(j); }
-  rig.parts = { pipes, mouth, veil, jars }; rig.height = 6; return rig;
 }
 
 // ---------- catalogue of character looks ----------
@@ -318,7 +221,7 @@ export function animate(rig, dt, state, speed = 0) {
   if (rig.creature === 'unclaimed') {
     const open = state === 'attack' || state === 'lunge' ? Math.abs(Math.sin(a * 14)) * 0.9 : state === 'idle' ? 0.02 : 0.15 + Math.abs(Math.sin(t * 9)) * 0.25;
     P.lid.rotation.x = -open;
-    rig.root.children[0].position.y = 0.25 + (state === 'walk' || state === 'run' ? Math.abs(Math.sin(t * 12)) * 0.12 : 0);
+    const hop = state === 'walk' || state === 'run' ? Math.abs(Math.sin(t * 12)) * 0.12 : 0; rig.root.children[0].position.y = hop; P.lid.position.y = 0.45 + hop;
     return;
   }
   if (rig.creature === 'moth') {
@@ -337,6 +240,7 @@ export function animate(rig, dt, state, speed = 0) {
     P.legs.forEach(l => { const ph = t * 3 + l.phase; l.hip.rotation.x = walking ? Math.sin(ph) * 0.35 : Math.sin(t * 0.8 + l.phase) * 0.04; l.knee.rotation.x = walking ? Math.max(0, Math.sin(ph + 1)) * 0.5 : 0.05; });
     P.hull.position.y = 3.2 + (walking ? Math.abs(Math.sin(t * 3)) * 0.18 : Math.sin(t * 1.4) * 0.06) + (state === 'stamp' ? -Math.sin(Math.min(a, 1) * Math.PI) * 0.6 : 0);
     const tilt = rig.balance || 0;
+    if (P.gears) for (const k of P.gears) k.g.rotation.z += dt * k.s * (speed > 0.1 ? 1.6 : 0.5);
     P.beam.rotation.z = tilt * 0.25; P.pans[0].position.y = 1.0 - tilt * 0.4; P.pans[1].position.y = 1.0 + tilt * 0.4;
     P.grate.material.color.setScalar(1.6 + Math.sin(t * 6) * 0.5).multiply(new THREE.Color(0xff6a20));
     animate(P.zuben, dt, state === 'idle' ? 'talk' : 'idle');

@@ -109,7 +109,9 @@ export function portraitFor(key, renderer) {
   const rig = buildModel(key); scene.add(rig.root);
   animate(rig, 0.016, 'idle');
   const h = (LOOKS[key]?.height || 1.8);
-  const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 10); { rig.root.updateMatrixWorld(true); const hp = rig.parts.head?.getWorldPosition(new THREE.Vector3()) || new THREE.Vector3(0, h * 0.95, 0); const k = h / 1.8; cam.position.set(0.3 * k, hp.y + 0.05 * k, hp.z + 1.12 * k); cam.lookAt(0, hp.y - 0.035 * k, hp.z); }
+  const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 60); if (rig.creature) { // machines and beasts: frame the whole body
+    rig.root.updateMatrixWorld(true); const b = new THREE.Box3(), q = new THREE.Box3(); rig.root.traverse(o => { if (o.isMesh && !o.material.transparent) { o.geometry.computeBoundingBox(); b.union(q.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } }); const c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()).length() * 0.42; cam.position.set(c.x + r * 1.7, c.y + r * 0.9, c.z + r * 3.4); cam.lookAt(c);
+  } else { rig.root.updateMatrixWorld(true); const hp = rig.parts.head?.getWorldPosition(new THREE.Vector3()) || new THREE.Vector3(0, h * 0.95, 0); const k = h / 1.8; cam.position.set(0.3 * k, hp.y + 0.05 * k, hp.z + 1.12 * k); cam.lookAt(0, hp.y - 0.035 * k, hp.z); }
   scene.add(new THREE.HemisphereLight(0x8aa8c0, 0x2a1a10, 0.8));
   const key1 = new THREE.DirectionalLight(0xffe0c0, 2.1); key1.position.set(1.4, 2.2, 1.6); scene.add(key1);
   const rim = new THREE.DirectionalLight(0x6ff3ff, 1.8); rim.position.set(-1.6, 1.4, -1.2); scene.add(rim);

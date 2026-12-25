@@ -88,6 +88,7 @@ const KINDS = {
       set(i, c[0], c[1], c[2], (dia || edge) ? 0.8 : 0.5 - vein * 0.1, (dia || edge) ? 0.28 : 0.14 + fbm(x * 5, y * 5, 3, 5) * 0.12);
     }
   },
+  bark: ({ N, set }) => { for (let i = 0; i < N * N; i++) { const x = i % N / N, y = ((i / N) | 0) / N; const w = fbm(x * 4, y * 3, 3, 4) * 1.6; const r = Math.abs(Math.sin((x * 9 + w) * Math.PI)); const k = Math.pow(r, 0.55) * (0.7 + 0.3 * fbm(x * 24, y * 8, 3, 24)); const moss = Math.max(0, fbm(x * 5 + 3, y * 5, 3, 5) - 0.5) * 2.2; const c = mix3(mix3(hex(0x2c241e), hex(0xa08a72), k), hex(0x6c7a4c), Math.min(0.7, moss)); set(i, c[0], c[1], c[2], k, 0.95); } },
   planks: ({ N, set }) => {
     for (let i = 0; i < N * N; i++) {
       const x = i % N / N, y = ((i / N) | 0) / N; const row = (y * 8) | 0, ry = (y * 8) % 1;
@@ -156,14 +157,14 @@ const KINDS = {
       const d = Math.min(cx, 1 - cx, cy * 1.5, (1 - cy) * 1.5); const stone = clamp01(d * 6); const n = fbm(x * 16, y * 16, 3, 16); const wet = clamp01((fbm(x * 3, y * 3, 3, 3) - 0.5) * 4);
       const c = mix3(hex(0x1a1c1e), mix3(hex(0x55595e), hex(0x3a3e42), n), stone); set(i, c[0], c[1], c[2], stone * 0.8 + n * 0.2, lerp(0.75, 0.15, wet * stone)); }
   },
-  tile: ({ N, set }) => { for (let i = 0; i < N * N; i++) { const x = i % N / N, y = ((i / N) | 0) / N; const gx = (x * 4) % 1, gy = (y * 4) % 1; const gr = gx < 0.03 || gy < 0.03; const c = gr ? hex(0xb8a0a8) : mix3(hex(0xf0e4dc), hex(0xe6d4cc), fbm(x * 8, y * 8, 3, 8)); set(i, c[0], c[1], c[2], gr ? 0 : 0.6, gr ? 0.8 : 0.12); } },
+  tile: ({ N, set }) => { for (let i = 0; i < N * N; i++) { const x = i % N / N, y = ((i / N) | 0) / N; const gx = (x * 4) % 1, gy = (y * 4) % 1; const gr = gx < 0.03 || gy < 0.03; const c = gr ? hex(0x7c6a68) : mix3(((x * 4 | 0) + (y * 4 | 0)) % 2 ? hex(0xb89c94) : hex(0xccbcb0), hex(0xa89088), fbm(x * 8, y * 8, 3, 8)); set(i, c[0], c[1], c[2], gr ? 0 : 0.6, gr ? 0.8 : 0.12); } },
   paper: ({ N, set }) => { for (let i = 0; i < N * N; i++) { const x = i % N / N, y = ((i / N) | 0) / N; const line = ((y * 16) % 1) < 0.04 && x > 0.05 && x < 0.95; const n = fbm(x * 8, y * 8, 3, 8); const c = line ? hex(0x8a7a5a) : mix3(hex(0xdccfb2), hex(0xb8a682), n); set(i, c[0], c[1], c[2], n * 0.3, 0.9); } },
 };
 
 const cache = new Map();
 function getKind(kind) {
   const k = KINDS[kind] ? kind : 'concrete';
-  if (!cache.has(k)) cache.set(k, build(k, KINDS[k], { bump: { grate: 6, brick: 4, cobble: 5, planks: 3, rust: 3, deco: 2, cloth: 1.2, marble: 1.5 }[k] }));
+  if (!cache.has(k)) cache.set(k, build(k, KINDS[k], { bump: { grate: 6, brick: 4, cobble: 5, planks: 3, bark: 5, rust: 3, deco: 2, cloth: 1.2, marble: 1.5 }[k] }));
   return cache.get(k);
 }
 // Back-compat: TEX[kind]() returns the colour map.

@@ -1,7 +1,8 @@
 // Props for Act II: the Meridian Observatory, the Coalsack Wood, the Deleted Library,
 // Retrograde and Saltmarch, and the Pleiades Resort. Registered into the shared PROPS table.
 import * as THREE from 'three';
-import { PROPS, textSprite } from './world.js';
+import { PROPS, inZone, textSprite } from './world.js';
+import { pilaster, archWindow, BRASS } from './scenery.js';
 import { matFor } from './textures.js';
 import { glowMat } from './models.js';
 
@@ -76,10 +77,13 @@ Object.assign(PROPS, {
   // Terraced houses that rebuild themselves brick by brick (Saltmarch).
   terrace(w, p) {
     const g = new THREE.Group(); const n = p.n || 5, W = 3.2;
-    for (let i = 0; i < n; i++) {
-      const h = 5 + (i % 2) * 0.6; const hm = sh(new THREE.Mesh(new THREE.BoxGeometry(W, h, 4), matFor('brick', 2, 3))); hm.position.set(i * W, h / 2, 0); g.add(hm);
-      const door = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.9), plain(0x2a1a14)); door.position.set(i * W - 0.6, 0.95, 2.01); g.add(door);
-      for (const wx of [0.7, -0.6]) { const win = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.9), glowMat(p.lit ? 0xffd890 : 0x1a2028, p.lit ? 1.2 : 0.2)); win.position.set(i * W + wx * (wx > 0 ? 1 : 0), 3.4, 2.01); g.add(win); }
+    w.kit.prop(p, inZone, q => { for (let i = 0; i < n; i++) { const h = 5 + (i % 2) * 0.6, x = i * W, c = [0xb8a08c, 0xa88878, 0xc0ac98][i % 3];
+      q.box('brick', c, x, h / 2, 0, W, h, 4); q.box('stone', 0xb0a898, x, 0.25, 0, W + 0.1, 0.5, 4.16); q.box('stone', 0xc0b8a8, x, h - 0.05, 0, W + 0.24, 0.26, 4.4); q.box('stone', 0xb0a898, x, 2.55, 0, W + 0.06, 0.14, 4.12); pilaster(q.at(x - W / 2, 0, 2.02), h - 0.2, 0.3);
+      q.box('plate', 0x5a6a60, x, h + 0.35, 0, W * 0.96, 0.6, 3.4); q.box('brick', c, x + W * 0.3, h + 1, -0.8, 0.7, 1.6, 0.7); for (const e of [-0.16, 0.16]) q.cyl('stone', 0x9a7a60, x + W * 0.3 + e, h + 1.95, -0.8, 0.1, 0.4, { seg: 8 });
+      q.box('wood', [0x8a3a30, 0x3a6a60, 0x40507a][i % 3], x - 0.6, 1.15, 2.04, 0.95, 1.9, 0.08); q.box('stone', 0xc0b8a8, x - 0.6, 2.2, 2.1, 1.25, 0.16, 0.24); q.box('stone', 0xb0a898, x - 0.6, 0.12, 2.35, 1.2, 0.24, 0.6); q.ball('brass', BRASS, x - 0.28, 1.1, 2.1, 0.04);
+      for (const [a, b] of [[-0.7, 3.0], [0.7, 3.0], [0.75, 0.85]]) archWindow(q.at(x + a, b, 2.0), 0.85, 1.35, p.lit ? 0.9 : 0.08);
+    } });
+    for (let i = 0; i < n; i++) { const h = 5 + (i % 2) * 0.6;
       // floating bricks re-assembling
       if (p.rebuilding) for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.2), matFor('brick', 0.2, 0.1)); b.position.set(i * W + (Math.random() - .5) * 3, h + 0.5 + Math.random() * 4, 2 + Math.random()); b.userData.home = b.position.clone(); g.add(b); w.updaters.push((dt, t) => { b.position.y = b.userData.home.y - ((t * 0.4 + k) % 4); }); }
     }

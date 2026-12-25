@@ -166,7 +166,7 @@ export const AREAS = {
 
   // ---------------------------------------------------------------- THE UNDERCROFT
   undercroft: {
-    name: 'Deneb Terminal: the Undercroft', music: 'undercroft', fog: { color: 0x05090b, density: 0.04 }, ambient: 0.35, key: 0.12, stars: false, hole: null,
+    name: 'Deneb Terminal: the Undercroft', music: 'undercroft', fog: { color: 0x0b1614, density: 0.03 }, ambient: 0.9, key: 0.2, stars: false, hole: null,
     spawns: { fromConcourse: { x: -27, z: 0, rot: Math.PI / 2 }, start: { x: -27, z: 0, rot: Math.PI / 2 }, bench: { x: 11, z: 7.4, rot: Math.PI / 2 }, reclaim: { x: 20, z: 6, rot: Math.PI / 2 }, lp: { x: -27, z: 0, rot: Math.PI / 2 } },
     props: [
       { t: 'bench', x: 11, z: 9.2, rot: Math.PI, save: true }, { t: 'floor', x: 0, z: 0, w: 64, d: 64, mat: 'grate', tile: 2 },

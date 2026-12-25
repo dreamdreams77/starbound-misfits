@@ -2,7 +2,7 @@
 
 An original noir, time-bending action RPG prototype that runs in the browser. A retired transit clerk, a salvage mechanic and an auditor with a conscience work their way through a city where the Registry can redact a person, a debt or a whole borough. Real-time combat with a Timeline Ribbon, chrono tricks on the scenery, evidence duels, and a Star-Die for risky moves.
 
-Everything is built in code: geometry, textures, characters, music and sound are procedural. The painted portraits, title art and chapter cards in `game/assets/` come from the owner's own concept art for this game.
+Geometry, textures, music and sound are built in code. The painted faces, portraits, title art and chapter cards in `game/assets/` come from the owner's own concept art for this game.
 
 ## Running it
 
@@ -48,6 +48,8 @@ tools/playtest/         headless Chromium harness and the fight simulator (not s
 Saves live in localStorage under `starbound-misfits-ledger-v1`; `migrate()` in `js/core/state.js` upgrades older saves, so Act I saves carry into Act II and Act II saves into Act III.
 
 ### Rendering
+
+The look follows the concept art: inked outlines, wet reflective ground, low mist, warm lamps against cyan plasma. Static scenery is drawn with a small modelling kit (`js/render/scenery.js`) that batches a whole block into a few meshes; street furniture is in `props1.js`, people in `figure.js` (faces painted from the concept art in `assets/faces/`), machines and beasts in `creatures.js`. The HUD icons are inline SVG (`js/game/icons.js`).
 
 PBR materials with procedural colour, roughness and normal maps (`js/render/textures.js`), a prefiltered environment map with sodium and cyan light panels, ACES tone mapping, shadowed key light, GTAO ambient occlusion on High, bloom, and a final grade pass (split toning, S-curve, vignette, edge fringing, grain, the sepia "old light" look). `atmos.js` adds volumetric lamp cones and light pools, steam, two scrolling ground-fog layers, and a dressing pass that runs pipes, flanges, sconces, baseboards and clutter along every wall.
 

@@ -92,6 +92,7 @@ export function startCombat(encId, world, leader, followers, center) {
     spawnEnemy(type, ex, ez);
   });
   if (S.d.heat >= 3 && !enc.boss) spawnEnemy('enforcer', cx + 4, cz - 6);
+  C.arena.tall = () => Math.max(0, ...C.enemies.filter(e => !e.dead).map(e => (e.rig?.height || 2) - 2.2));
   C.arena.actors = () => [...C.party, ...C.enemies].filter(a => !a.dead).map(a => a.pos);
   E.cam.mode = 'arena'; E.cam.arena = C.arena; E.cam.arenaYaw = toward;
   music(enc.music || 'combat'); intensity(1);
