@@ -457,3 +457,7 @@ body.lesson-on #target{display:none}
 body:has(#radio-sub:not(.hidden)) #aside,body:has(#dialogue:not(.hidden)) #aside,body:has(#menu:not(.hidden)) #aside{visibility:hidden}
 @media (max-width:640px) and (orientation:portrait){body.touch.in-combat #aside{top:158px}}
 @media (max-height:480px){#aside{top:88px;font-size:14px}}
+/* keep the left thumb's half of the screen clear: nothing over the stick may swallow a touch */
+body.touch #prompt{left:auto;right:8px;transform:none;max-width:50vw;box-sizing:border-box}
+body.touch:not(.in-combat) #party,body.touch:not(.in-combat) #party *{pointer-events:none!important}
+@media (max-width:640px) and (orientation:portrait){body.touch #prompt{bottom:76px}}

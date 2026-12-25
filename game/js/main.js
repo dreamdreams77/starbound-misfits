@@ -388,7 +388,7 @@ function explore(dt) {
   if (!G.busy) {
     cameraInput();
     const mv = moveVector(E.cam.yaw);
-    const run = I.held('run') || (I.touch && mv.m > 0.9);
+    const run = I.held('run') || (I.touch && mv.m > 0.8);
     const sp = (run ? 6.4 : 3.4) * mv.m;
     const want = mv.m > 0.05 ? { x: mv.x / (Math.hypot(mv.x, mv.z) || 1) * sp, z: mv.z / (Math.hypot(mv.x, mv.z) || 1) * sp } : { x: 0, z: 0 };
     if (I.pressed('dodge')) { if (run && mv.m > 0.3) { L.vel.x = want.x * 1.9; L.vel.z = want.z * 1.9; L.state = 'dodge'; L.lock = 0.35; sfx('dodge'); } else { L.jump(); sfx('step'); } }

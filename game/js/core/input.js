@@ -40,19 +40,21 @@ export function initInput(canvas) {
   canvas.addEventListener('wheel', e => { I.look.wheel = (I.look.wheel || 0) + Math.sign(e.deltaY); }, { passive: true });
 
   // touch: a floating stick that appears under the left thumb, plus right-side drag to look
-  const zone = document.getElementById('stick-zone'), st = document.getElementById('stick'), knob = document.getElementById('stick-knob'), REACH = 44;
+  const zone = document.getElementById('stick-zone'), st = document.getElementById('stick'), knob = document.getElementById('stick-knob'), REACH = 40, DEAD = 4;
   const touchOn = () => { if (I.touch) return; I.touch = true; document.body.classList.add('touch'); document.getElementById('touch').classList.remove('hidden'); };
   if (matchMedia('(pointer:coarse)').matches) touchOn();
   addEventListener('touchstart', touchOn, { passive: true, capture: true });
   const letGo = () => { stick.id = null; stick.x = stick.y = 0; knob.style.transform = ''; st.style.left = st.style.top = ''; zone.classList.remove('on'); };
+  const place = () => { const r = zone.getBoundingClientRect(); st.style.left = stick.ox - r.left + 'px'; st.style.top = stick.oy - r.top + 'px'; };
   const push = t => {
-    let dx = t.clientX - stick.ox, dy = t.clientY - stick.oy; const m = Math.hypot(dx, dy); if (m > REACH) { dx *= REACH / m; dy *= REACH / m; }
-    const k = m < 6 ? 0 : 1; stick.x = dx / REACH * k; stick.y = dy / REACH * k; knob.style.transform = `translate(${dx}px,${dy}px)`;
+    let dx = t.clientX - stick.ox, dy = t.clientY - stick.oy, m = Math.hypot(dx, dy);
+    if (m > REACH) { const over = 1 - REACH / m; stick.ox += dx * over; stick.oy += dy * over; dx -= dx * over; dy -= dy * over; m = REACH; place(); } // the base trails the thumb, so turning back is instant
+    const k = m <= DEAD ? 0 : (m - DEAD) / (REACH - DEAD) / m; stick.x = dx * k; stick.y = dy * k; knob.style.transform = `translate(${dx}px,${dy}px)`;
   };
   zone.addEventListener('touchstart', e => {
     e.preventDefault(); if (stick.id !== null && [...e.touches].some(t => t.identifier === stick.id && !([...e.changedTouches].includes(t)))) return;
-    const t = e.changedTouches[0], r = zone.getBoundingClientRect(); stick.id = t.identifier; stick.ox = t.clientX; stick.oy = t.clientY; stick.x = stick.y = 0;
-    st.style.left = t.clientX - r.left + 'px'; st.style.top = t.clientY - r.top + 'px'; zone.classList.add('on');
+    const t = e.changedTouches[0]; stick.id = t.identifier; stick.ox = t.clientX; stick.oy = t.clientY; stick.x = stick.y = 0;
+    place(); zone.classList.add('on');
   }, { passive: false });
   addEventListener('touchmove', e => {
     for (const t of e.changedTouches) {
@@ -61,7 +63,11 @@ export function initInput(canvas) {
     }
   }, { passive: true });
   const endT = e => { for (const t of e.changedTouches) { if (t.identifier === stick.id) letGo(); if (t.identifier === lookTouch.id) lookTouch.id = null; } };
-  addEventListener('touchend', endT); addEventListener('touchcancel', endT); addEventListener('blur', () => { letGo(); lookTouch.id = null; });
+  addEventListener('touchend', endT); addEventListener('touchcancel', endT);
+  const dropAll = () => { letGo(); lookTouch.id = null; for (const b of document.querySelectorAll('#tbtns .tb')) I.down.delete(b.dataset.act); };
+  addEventListener('blur', dropAll); document.addEventListener('visibilitychange', () => { if (document.hidden) dropAll(); });
+  // a touch the phone never told us had ended (a swipe from the edge, a notification) must not leave you walking
+  addEventListener('touchstart', e => { const live = id => [...e.touches].some(t => t.identifier === id); if (stick.id !== null && !live(stick.id)) letGo(); if (lookTouch.id !== null && !live(lookTouch.id)) lookTouch.id = null; }, { passive: true, capture: true });
   canvas.addEventListener('touchstart', e => {
     for (const t of e.changedTouches) if (t.clientX > innerWidth * 0.35 && lookTouch.id === null) { lookTouch.id = t.identifier; lookTouch.x = t.clientX; lookTouch.y = t.clientY; }
   }, { passive: true });
@@ -69,6 +75,7 @@ export function initInput(canvas) {
     const a = b.dataset.act;
     b.addEventListener('touchstart', e => { e.preventDefault(); I.edge.add(a); I.down.add(a); }, { passive: false });
     b.addEventListener('touchend', e => { e.preventDefault(); I.down.delete(a); }, { passive: false });
+    b.addEventListener('touchcancel', () => I.down.delete(a));
     b.addEventListener('click', () => I.fire(a));
   }
   addEventListener('gamepadconnected', () => { I.padActive = true; });
