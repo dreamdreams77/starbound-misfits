@@ -7,7 +7,7 @@ import './render/props2.js';
 import './render/props3.js';
 import './render/props4.js';
 import { icon } from './game/icons.js';
-import { E, initEngine, updateCamera, render, shake, qualityFor } from './render/engine.js';
+import { E, initEngine, updateCamera, render, shake, qualityFor, watchSpeed } from './render/engine.js';
 import { preloadFaces } from './render/figure.js';
 import { World } from './render/world.js';
 import { Actor, NPC, portraitFor } from './game/actors.js';
@@ -348,7 +348,9 @@ async function doDuel(id) {
 // ---------------------------------------------------------------- the loop
 let last = performance.now();
 function loop(now) {
-  if (G.simulating) { last = now; requestAnimationFrame(loop); return; }
+  requestAnimationFrame(loop); // booked first, so one bad frame can never freeze the game
+  if (G.simulating) { last = now; return; }
+  if (G.mode !== 'title') watchSpeed(now - last);
   const dt = Math.min(0.05, (now - last) / 1000); last = now; G.t += dt;
   pollInput();
   if (G.mode !== 'title' && !G.paused) S.meta.playtime += dt;
@@ -367,7 +369,6 @@ function loop(now) {
   if (G.world && $('die').classList.contains('hidden')) render(G.t);
   if (G.mode !== 'title' && G.leader) UI.update(dt);
   I.endFrame();
-  requestAnimationFrame(loop);
 }
 
 function moveVector(yaw) {

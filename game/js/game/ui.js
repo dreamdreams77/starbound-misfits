@@ -160,7 +160,7 @@ export const UI = {
     }
   },
   targetPanel() {
-    const t = combatApi.currentTarget(G.leader); const el = $('target');
+    const t = combatApi.currentTarget(G.leader); const el = $('target'); if (!el.onclick) el.onclick = () => el.classList.toggle('open'); // tap for the full card on a phone
     if (!t) { el.classList.add('hidden'); return; }
     el.classList.remove('hidden');
     const rev = (k) => t.revealed[k] ? k : null;

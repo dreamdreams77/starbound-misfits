@@ -384,3 +384,43 @@ body.touch .ab:is([data-a=attack],[data-a=heavy],[data-a=dodge]),body.touch .ab 
 @media (max-height:520px) and (orientation:landscape){#gearline{display:none}#party{bottom:8px}}
 @media (min-width:700px){#title{justify-content:flex-end}#title .title-inner{margin-right:4vw;max-width:min(560px,48vw);background:radial-gradient(closest-side,#05070ac0,#05070a00)}}
 @media (max-height:520px) and (orientation:landscape){body.in-combat #party,body.in-combat:not(.touch) #party{bottom:auto}}
+
+/* ---------- touch controls: floating stick, compact fight HUD ---------- */
+#stick-zone{position:absolute;left:0;bottom:0;width:46%;height:62%;z-index:4;display:none;touch-action:none}
+body.touch #stick-zone{display:block}
+body:has(#dialogue:not(.hidden)) #stick-zone,body:has(#title:not(.hidden)) #stick-zone{display:none}
+#stick-zone #stick{left:74px;top:calc(100% - 128px);bottom:auto;width:92px;height:92px;margin:-46px;opacity:.4;pointer-events:none;transition:opacity .2s}
+#stick-zone.on #stick{opacity:.85}
+#stick-zone #stick-knob{width:42px;height:42px;margin:-21px}
+body:not(.in-combat) .tb:is([data-act=attack],[data-act=heavy],[data-act=guard],[data-act=focus]){display:none}
+body.in-combat .tb[data-act=interact]{display:none}
+body.touch #target{pointer-events:auto}
+body.touch #target:not(.open) .rw:nth-of-type(n+6){display:none}
+@media (max-width:640px) and (orientation:portrait){
+  body.touch.in-combat #radio-btn,body.touch.in-combat #chapter-tag,body.touch.in-combat #heat,body.touch.in-combat #currency,body.touch.in-combat #objective{display:none}
+  body.touch #ribbon{top:4px;left:4px;right:auto;transform:none;width:calc(100vw - 58px);border-width:6px;border-image-width:9px}
+  body.touch #ribbon-track{height:34px}
+  body.touch.in-combat #menu-btn{width:42px;height:42px;top:5px;right:5px}
+  body.touch #target{top:54px;left:4px;right:4px;width:auto;padding:0;border-width:6px;border-image-width:9px;line-height:1.15}
+  body.touch #target .tface{width:32px;height:32px;margin:0 0 0 6px}
+  body.touch #target b{display:inline;font-size:13px;line-height:1.1;margin-right:8px}
+  body.touch #target .bar{height:5px;margin:2px 0}
+  body.touch #target .rw{display:inline;font-size:11px;margin-right:8px}
+  body.touch #target .rw .st{font-size:11px}
+  body.touch #target.open .rw:nth-of-type(n+6){display:block}
+  body.touch #actionbar{top:auto;bottom:4px;left:3px;right:3px;transform:none;width:auto;flex-wrap:nowrap;gap:2px;padding:0;border-width:5px;border-image-width:8px}
+  body.touch #actionbar .ab{flex:1 1 0;width:0;min-width:0;min-height:50px;padding:1px 0;overflow:hidden}
+  body.touch .ab .g{font-size:18px}body.touch .ab .n{font-size:8px;letter-spacing:0;line-height:1}body.touch .ab .c{font-size:8.5px;line-height:1}
+  body.touch #party,body.touch.in-combat #party{top:auto;bottom:8px;left:6px;right:auto;transform:none;gap:3px}
+  body.touch.in-combat #party{bottom:auto;top:108px}
+  body.touch .pcard{flex:none;width:92px;max-width:none;border-width:5px;border-image-width:7px;display:grid;grid-template-columns:28px 1fr;column-gap:5px;align-items:center}
+  body.touch .pcard .port{width:28px;height:30px;margin:0;grid-row:1/4;clip-path:none}
+  body.touch .pcard b{font-size:11px;line-height:1;padding:0;text-align:left;letter-spacing:.04em}
+  body.touch .pcard small{display:none}body.touch .pcard .bar{height:5px;margin:2px 0}body.touch .pcard .pips{margin:0}
+  body.touch #tbtns{bottom:12px;right:8px;grid-template-columns:repeat(3,52px);gap:6px}
+  body.touch.in-combat #tbtns{bottom:74px}
+  body.touch .tb{width:52px;height:52px;min-height:0;font-size:18px}body.touch .tb small{font-size:9px}
+  body.touch.in-combat #stick-zone{bottom:66px;height:52%}
+  body.touch:not(.in-combat) #stick-zone #stick{top:calc(100% - 118px)}
+  body.touch #prompt{bottom:84px}
+}

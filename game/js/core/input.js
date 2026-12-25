@@ -39,19 +39,30 @@ export function initInput(canvas) {
   });
   canvas.addEventListener('wheel', e => { I.look.wheel = (I.look.wheel || 0) + Math.sign(e.deltaY); }, { passive: true });
 
-  // touch: left stick + right-side drag to look
-  const st = document.getElementById('stick'), knob = document.getElementById('stick-knob');
-  st.addEventListener('touchstart', e => { const t = e.changedTouches[0]; stick.id = t.identifier; const r = st.getBoundingClientRect(); stick.ox = r.left + r.width / 2; stick.oy = r.top + r.height / 2; e.preventDefault(); }, { passive: false });
+  // touch: a floating stick that appears under the left thumb, plus right-side drag to look
+  const zone = document.getElementById('stick-zone'), st = document.getElementById('stick'), knob = document.getElementById('stick-knob'), REACH = 44;
+  const touchOn = () => { if (I.touch) return; I.touch = true; document.body.classList.add('touch'); document.getElementById('touch').classList.remove('hidden'); };
+  if (matchMedia('(pointer:coarse)').matches) touchOn();
+  addEventListener('touchstart', touchOn, { passive: true, capture: true });
+  const letGo = () => { stick.id = null; stick.x = stick.y = 0; knob.style.transform = ''; st.style.left = st.style.top = ''; zone.classList.remove('on'); };
+  const push = t => {
+    let dx = t.clientX - stick.ox, dy = t.clientY - stick.oy; const m = Math.hypot(dx, dy); if (m > REACH) { dx *= REACH / m; dy *= REACH / m; }
+    const k = m < 6 ? 0 : 1; stick.x = dx / REACH * k; stick.y = dy / REACH * k; knob.style.transform = `translate(${dx}px,${dy}px)`;
+  };
+  zone.addEventListener('touchstart', e => {
+    e.preventDefault(); if (stick.id !== null && [...e.touches].some(t => t.identifier === stick.id && !([...e.changedTouches].includes(t)))) return;
+    const t = e.changedTouches[0], r = zone.getBoundingClientRect(); stick.id = t.identifier; stick.ox = t.clientX; stick.oy = t.clientY; stick.x = stick.y = 0;
+    st.style.left = t.clientX - r.left + 'px'; st.style.top = t.clientY - r.top + 'px'; zone.classList.add('on');
+  }, { passive: false });
   addEventListener('touchmove', e => {
     for (const t of e.changedTouches) {
-      if (t.identifier === stick.id) { let dx = t.clientX - stick.ox, dy = t.clientY - stick.oy; const m = Math.hypot(dx, dy), max = 55; if (m > max) { dx *= max / m; dy *= max / m; } stick.x = dx / max; stick.y = dy / max; knob.style.transform = `translate(${dx}px,${dy}px)`; }
+      if (t.identifier === stick.id) push(t);
       if (t.identifier === lookTouch.id) { I.look.x += (t.clientX - lookTouch.x) * 1.4; I.look.y += (t.clientY - lookTouch.y) * 1.4; lookTouch.x = t.clientX; lookTouch.y = t.clientY; }
     }
   }, { passive: true });
-  const endT = e => { for (const t of e.changedTouches) { if (t.identifier === stick.id) { stick.id = null; stick.x = stick.y = 0; knob.style.transform = ''; } if (t.identifier === lookTouch.id) lookTouch.id = null; } };
-  addEventListener('touchend', endT); addEventListener('touchcancel', endT);
+  const endT = e => { for (const t of e.changedTouches) { if (t.identifier === stick.id) letGo(); if (t.identifier === lookTouch.id) lookTouch.id = null; } };
+  addEventListener('touchend', endT); addEventListener('touchcancel', endT); addEventListener('blur', () => { letGo(); lookTouch.id = null; });
   canvas.addEventListener('touchstart', e => {
-    I.touch = true; document.body.classList.add('touch'); document.getElementById('touch').classList.remove('hidden');
     for (const t of e.changedTouches) if (t.clientX > innerWidth * 0.35 && lookTouch.id === null) { lookTouch.id = t.identifier; lookTouch.x = t.clientX; lookTouch.y = t.clientY; }
   }, { passive: true });
   for (const b of document.querySelectorAll('#tbtns .tb')) {

@@ -170,6 +170,16 @@ export function resize() {
   E.camera.updateProjectionMatrix();
 }
 
+// Keep the game moving on slower phones: when frames run long, draw fewer pixels, then drop the bloom.
+let slow = 0, seen = 0, level = 0, skip = 0;
+export function watchSpeed(ms) {
+  if (document.hidden || ms > 1000 || level >= 4) return; if (skip > 0) { skip--; return; }
+  slow += ms; if (++seen < 40) return; const avg = slow / seen; slow = seen = 0;
+  if (avg < 34) return; level++; skip = 20;
+  if (level === 4) { E.bloom.enabled = false; return; }
+  const k = Math.max(0.6, E.renderer.getPixelRatio() * 0.8); E.renderer.setPixelRatio(k); E.composer.setPixelRatio(k); resize();
+}
+
 // Camera: follow (third person, orbitable), arena (high isometric over the fight), cine (scripted shot).
 const tmp = new THREE.Vector3();
 export function updateCamera(dt, focus, collide) {
