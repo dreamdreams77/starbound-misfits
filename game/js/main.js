@@ -750,7 +750,7 @@ function thumb() {
 const said = new Set(); let tannoyT = 14, quipAt = -99;
 function fresh(list) { const l = (list || []).filter(t => !said.has(t)); if (!l.length) return null; const t = l[Math.floor(Math.random() * l.length)]; said.add(t); return t; }
 function tannoy(dt) { // only while the player is wandering with nothing else on screen, and never the same line twice in a sitting
-  const set = (G.areaId === 'penumbra_hospice' && S.flag('engine_done') && TANNOY.hospice_after) || TANNOY[G.areaId] || (G.areaId?.startsWith('kiln') ? TANNOY.kiln : null);
+  const set = (G.areaId === 'penumbra_hospice' && S.flag('engine_done') && TANNOY.hospice_after) || TANNOY[G.areaId] || (G.areaId?.startsWith('kiln') ? S.flag('alcyone_done') ? TANNOY.kiln_after : TANNOY.kiln : null);
   if (!set || G.busy || G.radio < RADIO.length && !$('radio-sub').classList.contains('hidden') || !$('menu').classList.contains('hidden')) return;
   if ((tannoyT -= dt) > 0) return; tannoyT = 38 + Math.random() * 22;
   const t = fresh(set[1]); if (t) { sfx('static'); UI.aside(set[0], t); }

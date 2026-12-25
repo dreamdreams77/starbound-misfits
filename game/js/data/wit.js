@@ -65,6 +65,12 @@ export const TANNOY = {
     'The Combine cares about you. The Combine also cares about coal, and coal has never asked for a break.',
     'A collection is being taken for the widow of the foreman. She has asked for the foreman\'s keys and no questions.',
   ]],
+  kiln_after: ['Strike committee notice', [
+    'The belt has been stopped. The quiet is on purpose. Please stop reporting it as a fault.',
+    'If you ever knew a star by name, please come to the brazier. We have sixteen of them and a pencil.',
+    'Management has asked for talks. Management has been given a ticket. It is number four thousand and twelve.',
+    'You are now on your break. All of you. It is three hundred years long and you have already missed most of it.',
+  ]],
   meridian_observatory: ['A notice, in Eta Carinae\'s handwriting', [
     'Do not touch the instruments. The last person who touched the instruments is visible on a clear night.',
     'Visitors are welcome. It was a figure of speech. Go home.',
@@ -147,6 +153,10 @@ export const QUIPS = {
     parry: ['Gomeisa has moved. Gomeisa was never there.'],
     hurt: ['Everyone in the room is suddenly much angrier.'],
     down: ['Gomeisa is lying down. He isn\'t playing. Somebody is going to pay for this.'],
+  },
+  lumen: {
+    start: ['Mind the floor. We\'ve only just got the last lot out of it.', 'You\'ll be going out by the chimney. Everyone does.'],
+    kill: ['Tell her it was my heart. She gets more if it\'s my heart.', 'I was only doing it for the overtime.', 'Just put me down as coal.'],
   },
   acolyte: {
     start: ['This won\'t hurt. That is the entire idea.', 'You poor things. You still know each other\'s names.'],
