@@ -216,10 +216,13 @@ export const UI = {
     const port = $('dlg-port'); const key = spk && (PAINTED.has(spk) || LOOKS[spk]) ? spk : null;
     if (port) { if (key && name) { port.style.backgroundImage = `url(${this.portrait(key, PAINTED.has(key) ? 'bust' : 'face')})`; port.classList.remove('hidden'); $('dialogue').classList.add('has-port'); } else { port.classList.add('hidden'); $('dialogue').classList.remove('has-port'); } }
     $('dialogue').classList.remove('hidden'); $('dlg-name').textContent = name; $('dlg-choices').innerHTML = ''; $('dlg-next').classList.remove('hidden');
-    const el = $('dlg-text'); const full = text; el.innerHTML = '';
+    const el = $('dlg-text'); el.innerHTML = '';
+    // timing: "~" is a beat before a punchline, and every sentence takes a breath
+    const beats = new Map(); let full = ''; for (const ch of text) { if (ch === '~') beats.set(full.length, 620); else full += ch; }
+    for (const m of full.matchAll(/[.?!]["”']? (?=\S)/g)) { const at = m.index + m[0].length; if (!beats.has(at)) beats.set(at, 170); }
     return new Promise(res => {
       let i = 0, done = false; const narr = !name;
-      const tick = () => { if (done) return; i += 2; el.innerHTML = narr ? `<em>${esc(full.slice(0, i))}</em>` : esc(full.slice(0, i)); if (i < full.length) this._tw = setTimeout(tick, 16); else done = true; };
+      const tick = () => { if (done) return; let wait = 16; for (let k = 0; k < 2; k++) { i++; if (beats.has(i)) { wait = beats.get(i); break; } } el.innerHTML = narr ? `<em>${esc(full.slice(0, i))}</em>` : esc(full.slice(0, i)); if (i < full.length) this._tw = setTimeout(tick, wait); else done = true; };
       tick();
       const adv = () => { if (!done) { done = true; clearTimeout(this._tw); el.innerHTML = narr ? `<em>${esc(full)}</em>` : esc(full); return; } cleanup(); sfx('ui', 0.3); res(); };
       const key = () => { if (I.pressed('interact') || I.pressed('confirm') || I.pressed('attack') || I.pressed('click')) adv(); };
