@@ -45,16 +45,34 @@ const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 
 // ---------- kinds ----------
 const KINDS = {
-  concrete: ({ N, set }) => { // wet, stained platform concrete with expansion joints and puddles
+  concrete: ({ N, set }) => { // worn paving slabs in staggered courses: dark joints, chipped corners, cracks, oil stains
+    const rows = 4;
     for (let i = 0; i < N * N; i++) {
-      const x = i % N / N, y = ((i / N) | 0) / N;
+      const x = i % N / N, y = ((i / N) | 0) / N; const row = (y * rows) | 0, cols = 2 + (row % 2);
+      const fx = x * cols + (row % 2) * 0.5, sx = fx % 1, sy = (y * rows) % 1, id = ((fx | 0) % cols) * 17 + row * 5;
       const n = fbm(x * 8, y * 8, 5, 8), grit = vnoise(x * 180, y * 180, 180), stain = fbm(x * 3 + 7, y * 3, 4, 3);
-      const puddle = clamp01((fbm(x * 2.5 + 3, y * 2.5 + 9, 4, 2.5) - 0.56) * 9);
-      const joint = (x * N % (N / 2) < 2 || y * N % (N / 2) < 2) ? 1 : 0;
-      let c = mix3(hex(0x5a5c5a), hex(0x3a3836), n);
-      c = mix3(c, hex(0x2c2418), clamp01((stain - 0.55) * 2.2));
-      const g = 0.92 + (grit - 0.5) * 0.18; c = c.map(v => v * g * (joint ? 0.45 : 1) * (1 - puddle * 0.35));
-      set(i, c[0], c[1], c[2], n * 0.6 + grit * 0.25 - joint * 0.5 - puddle * 0.2, lerp(0.82 + grit * 0.1, 0.06, puddle));
+      const wob = (vnoise(x * 24, y * 24, 24) - 0.5) * 0.02; const ex = Math.min(sx, 1 - sx) / cols + wob * 0.4, ey = Math.min(sy, 1 - sy) / rows + wob * 0.4; const edge = Math.min(ex, ey), chip = Math.hypot(Math.max(0, 0.03 - ex), Math.max(0, 0.03 - ey)) > 0.034;
+      const joint = edge < 0.006 || chip ? 1 : 0, bevel = clamp01((edge - 0.006) / 0.014);
+      const ck = Math.abs(fbm(x * 4 + 11, y * 4 + 3, 4, 4) - 0.5), crack = !joint && ck < 0.0045 && vnoise(id * 3.1, 2.2) > 0.45 ? 1 : 0;
+      let c = mix3(hex(0x74716a), hex(0x4c4a46), n); c = mix3(c, hex(0x5e4f3c), vnoise(id * 1.7, 4.4) * 0.6); c = mix3(c, hex(0x2c2418), clamp01((stain - 0.52) * 2.4));
+      const g = (0.9 + (grit - 0.5) * 0.2) * (0.86 + vnoise(id * 2.3, 9.1) * 0.28) * lerp(0.72, 1, bevel); c = c.map(v => v * g * (joint ? 0.3 : crack ? 0.45 : 1));
+      set(i, c[0], c[1], c[2], joint ? 0.05 : 0.45 + bevel * 0.3 + n * 0.2 + grit * 0.1 - crack * 0.3, joint ? 0.95 : lerp(0.45, 0.8, n));
+    }
+  },
+  plate: ({ N, set }) => { // painted structural iron: pale so it can be tinted, with rust blooms, chips and streaks
+    for (let i = 0; i < N * N; i++) {
+      const x = i % N / N, y = ((i / N) | 0) / N; const r = fbm(x * 5, y * 5, 5, 5), st = fbm(x * 26, y * 3, 3, 26), gr = vnoise(x * 150, y * 150, 150);
+      const rust = clamp01((r - 0.5) * 5), streak = clamp01((st - 0.52) * 3) * 0.55; let c = mix3([0.62, 0.63, 0.6], [0.4, 0.4, 0.38], fbm(x * 9, y * 9 + 3, 4, 9));
+      c = mix3(c, [0.36, 0.19, 0.09], Math.max(rust * 0.85, streak)); const g = 0.88 + gr * 0.2; c = c.map(v => v * g);
+      set(i, c[0], c[1], c[2], 0.5 - rust * 0.25 + gr * 0.12, lerp(0.42, 0.85, Math.max(rust, streak)));
+    }
+  },
+  ashlar: ({ N, set }) => { // soot-stained stone blocks for facades, pale so it can be tinted
+    for (let i = 0; i < N * N; i++) {
+      const x = i % N / N, y = ((i / N) | 0) / N; const row = (y * 6) | 0, fx = x * 3 + (row % 2) * 0.5, sx = fx % 1, sy = (y * 6) % 1, id = ((fx | 0) % 3) * 13 + row * 7;
+      const e = Math.min(Math.min(sx, 1 - sx) * 2, Math.min(sy, 1 - sy)); const joint = e < 0.045, bev = clamp01((e - 0.045) * 9); const n = fbm(x * 10, y * 10, 4, 10), soot = fbm(x * 14, y * 2 + 1, 4, 14), gr = vnoise(x * 160, y * 160, 160);
+      let c = mix3([0.64, 0.6, 0.52], [0.42, 0.4, 0.36], n); c = c.map(v => v * (0.84 + vnoise(id * 1.9, 3.3) * 0.3) * (0.92 + gr * 0.14) * (joint ? 0.35 : lerp(0.75, 1, bev)) * (1 - clamp01((soot - 0.45) * 1.8) * 0.5));
+      set(i, c[0], c[1], c[2], joint ? 0 : 0.4 + bev * 0.35 + n * 0.2, 0.82 + gr * 0.12);
     }
   },
   wet: ({ N, set }) => KINDS.concrete({ N, set: (i, r, g, b, h, ro) => set(i, r * 0.8, g * 0.82, b * 0.86, h, ro * 0.45) }),
@@ -64,7 +82,7 @@ const KINDS = {
       const tile = ((x * 2 | 0) + (y * 2 | 0)) % 2, vein = Math.abs(fbm(x * 6, y * 6, 5, 6) - 0.5) < 0.012 ? 1 : 0;
       const lx = (x * 2) % 1, ly = (y * 2) % 1; const dia = Math.abs(Math.abs(lx - 0.5) + Math.abs(ly - 0.5) - 0.5) < 0.012 || Math.abs(Math.abs(lx - 0.5) + Math.abs(ly - 0.5) - 0.25) < 0.008;
       const edge = lx < 0.008 || ly < 0.008;
-      let c = tile ? hex(0x2e3438) : hex(0x23282c); c = c.map(v => v * (0.9 + fbm(x * 10, y * 10, 3, 10) * 0.2));
+      let c = tile ? hex(0x4a5050) : hex(0x363c3e); c = c.map(v => v * (0.9 + fbm(x * 10, y * 10, 3, 10) * 0.2));
       if (vein) c = mix3(c, [0.6, 0.6, 0.58], 0.35);
       if (dia || edge) c = hex(0x9a7434);
       set(i, c[0], c[1], c[2], (dia || edge) ? 0.8 : 0.5 - vein * 0.1, (dia || edge) ? 0.28 : 0.14 + fbm(x * 5, y * 5, 3, 5) * 0.12);
@@ -77,7 +95,7 @@ const KINDS = {
       const grain = Math.sin((x * 40 + fbm(x * 4, y * 30 + row, 4, 4) * 6) * 3) * 0.5 + 0.5;
       const nail = (Math.abs(((x + off) * 2) % 1 - 0.03) < 0.006 && Math.abs(ry - 0.5) < 0.05);
       const gap = ry < 0.04 || seam;
-      let c = mix3(hex(0x5a3a22), hex(0x3a2414), grain * 0.6 + vnoise(row * 3, 0.5) * 0.4);
+      let c = mix3(hex(0x74502f), hex(0x4a3220), grain * 0.6 + vnoise(row * 3, 0.5) * 0.4);
       if (nail) c = [0.18, 0.17, 0.16];
       c = c.map(v => v * (gap ? 0.25 : 1));
       set(i, c[0], c[1], c[2], gap ? 0 : 0.6 + grain * 0.15, nail ? 0.3 : 0.75 + grain * 0.15);
@@ -87,7 +105,7 @@ const KINDS = {
     for (let i = 0; i < N * N; i++) {
       const x = i % N / N, y = ((i / N) | 0) / N; const gx = (x * 16) % 1, gy = (y * 16) % 1;
       const bar = gx < 0.22 || gy < 0.14; const rust = fbm(x * 6, y * 6, 4, 6);
-      let c = bar ? mix3(hex(0x4a4440), hex(0x6a3a20), clamp01((rust - 0.45) * 3)) : hex(0x060606);
+      let c = bar ? mix3(hex(0x5e5750), hex(0x7a4a2a), clamp01((rust - 0.45) * 3)) : hex(0x060606);
       set(i, c[0], c[1], c[2], bar ? 1 : 0, bar ? 0.45 + rust * 0.4 : 1);
     }
   },
@@ -96,7 +114,7 @@ const KINDS = {
       const x = i % N / N, y = ((i / N) | 0) / N; const row = (y * 16) | 0; const bx = (x * 8 + (row % 2) * 0.5) % 1, by = (y * 16) % 1;
       const mortar = bx < 0.05 || by < 0.1; const id = ((x * 8 + (row % 2) * 0.5) | 0) * 31 + row * 7;
       const n = fbm(x * 20, y * 20, 3, 20), soot = fbm(x * 2, y * 2 + 5, 4, 2);
-      let c = mortar ? hex(0x2a2622) : mix3(hex(0x6a3424), hex(0x4a2a20), vnoise(id, 0.3));
+      let c = mortar ? hex(0x2a2622) : mix3(hex(0x7a5240), hex(0x523c30), vnoise(id, 0.3));
       c = c.map(v => v * (0.85 + n * 0.3) * (1 - clamp01((soot - 0.5) * 1.5) * 0.5));
       set(i, c[0], c[1], c[2], mortar ? 0.1 : 0.7 + n * 0.2, mortar ? 0.95 : 0.8);
     }
@@ -106,8 +124,8 @@ const KINDS = {
       const x = i % N / N, y = ((i / N) | 0) / N; const flute = Math.sin(x * Math.PI * 32) * 0.5 + 0.5;
       const band = (y > 0.08 && y < 0.1) || (y > 0.9 && y < 0.92); const grime = fbm(x * 12, y * 2, 4, 12) * (0.6 + y * 0.6);
       const rivet = band && ((x * 16) % 1) < 0.05;
-      let c = band ? hex(0x8a6a2e) : mix3(hex(0x3a4044), hex(0x262a2c), flute * 0.5 + grime * 0.5);
-      if (!band) c = mix3(c, hex(0x1a1612), clamp01((grime - 0.55) * 2));
+      let c = band ? hex(0x8a6a2e) : mix3(hex(0x5c6058), hex(0x3a3c38), flute * 0.5 + grime * 0.5);
+      if (!band) c = mix3(c, hex(0x2e2216), clamp01((grime - 0.55) * 2));
       set(i, c[0], c[1], c[2], band ? 0.9 + rivet * 0.1 : flute * 0.5, band ? 0.3 : 0.6 + grime * 0.2);
     }
   },
@@ -125,7 +143,7 @@ const KINDS = {
       const c = mix3(hex(0xb08a44), hex(0x4a5a3a), tarn * 0.6); set(i, c[0], c[1], c[2], n * 0.3, 0.25 + n * 0.2 + tarn * 0.3); }
   },
   iron: ({ N, set }) => {
-    for (let i = 0; i < N * N; i++) { const x = i % N / N, y = ((i / N) | 0) / N; const n = fbm(x * 10, y * 10, 4, 10); const c = mix3(hex(0x2e2c2a), hex(0x4a3a2e), clamp01((n - 0.5) * 2)); set(i, c[0], c[1], c[2], n * 0.4, 0.45 + n * 0.35); }
+    for (let i = 0; i < N * N; i++) { const x = i % N / N, y = ((i / N) | 0) / N; const n = fbm(x * 10, y * 10, 4, 10); const c = mix3(hex(0x4a4844), hex(0x5e4632), clamp01((n - 0.5) * 2)); set(i, c[0], c[1], c[2], n * 0.4, 0.45 + n * 0.35); }
   },
   cloth: ({ N, set }) => { // neutral wool weave, tinted per material colour
     for (let i = 0; i < N * N; i++) { const x = i % N / N, y = ((i / N) | 0) / N; const w = (Math.sin(x * N * 0.9) * Math.sin(y * N * 0.9)) * 0.5 + 0.5; const n = fbm(x * 6, y * 6, 4, 6), wear = fbm(x * 2 + 4, y * 2, 3, 2);
@@ -151,7 +169,7 @@ function getKind(kind) {
 // Back-compat: TEX[kind]() returns the colour map.
 export const TEX = new Proxy({}, { get: (_, k) => () => getKind(k).map });
 
-const METAL = { grate: 0.5, rust: 0.45, brass: 1, iron: 0.75, marble: 0.1 };
+const METAL = { grate: 0.5, rust: 0.45, brass: 1, iron: 0.55, marble: 0.1, plate: 0.35 };
 export function matFor(kind, rx = 1, ry = 1, extra = {}) {
   const t = getKind(kind);
   const c = tex => { if (!tex) return null; const x = tex.clone(); x.needsUpdate = true; x.repeat.set(rx, ry); return x; };

@@ -2,10 +2,12 @@
 // interaction, triggers and the chapter's scripted beats. Systems live in js/game/*, content in js/data/*.
 import * as THREE from 'three';
 import { CHAPTERS } from './data/chapters.js';
+import './render/props1.js';
 import './render/props2.js';
 import './render/props3.js';
 import './render/props4.js';
 import { E, initEngine, updateCamera, render, shake, qualityFor } from './render/engine.js';
+import { preloadFaces } from './render/figure.js';
 import { World } from './render/world.js';
 import { Actor, NPC, portraitFor } from './game/actors.js';
 import { S } from './core/state.js';
@@ -41,6 +43,7 @@ async function boot() {
   initInput($('view'));
   UI.bind(G, CB.C, { statsFor: CB.statsFor, synergyOf: CB.synergyOf, currentTarget: CB.currentTarget, skillFx: CB.skillFx, nearCover: CB.nearCover, portrait: id => portraitFor(id, E.renderer) });
   try { await document.fonts?.ready; } catch {}
+  await preloadFaces();
   $('load-progress').textContent = 'The Terminal is open. Mind the gap.';
   $('btn-ng').classList.toggle('hidden', !S.ngReceipt());
   const anySave = Object.keys(S.slots()).length > 0; $('btn-continue').disabled = !anySave;

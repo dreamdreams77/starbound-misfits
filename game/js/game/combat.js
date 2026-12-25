@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { E, shake } from '../render/engine.js';
 import { glowMat, hitFlash } from '../render/models.js';
+import { setSkullFace } from '../render/figure.js';
 import { Actor, echoMesh } from './actors.js';
 import { ENEMIES, ENCOUNTERS } from '../data/enemies.js';
 import { CHARS, ARTS, DOUBLE } from '../data/characters.js';
@@ -252,7 +253,7 @@ export function hurtParty(p, base, o = {}) {
   if (p.hp <= 0) { p.hp = 0; p.dead = true; p.state = 'down'; p.lock = 99; UI.toast(`${CHARS[p.id].name} is down.`, 'red'); if (p.id === 'capella') swapFade(p, true); }
   else if (p.id === 'capella' && p.hp < p.maxHp * 0.3) swapFade(p, true);
 }
-function swapFade(p, on) { /* Capella's face thins to bone when her star fades */ if (p._faded === on) return; p._faded = on; p.rig.root.traverse(m => { if (m.isMesh && m.material?.map && m.material.type === 'MeshToonMaterial') { m.material.color = new THREE.Color(on ? 0xcfd8d0 : 0xffffff); } }); }
+function swapFade(p, on) { /* Capella's face thins to bone when her star fades */ if (p._faded === on) return; p._faded = on; setSkullFace(p.rig, on); }
 export function nearCover(p) { for (const o of C.world.objects.values()) if (o.cover && o.state !== 'aged' && dist(p.pos.x, p.pos.z, o.x, o.z) < 2.4) return true; for (const c of C.covers) if (dist(p.pos.x, p.pos.z, c.x, c.z) < 2.4) return true; return false; }
 function applyStatus(a, s, t) {
   if (a.isParty && s === 'forgotten' && a.stats?.fx?.remembers) return;

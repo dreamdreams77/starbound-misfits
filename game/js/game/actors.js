@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { E } from '../render/engine.js';
 import { buildModel, animate, updateFlash, glowMat, LOOKS } from '../render/models.js';
+import { S } from '../core/state.js';
 import { damp, dampAng, angTo, dist } from '../core/util.js';
 
 export class Actor {
@@ -59,6 +60,7 @@ export class Actor {
     let st = this.state;
     if (this.lock <= 0 && !['down', 'sit', 'talk', 'guard'].includes(st)) st = sp > 4.4 ? 'run' : sp > 0.4 ? 'walk' : 'idle';
     if (this.air && !['dodge'].includes(st)) st = 'walk';
+    if (this.rig.parts.case) this.rig.parts.case.visible = !!S.flag('got_return') && !['attack', 'heavy', 'cast', 'guard'].includes(st);
     animate(this.rig, dt, st, sp); updateFlash(this.rig, dt);
     this.sync();
   }
@@ -107,7 +109,7 @@ export function portraitFor(key, renderer) {
   const rig = buildModel(key); scene.add(rig.root);
   animate(rig, 0.016, 'idle');
   const h = (LOOKS[key]?.height || 1.8);
-  const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 10); cam.position.set(0.28, h * 1.0, 1.0); cam.lookAt(0, h * 0.985, 0);
+  const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 10); { rig.root.updateMatrixWorld(true); const hp = rig.parts.head?.getWorldPosition(new THREE.Vector3()) || new THREE.Vector3(0, h * 0.95, 0); const k = h / 1.8; cam.position.set(0.3 * k, hp.y + 0.05 * k, hp.z + 1.12 * k); cam.lookAt(0, hp.y - 0.035 * k, hp.z); }
   scene.add(new THREE.HemisphereLight(0x8aa8c0, 0x2a1a10, 0.8));
   const key1 = new THREE.DirectionalLight(0xffe0c0, 2.1); key1.position.set(1.4, 2.2, 1.6); scene.add(key1);
   const rim = new THREE.DirectionalLight(0x6ff3ff, 1.8); rim.position.set(-1.6, 1.4, -1.2); scene.add(rim);
