@@ -19,7 +19,7 @@ import { AREAS, PLACES } from './data/areas.js';
 import { CHARS } from './data/characters.js';
 import { ITEMS, EVIDENCE } from './data/items.js';
 import { DEFEAT, RADIO, DUELS } from './data/dialogue.js';
-import { ENCOUNTERS } from './data/enemies.js';
+import { ENCOUNTERS, ENEMIES } from './data/enemies.js';
 import { EVIDENCE as EV } from './data/items.js';
 import * as CB from './game/combat.js';
 import { UI } from './game/ui.js';
@@ -750,7 +750,7 @@ function thumb() {
 const said = new Set(); let tannoyT = 14, quipAt = -99;
 function fresh(list) { const l = (list || []).filter(t => !said.has(t)); if (!l.length) return null; const t = l[Math.floor(Math.random() * l.length)]; said.add(t); return t; }
 function tannoy(dt) { // only while the player is wandering with nothing else on screen, and never the same line twice in a sitting
-  const set = TANNOY[G.areaId] || (G.areaId?.startsWith('kiln') ? TANNOY.kiln : null);
+  const set = (G.areaId === 'penumbra_hospice' && S.flag('engine_done') && TANNOY.hospice_after) || TANNOY[G.areaId] || (G.areaId?.startsWith('kiln') ? TANNOY.kiln : null);
   if (!set || G.busy || G.radio < RADIO.length && !$('radio-sub').classList.contains('hidden') || !$('menu').classList.contains('hidden')) return;
   if ((tannoyT -= dt) > 0) return; tannoyT = 38 + Math.random() * 22;
   const t = fresh(set[1]); if (t) { sfx('static'); UI.aside(set[0], t); }
@@ -758,8 +758,8 @@ function tannoy(dt) { // only while the player is wandering with nothing else on
 bus.on('quip', ({ kind, who, foe }) => {
   const C = CB.C; if (G.simulating || C.lesson || !$('lesson').classList.contains('hidden') || C.enemies.some(e => STRAIGHT.has(e.type))) return;
   if (kind !== 'start' && (G.t - quipAt < 10 || Math.random() < 0.45)) return;
-  const foeTalks = foe === 'enforcer' && Math.random() < 0.5, id = foeTalks ? 'enforcer' : who, t = fresh(QUIPS[id]?.[kind]); if (!t) return;
-  quipAt = G.t; UI.aside(foeTalks ? 'Audit Enforcer' : id === 'gomeisa' ? '' : CHARS[id].name, t);
+  const foeTalks = !!QUIPS[foe] && Math.random() < 0.5, id = foeTalks ? foe : who, t = fresh(QUIPS[id]?.[kind]); if (!t) return;
+  quipAt = G.t; UI.aside(foeTalks ? ENEMIES[foe].name : id === 'gomeisa' ? '' : CHARS[id].name, t);
 });
 bus.on('combat-start', () => { UI.hush(); const foe = CB.C.enemies[0]?.type; setTimeout(() => { if (G.mode === 'combat') bus.emit('quip', { kind: 'start', who: G.leader?.id, foe }); }, 2400); });
 

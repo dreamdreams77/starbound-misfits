@@ -22,6 +22,7 @@ export const AREAS2 = {
       { t: 'stall', x: 14, z: 6, rot: -Math.PI / 2, color: 0x6a5a1a, glow: 0x9fe8ff, text: 'VELA · MAPS OF NOWHERE', w: 4 },
       { t: 'stall', x: 16, z: -4, rot: -Math.PI / 2, color: 0x3a1a3a, text: 'TEA & TONICS' },
       { t: 'bench', x: -4, z: 13, rot: Math.PI, save: true },
+      { t: 'crate', x: -16, z: -2.4, s: 0.9 },
       { t: 'sign', text: 'PENUMBRA · ALL SALES FINAL · ALL SALES FORGOTTEN', x: 0, z: -7.4, y: 5.4, s: 0.9 },
       { t: 'lanterns', x1: -24, z1: -6, x2: 24, z2: -6, y: 5, n: 10 }, { t: 'lanterns', x1: -24, z1: 10, x2: 24, z2: 10, y: 5, n: 10, color: 0xff7a5a },
       { t: 'lanterns', x1: -24, z1: -6, x2: -24, z2: 14, y: 5, n: 6 }, { t: 'lanterns', x1: 24, z1: -6, x2: 24, z2: 14, y: 5, n: 6, color: 0xc8a8ff },
@@ -56,7 +57,7 @@ export const AREAS2 = {
       // ward: beds of quiet patients, the signing desk, memory jars
       { t: 'wall', x: -8, z: 5, w: 12, d: 0.4, hgt: 2.2, mat: 'deco' }, { t: 'wall', x: 12, z: 5, w: 16, d: 0.4, hgt: 2.2, mat: 'deco' },
       { t: 'desk', x: -10, z: 12, w: 3, d: 1.2, lamp: true }, { t: 'jars', x: 10, z: 16.8, n: 12, rot: Math.PI }, { t: 'jars', x: 15, z: 16.8, n: 12, rot: Math.PI },
-      { t: 'jars', x: 19.6, z: 10, n: 12, rot: -Math.PI / 2 },
+      { t: 'jars', x: 19.6, z: 10, n: 12, rot: -Math.PI / 2 }, { t: 'sign', text: 'TODAY WAS A LOVELY DAY', x: 13, z: 5.4, y: 2.7, s: 0.7 },
       { t: 'pew', x: 4, z: 11, w: 3.5, rot: Math.PI }, { t: 'pew', x: 4, z: 14, w: 3.5, rot: Math.PI },
       { t: 'light', x: -10, z: 12, y: 3, color: 0xffd8a8, i: 8, dist: 10 }, { t: 'light', x: 12, z: 12, y: 4, color: 0xc8b8ff, i: 10, dist: 14 },
       { t: 'sign', text: 'HOSPICE OF LAST LIGHT · REST IS A FORM YOU SIGN', x: 0, z: 17.9, y: 6, s: 0.9 },
@@ -103,6 +104,7 @@ export const PLACES2 = {
       { id: 'scrap3', x: 21, z: 12, r: 1.6, label: 'A map page pinned under a stall leg', if: '!flag:got_scrap3', give: 'map_scrap', flag: 'got_scrap3' },
       { id: 'manifest', x: 26, z: -14, r: 1.8, y: -4, label: 'Bucket-lift manifest', if: '!ev:ev_remit', evidence: 'ev_remit' },
       { id: 'liftlamp', x: 12, z: -13, r: 2, y: -4, label: 'Rewind the dead lamp', action: 'liftLamp', if: '!flag:lift_lit' },
+      { id: 'bin', x: -17, z: -1.6, r: 1.7, label: 'Bargain jars', scene: 'p_bin' },
       { id: 'bench', x: -4, z: 14.5, r: 1.8, label: 'Waiting Bench (save)', action: 'bench' },
       { id: 'clearing_door', x: -25, z: -17, r: 2.2, y: 4, label: 'Clearing House door', action: 'clearingDoor' },
       { id: 'freight', x: -14, z: 23, r: 2.6, label: 'Board the night freight to Kiln', action: 'toKiln', if: 'flag:clearing_done' },
@@ -119,6 +121,7 @@ export const PLACES2 = {
   penumbra_hospice: {
     npcs: [
       { id: 'adhara', model: 'adhara', x: 0, z: 9, rot: Math.PI, dlg: 'p_adhara', label: 'Mother Adhara', if: '!flag:engine_done' },
+      { id: 'visitor', model: 'commuter2', x: 9.8, z: 11, rot: -Math.PI / 2, dlg: 'p_visitor', label: 'Visitor' },
       { id: 'adhara2', model: 'adhara', x: -6, z: 12, rot: Math.PI / 2, dlg: 'p_adhara_after', label: 'Mother Adhara', if: 'flag:engine_done' },
       { id: 'patient1', model: 'commuter', x: 8, z: 12, rot: Math.PI, dlg: 'p_patient1', label: 'Patient', sit: true },
       { id: 'patient2', model: 'commuter2', x: 2, z: 14, rot: Math.PI, dlg: 'p_patient2', label: 'Patient', sit: true },
@@ -127,6 +130,8 @@ export const PLACES2 = {
     items: [
       { id: 'signatures', x: -10, z: 12.8, r: 1.8, label: 'Signing ledger', if: '!ev:ev_signatures', evidence: 'ev_signatures' },
       { id: 'terms', x: -12, z: 11, r: 1.8, label: 'A stack of blank Form 9-B', if: '!ev:ev_9b', evidence: 'ev_9b' },
+      { id: 'h_board', x: 13, z: 6.4, r: 1.8, label: 'Activities board', scene: 'p_board' },
+      { id: 'h_jars', x: 18, z: 10, r: 1.8, label: 'Shelf of jars', scene: 'p_jars' },
       { id: 'chapel_door', x: 0, z: 4.5, r: 2.2, label: 'Chapel door', action: 'chapelDoor', if: '!flag:engine_done' },
     ],
     exits: [{ x: -19.5, z: 8, w: 1.5, d: 4, to: 'penumbra_market', spawn: 'fromHospice', label: 'Bucket lift' }],
@@ -203,9 +208,9 @@ export const ITEMS2 = {
 
 export const EVIDENCE2 = {
   ev_pricelist: { name: 'Penumbra price list', text: 'Today\'s prices, Penumbra market. CLEAN POWER (memory-derived): 4 Scrip a lumen. Collateralised starlight: price on application. "Ask about our Choir discount."' },
-  ev_remit: { name: 'Bucket-lift manifest', text: 'Nightly remittance, Hospice of Last Light to the Clearing House. 212 jars. Contents: "warmth (surplus)".' },
+  ev_remit: { name: 'Bucket-lift manifest', text: 'Nightly remittance, Hospice of Last Light to the Clearing House. 212 jars. Contents: "warmth (surplus)". Breakages: 3. Next of kin not informed, as they no longer know they are kin.' },
   ev_9b: { name: 'Form 9-B (blank)', text: 'Consent to Unremembering. The signatory surrenders "such memories as cause them pain". Small print, page 4: "and such others as the Registry deems of value".' },
-  ev_signatures: { name: 'Hospice signing ledger', text: 'Four hundred signatures on Form 9-B. Ninety-one of them are in the same handwriting, and it is Brother Wezen\'s.' },
+  ev_signatures: { name: 'Hospice signing ledger', text: 'Four hundred signatures on Form 9-B. Ninety-one of them are in the same handwriting, and it is Brother Wezen\'s. One patient has signed twice. The second time, under "reason", it says "can\'t remember".' },
   ev_purchase: { name: 'Lumen Combine purchase order', text: 'Lumen Combine, Kiln. One redacted star, ALCYONE, collateralised, for boiler fuel. Delivery: Kiln furnace floor. Authorised: Chairwoman Alnitak.' },
 };
 
@@ -219,8 +224,8 @@ export const DUELS2 = {
     who: 'adhara', name: 'Mother Adhara', composure: 100,
     intro: 'She believes every word she says. Show her where the Choir\'s kindness goes after the lights are out.',
     statements: [
-      { id: 'a1', text: 'Nobody signs who doesn\'t want to.', crack: { c_forged: 45, ev_signatures: 25 }, reply: 'Ninety-one of these signatures are Brother Wezen\'s handwriting.', after: 'He... he helps the ones whose hands shake.' },
-      { id: 'a2', text: 'We take only what hurts.', crack: { ev_9b: 30 }, reply: 'Page four: "and such others as the Registry deems of value".', after: 'I never read page four. Nobody reads page four.' },
+      { id: 'a1', text: 'Nobody signs who doesn\'t want to.', crack: { c_forged: 45, ev_signatures: 25 }, reply: 'Ninety-one of these signatures are Brother Wezen\'s handwriting.', after: 'He... he helps the ones whose hands shake. They all shake.' },
+      { id: 'a2', text: 'We take only what hurts.', crack: { ev_9b: 30 }, reply: 'Page four: "and such others as the Registry deems of value".', after: 'I never read page four. Nobody reads page four. I suppose that\'s why it\'s on page four.' },
       { id: 'a3', text: 'The light we gather goes to the poor.', crack: { c_remit: 50, ev_remit: 20, ev_pricelist: 15 }, reply: 'It goes to the Clearing House at night, and it\'s in the market at four Scrip a lumen by morning.', after: 'Four Scrip. That\'s what they charge for it.' },
     ],
     win: 'p_adhara_won', fight: null,
@@ -228,7 +233,7 @@ export const DUELS2 = {
 };
 
 export const RADIO2 = {
-  forecast: 'Penumbra: eclipse, permanent. Visibility moderate in the lanterns, poor elsewhere. The Choir of Last Light advises that hush will fall at curfew, and that it is nothing to worry about.',
+  forecast: 'Penumbra: eclipse, permanent. Visibility moderate in the lanterns, poor elsewhere. The Choir of Last Light advises that hush will fall at curfew, and that that it is nothing to worry about. Listeners who have lost somebody are advised not to look in the market.',
   union: 'Strike news from Kiln: the furnace crews have downed tools over the Combine burning stars that still have people on them. Capella\'s old mate Nashira is shop steward. She says hello, and that you owe her a spanner.',
 };
 
@@ -236,6 +241,7 @@ export const DLG2 = {
   p_arrive: [
     { s: 'n', t: 'Penumbra. A market hung on chains under a sun that has been in eclipse for as long as anyone has kept records, which here is not long.' },
     { s: 'fomalhaut', t: 'Penumbra. Mind the gap. There is a lot of gap.' },
+    { s: 'fomalhaut', t: 'Bloke went over the edge in spring. He\'s still going. Gives us a wave now and then.' },
     { s: 'capella', t: 'Who hangs a city off chains? Who signed that off? Look at the shackles. I can see daylight through that one, and there isn\'t any daylight.' },
     { s: 'algol', t: 'The return in the briefcase has a remittance stamp. CLEARING HOUSE, PENUMBRA. Whoever bought Thuban\'s light paid for it here.' },
     { s: 'sirius', t: 'Follow the money. My least favourite hobby.' },
@@ -244,6 +250,7 @@ export const DLG2 = {
   ],
   p_fom: [
     { s: 'fomalhaut', t: 'Freight leaves for Kiln when you\'re done. Or when the coal runs out. Or when I get bored. Two of those are close.' },
+    { s: 'fomalhaut', t: 'Woman asked me for a ticket to anywhere she\'d be missed. I looked it up for her. I didn\'t like to say. I sold her a return.' },
   ],
   p_mira: [
     { s: 'mira', t: 'Vela has a map of my house. With the lighthouse. She said it\'s not for sale because it isn\'t anywhere.' },
@@ -274,15 +281,19 @@ export const DLG2 = {
   ],
   p_tonic: [
     { s: 'tonic', t: 'Tonics. Teas. A little something for the eclipse. If the brown one tastes of your childhood, that\'s a coincidence and there\'s no refund.' },
+    { s: 'tonic', t: 'Man came in for something to help him remember his wife. I sold him something to help him stop trying. It\'s the same bottle.' },
     { fx: [['shop', 'tonic']] },
   ],
-  p_hawker1: [{ s: 'hawker', t: 'Genuine starlight! Slightly used! Previous owner no longer needs it, previous owner has forgotten they had it!' }],
-  p_hawker2: [{ s: 'customer', t: 'I bought a lamp here that shows you how you felt on the best day of your life. Turns out it was a Wednesday. Didn\'t remember it at all.' }],
-  p_hawker3: [{ s: 'fence', t: 'Off duty. Even fences need a day off. Mine\'s every other Tuesday and I spend it worrying about Wednesday.' }],
+  p_hawker1: [{ s: 'hawker', t: 'Genuine starlight! Slightly used! Previous owner no longer needs it, previous owner has forgotten they had it!' }, { s: 'hawker', t: 'Christenings, two for one! Hardly any crying on them! I\'ve had the crying taken off, it\'s sold separately!' }],
+  p_hawker2: [{ s: 'customer', t: 'I bought a lamp here that shows you how you felt on the best day of your life. Turns out it was a Wednesday. Didn\'t remember it at all.' }, { s: 'customer', t: 'There was a woman in it. She looked ever so fond of me. I\'ve asked around. Nobody can think who she was.' }],
+  p_hawker3: [{ s: 'fence', t: 'Off duty. Even fences need a day off. Mine\'s every other Tuesday and I spend it worrying about Wednesday.' }, { s: 'fence', t: 'Sold my own mum\'s jar once. Didn\'t know till I saw the handwriting on the lid. Got a very good price for her.' }],
   p_wezen: [
     { if: '!flag:wezen_met', s: 'wezen', t: 'Friends. You look tired. The Choir of Last Light can help. One signature, and the things that hurt simply... stop.' },
     { if: '!flag:wezen_met', s: 'algol', t: 'Form 9-B. Consent to Unremembering.' },
     { if: '!flag:wezen_met', s: 'wezen', t: 'Such an ugly name for such a kind thing. Would any of you like a copy? Or a cup of something warm while you read it?' },
+    { if: '!flag:wezen_met', s: 'sirius', t: 'What do people sign away?' },
+    { if: '!flag:wezen_met', s: 'wezen', t: 'Oh, names. Faces. The odd funeral. A gentleman gave us his wife on Monday, and on Thursday he proposed to her in the corridor. She\'d signed as well. They\'re very happy.' },
+    { if: '!flag:wezen_met', s: 'wezen', t: 'They can\'t think who the children are.' },
     { if: '!flag:wezen_met', choices: [
       { t: 'Sign it. The knee hurts.', go: '@sign' },
       { t: 'Take a copy to read later.', go: '@copy' },
@@ -297,18 +308,68 @@ export const DLG2 = {
   ],
   p_hospice: [
     { s: 'n', t: 'The Hospice of Last Light. Warm, clean and silent. Patients sit very still with peaceful faces and nothing behind them.' },
+    { s: 'n', t: 'A card by the door reads DAYS SINCE ANYONE ASKED TO GO HOME. The number is very high. They are proud of it.' },
     { s: 'capella', t: 'It\'s nice in here. I hate it.' },
     { s: 'algol', t: 'Listen. No: listen. There\'s no echo. Something is eating the sound.' },
     { fx: [['obj', 'Find out what the Choir does with what it takes. Mother Adhara runs the hospice.']] },
   ],
-  p_patient1: [{ s: 'patient', t: 'I used to be angry about something. I think it was important. It\'s lovely not to be.' }],
-  p_patient2: [{ s: 'patient', t: 'They took my worst day. Then they took the day before it, so the worst day wouldn\'t come back. Then the week. I signed for all of it, I\'m told.' }],
-  p_acolyte: [{ s: 'acolyte', t: 'Please keep your voice down. The Engine is listening for anything that hurts, and you sound like you\'re carrying a great deal.' }],
+  p_patient1: [
+    { if: 'flag:engine_done', s: 'patient', t: 'It was my daughter. What I was angry about. I\'d got as far as the anger and then I\'d signed for the rest.' },
+    { if: 'flag:engine_done', s: 'patient', t: 'She was seven. Thank you. I think. Ask me in a year.', end: true },
+    { s: 'patient', t: 'I used to be angry about something. I think it was important. It\'s lovely not to be.' },
+    { s: 'patient', t: 'They let me keep the shoes. They\'re too small for me. I like to have them by the bed.' },
+  ],
+  p_patient2: [
+    { if: 'flag:engine_done', s: 'patient', t: 'I\'ve got the week back. I\'ve been through it twice. I can see why I signed.', end: true },
+    { s: 'patient', t: 'They took my worst day. Then they took the day before it, so the worst day wouldn\'t come back. Then the week. I signed for all of it, I\'m told.' },
+    { s: 'patient', t: 'I asked what was left. She said, "Tuesday." It\'s quite a nice one. There\'s a bus in it.' },
+  ],
+  p_visitor: [
+    { if: 'flag:engine_done', s: 'visitor', t: 'He knew me today. First thing he said was my name. Second thing was, "Where have you been?"' },
+    { if: 'flag:engine_done', s: 'visitor', t: 'I said, here. Every Tuesday. He cried for an hour. So that\'s better. Everyone keeps telling me that\'s better.' },
+    { if: 'flag:engine_done', s: 'n', t: 'She is holding his hand as though somebody might come round and collect it.', end: true },
+    { s: 'visitor', t: 'I come every Tuesday. Eleven years. That\'s my husband, there. He thinks I\'m the cleaner.' },
+    { s: 'sirius', t: 'Have you told him?' },
+    { s: 'visitor', t: 'Every Tuesday. It upsets him, and then they come and take it away, and then he feels better.' },
+    { s: 'visitor', t: 'He\'s lovely to the cleaner. Asks after her family. He never once asked me that.' },
+    { s: 'n', t: 'She gets out a cloth and does the windowsill. It doesn\'t need doing.' },
+  ],
+  p_board: [
+    { s: 'n', t: 'ACTIVITIES. Monday: sitting. Tuesday: visitors (you will not know them; be polite). Wednesday: sitting. Thursday: birthdays. If it is not your birthday you will not know that either, so do have some cake.' },
+    { s: 'capella', t: 'I\'d like to break something, please.' },
+    { s: 'algol', t: 'There is a slot on Friday.' },
+  ],
+  p_jars: [
+    { if: 'flag:engine_done', s: 'n', t: 'The shelf is mostly empty. Seven jars are left. The labels say who to give them to, and in brackets, the dates those people stopped needing them. All seven dates have passed.', end: true },
+    { s: 'n', t: 'Jars, shelved by weight. A FIRST KISS, half an ounce. A BROTHER, four pounds. A GRUDGE (OFFICE), eleven pounds and leaking.' },
+    { s: 'n', t: 'On the bottom shelf, in the smallest jar in the room: HER NAME. No weight is given. Somebody has written "surely not" and then gone to fetch the other scales.' },
+    { s: 'sirius', t: 'Whose name?' },
+    { s: 'algol', t: 'It doesn\'t say. I imagine that was the difficulty.' },
+  ],
+  p_bin: [
+    { s: 'n', t: 'A tea chest of dusty jars. END OF LINE. NO RETURNS. PLEASE DO NOT SHAKE THE RELATIVES.' },
+    { label: 'pick', choices: [
+      { t: 'Read: "Last talk with Dad".', go: '@dad' },
+      { t: 'Read: "Wedding (one half)".', go: '@wed' },
+      { t: 'Read: "First steps".', go: '@steps' },
+      { t: 'Put them back.', go: '@back' },
+    ] },
+    { label: 'dad', s: 'n', t: '"LAST TALK WITH DAD. Four minutes. Mostly about parking. Neither party aware." Two Scrip, reduced from nine.', go: '@pick' },
+    { label: 'wed', s: 'n', t: '"WEDDING, bride\'s half. Lightly used. Groom\'s half also in stock. In forty years nobody has asked for both."', go: '@pick' },
+    { label: 'steps', s: 'n', t: '"FIRST STEPS. Mother\'s view. Child walks towards you. Good clear picture." Somebody has added in pencil: "ends abruptly".', go: '@pick' },
+    { label: 'back', s: 'n', t: 'He puts them back the right way up. It doesn\'t make any difference. He does it anyway.' },
+  ],
+  p_acolyte: [
+    { if: 'flag:engine_done', s: 'acolyte', t: 'I\'ve been handing the jars back. You read out the label, and somebody puts their hand up.' },
+    { if: 'flag:engine_done', s: 'acolyte', t: 'One of them was mine. Six years I\'ve worked here. It turns out I\'d only come to visit.', end: true },
+    { s: 'acolyte', t: 'Please keep your voice down. The Engine is listening for anything that hurts, and you sound like you\'re carrying a great deal.' },
+  ],
   p_adhara: [
     { s: 'adhara', t: 'Visitors. You\'ve come a long way down. Sit, if you like. Everyone who sits here stops hurting eventually.' },
     { s: 'sirius', t: 'That\'s what worries me.' },
     { s: 'adhara', t: 'I have sat with ten thousand people at the end of their light, Mr Sirius. The Choir takes only what they can\'t carry. You\'re carrying a great deal. I can see it in the way you hold that case.' },
     { s: 'algol', t: 'Where does it go? What you take.' },
+    { s: 'adhara', t: 'Grief, mostly. It\'s very heavy, and nobody has ever asked for it back. Well. How could they.' },
     { s: 'adhara', t: 'Into the Engine, and from the Engine to those who need warmth. It\'s very simple. Most kind things are.' },
     { choices: [
       { t: 'Challenge her (Receipt and Redaction Duel).', fx: [['duel', 'd_adhara']], end: true },
@@ -321,6 +382,8 @@ export const DLG2 = {
     { s: 'n', t: 'Mother Adhara looks at the signing ledger for a long time. Then she takes off her hood, which no one in the hospice has seen her do.' },
     { s: 'adhara', t: 'Four Scrip a lumen.' },
     { s: 'adhara', t: 'I sat with them. I held their hands while they forgot their children. And somebody sold it in the morning by weight.' },
+    { s: 'adhara', t: 'A woman asked me once whose photograph she was holding. I told her it had come with the frame.' },
+    { s: 'n', t: 'Nobody says anything. In here, that used to be the point.' },
     { s: 'capella', t: 'Somebody signed that off.' },
     { s: 'adhara', t: 'I did. Every night. I thought I was signing for kindness.' },
     { s: 'adhara', t: 'The Engine is in the chapel. The key to the Clearing House hangs on it, because every remittance goes out through it. Take it. And if it won\'t let you, ring the bells. It never could abide a bell.' },
@@ -331,11 +394,13 @@ export const DLG2 = {
     { s: 'n', t: 'The chapel. An organ the size of a tram, its pipes humming a note too low to hear. Jars of pale light line its console. The air presses on the ears like deep water.' },
     { s: 'algol', t: 'I can\'t remember how to... the tape. I know I have tape.' },
     { s: 'capella', t: 'It\'s in my head. It\'s taking the words for things.' },
+    { s: 'sirius', t: 'There was somebody I was going to ask you to remember for me. It\'s all right. It\'s gone.' },
     { s: 'sirius', t: 'Bells. She said bells.' },
     { fx: [['combat', 'quiet_engine']] },
   ],
   p_engine_after: [
     { s: 'n', t: 'The Engine runs down like a gramophone. The jars on its console crack one by one, and the hospice fills with sound: weeping, laughing, a man shouting a name, a dog barking somewhere a long way off.' },
+    { s: 'n', t: 'In the third bed a woman sits up and asks, quite calmly, what time her son finishes school. The acolytes look at each other. It has been sixty years.' },
     { s: 'n', t: 'One jar doesn\'t crack. Its label says SIRIUS, TRANSIT CLERK. Remitted three hundred years ago. Inside, a boy is laughing at something.' },
     { s: 'sirius', t: '...Pup?' },
     { s: 'algol', t: 'You remitted a memory three hundred years ago. Before the Choir existed.' },
@@ -345,11 +410,13 @@ export const DLG2 = {
   ],
   p_adhara_after: [
     { s: 'adhara', t: 'They\'re all remembering. It\'s dreadful. It\'s the best day I\'ve had in a century.' },
+    { s: 'adhara', t: 'Nine of them have asked me to put it back. I said no. I\'ve never said no to anyone in here before. It turns out it\'s most of the job.' },
     { s: 'adhara', t: 'If you find whoever buys it, Mr Sirius, tell them I\'m sorry. Then tell them I\'m coming.' },
   ],
   p_clearing: [
     { s: 'n', t: 'The Clearing House. Marble counters, green lamps, and the quiet of money that never has to touch anyone.' },
     { s: 'mintaka', t: 'Remittance? Deposit? Collateral? Please state your business in a tone of voice that suggests you have funds.' },
+    { s: 'mintaka', t: 'We had a gentleman in last week, buying back his wife. He was four Scrip short. We aren\'t monsters. We let him keep the label.' },
     { s: 'algol', t: 'Look at the jars. These are the hospice\'s. And these are stars. Redacted stars, pledged as collateral and sold on as clean power.' },
     { s: 'sirius', t: 'Thuban\'s return was paid in here.' },
     { s: 'mintaka', t: 'Thuban is extinct, sir. Extinct stars cannot be paid for. They can only be accounted for, which is much more lucrative.' },
@@ -357,14 +424,21 @@ export const DLG2 = {
   ],
   p_mintaka: [
     { s: 'mintaka', t: 'I\'m afraid I can\'t discuss our clients. I can discuss their money, at length, but not them.' },
+    { s: 'algol', t: 'What does a memory fetch?' },
+    { s: 'mintaka', t: 'Grief holds its value beautifully. Joy goes off. Love we mostly sell as kindling.' },
     { if: 'ev:ev_purchase', s: 'sirius', t: 'The Lumen Combine. Kiln.' },
     { if: 'ev:ev_purchase', s: 'mintaka', t: 'A valued account. They buy everything that\'s been written off. Stars, mostly. The occasional clerk.' },
+    { if: 'ev:ev_purchase', s: 'sirius', t: 'What do they want with clerks?' },
+    { if: 'ev:ev_purchase', s: 'mintaka', t: 'Heat, sir. You get about an hour out of one. The bitter ones go all night.' },
   ],
   p_collateral: [
     { if: '!ev:ev_purchase', s: 'algol', t: 'The safe is empty. Look at the counter first. Somebody bought what was in here.', end: true },
     { s: 'n', t: 'The collateral safe is empty except for a delivery docket. One star. ALCYONE. To the Kiln furnace floor. Burn by end of quarter.' },
     { s: 'capella', t: 'Kiln. The furnace city. They burn them.' },
     { s: 'capella', t: 'I had mates on those crews. They said the coal had voices. I thought it was the fumes.' },
+    { s: 'capella', t: 'I used to sing to it. On nights. For a laugh.' },
+    { s: 'sirius', t: 'Did it sing back?' },
+    { s: 'capella', t: '...Harmonies.' },
     { s: 'algol', t: 'End of quarter. The Consolidation is at the end of the financial year. Somebody is cleaning the books before the audit.' },
     { s: 'sirius', t: 'Freight\'s waiting. Fomalhaut will be bored by now.' },
     { fx: [['flag', 'clearing_done'], ['quest', 'main2', 3], ['obj', 'Board the night freight to Kiln at the arrival deck.']] },

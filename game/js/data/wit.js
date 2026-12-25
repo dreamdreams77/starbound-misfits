@@ -1,5 +1,5 @@
 // The dry end of the script: station announcements, things muttered in fights, and the paperwork for losing.
-// House rules: nobody notices they are being funny, the joke is never the grief, and Saltmarch gets silence.
+// House rules: nobody notices they are being funny, the joke is on the paperwork and never on the bereaved, and Saltmarch gets silence.
 const ST = 'Station announcement', CH = 'The Choir of Last Light', LU = 'Lumen Combine safety notice', RG = 'Registry notice';
 
 export const TANNOY = {
@@ -37,14 +37,24 @@ export const TANNOY = {
     'All sales are final. All customers were warned. No customer remembers being warned.',
     'If you have bought the same lamp four times today, please see Mrs Ankaa. She will sell you a notebook.',
     'Would the gentleman who sold his wife\'s name please come to the exchange counter. She\'s here. She has it in writing.',
+    'Lost: one boy, six, answers to Tom. Found: one memory of a boy, six. Would both parties please come to the counter.',
+    'Buyers are reminded to check a jar for screaming before they leave the stall.',
     'The chains are inspected every year. The inspector is replaced every year. We don\'t see a pattern.',
   ]],
   penumbra_hospice: [CH, [
     'Visiting hours are two till four. If you can\'t remember who you came to see, the treatment is working.',
+    'If you find a wedding ring, please hand it in. Do not ask around. It only starts them off.',
+    'Relatives are asked not to say goodbye. It confuses people who don\'t know you are leaving.',
     'Please do not ask the patients how they feel. Several of them have only just stopped.',
+  ]],
+  hospice_after: ['Mother Adhara, reading from a card', [
+    'Patients collecting their memories should form a queue. It is all right to cry in it. It is mostly crying.',
+    'If you were given the wrong jar and are now grieving for a stranger, please carry on. Somebody ought to.',
+    'Visiting hours are now all of them.',
   ]],
   clearing_house: ['Clearing House notice', [
     'Your grief is important to us. It is currently worth eleven Scrip a jar.',
+    'Unclaimed husbands will be sold at noon.',
     'Penalties apply for early withdrawal. Condolences are available at the counter for a small fee.',
   ]],
   kiln: [LU, [
@@ -137,6 +147,14 @@ export const QUIPS = {
     parry: ['Gomeisa has moved. Gomeisa was never there.'],
     hurt: ['Everyone in the room is suddenly much angrier.'],
     down: ['Gomeisa is lying down. He isn\'t playing. Somebody is going to pay for this.'],
+  },
+  acolyte: {
+    start: ['This won\'t hurt. That is the entire idea.', 'You poor things. You still know each other\'s names.'],
+    kill: ['Oh. There it is. I\'d forgotten that one.', 'I had a sister. I had a sister!', 'It\'s so loud. Was it always this loud?'],
+  },
+  fence: {
+    start: ['Everything\'s for sale, love. Let\'s see what you\'ve got in you.', 'Mind the coats. Somebody\'ll want those after.'],
+    kill: ['No refunds.', 'Sold as seen.', 'Tell the wife I... no, she\'s in stock.'],
   },
   enforcer: {
     start: ['This will only take a moment. It will feel longer.', 'Please remain calm. It saves on cleaning.', 'You have the right to remain silent. We find it helps with the paperwork.'],

@@ -23,6 +23,7 @@ Object.assign(DLG, DLG4, DLG5, DLG6, DLG7, DLG8); Object.assign(ENEMIES, ENEMIES
 Object.assign(AREAS, AREAS9, AREAS10); Object.assign(PLACES, PLACES9, PLACES10); Object.assign(DLG, DLG9, DLG10); Object.assign(ENEMIES, ENEMIES9, ENEMIES10); Object.assign(ENCOUNTERS, ENCOUNTERS9, ENCOUNTERS10); Object.assign(DUELS, DUELS10);
 Object.assign(ITEMS, ITEMS5); Object.assign(EVIDENCE, EVIDENCE4, EVIDENCE5, EVIDENCE6, EVIDENCE7, EVIDENCE9); Object.assign(CONTRADICTIONS, CONTRADICTIONS4, CONTRADICTIONS6);
 Object.assign(SPEAKERS, {
+  visitor: 'Visitor',
   first_clerk: 'First Clerk', achernar: 'First Clerk Achernar', mizar_s: 'Archivist Mizar', dubhe: 'Dubhe, Speaker of the Peerage', peer: 'A Peer',
   eta: 'Eta Carinae', eta_y: 'Eta Carinae (younger)', clerk_o: 'Night clerk Achird', achird_y: 'Night clerk Achird (young)', sadachbia: 'Clerk of Works Sadachbia', antares_l: 'Antares',
   shade1: 'A life that didn\'t happen', shade2: 'A life that didn\'t happen', shade3: 'A life that didn\'t happen', pruner_chief: 'Head Pruner Wasat', zaniah: 'Librarian Zaniah',
@@ -32,7 +33,7 @@ Object.assign(SPEAKERS, {
 for (const st of RADIO) for (const R of [RADIO2, RADIO3, RADIO4, RADIO5, RADIO6, RADIO7, RADIO8]) if (R[st.id]) st.lines.push(R[st.id]);
 Object.assign(DEFEAT, {
   penumbra_market: { title: 'Sold as seen', text: 'You wake up on a stall with a price tag on your coat. Vela buys you back for a very reasonable sum and says you were overpriced. Bureaucracy Heat rises.', heat: 1, scrip: 8 },
-  penumbra_hospice: { title: 'A gentle quiet', text: 'You come round on a hospice bed with a cup of something warm and the feeling that you\'ve forgotten an appointment. Mother Adhara says you can try again. Bureaucracy Heat rises.', heat: 1 },
+  penumbra_hospice: { title: 'A gentle quiet', text: 'You come round on a hospice bed with a cup of something warm and the feeling that you\'ve forgotten an appointment. Under "visitors" somebody has written "none expected". Mother Adhara says you can try again. Bureaucracy Heat rises.', heat: 1 },
   clearing_house: { title: 'Account frozen', text: 'Teller Mintaka places a hold on you. It takes a while to clear. Bureaucracy Heat rises.', heat: 1 },
   kiln_yard: { title: 'Carried off the picket', text: 'The strikers carry you back to the brazier and give you strike pay: a cup of tea and a song. Bureaucracy Heat rises.', heat: 1 },
   kiln_furnace: { title: 'Scalded and escorted', text: 'Lumen guards march you out of the arch. Nashira lets you back in through the drains. You smell of them. Bureaucracy Heat rises.', heat: 1 },
