@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Starbound Misfits</title>
+<meta name="claude:search" content="Starbound Misfits is a playable 3D action RPG in the browser set in an Art Deco afterlife railway station. The player explores, fights in real time using a timeline of telegraphed enemy actions, parries on the beat, rewinds objects in time, rolls a physical star die, argues with bureaucrats using evidence, and saves progress. It looks like a rain-soaked noir station lit by sodium lamps and cyan starlight.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Barlow+Condensed:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="view"></canvas>
+  <div id="fx-vignette"></div>
+  <div id="fx-flash"></div>
+
+  <!-- Loading / title -->
+  <section id="title" class="screen">
+    <div class="title-inner">
+      <p class="pre">A forgotten classic that never existed</p>
+      <h1>Starbound<br>Misfits</h1>
+      <p class="sub">Chapter 1: The Redacted Briefcase</p>
+      <div id="title-buttons" class="menu-buttons">
+        <button id="btn-new">New ledger</button>
+        <button id="btn-continue">Open a ledger</button>
+        <button id="btn-ng" class="hidden">The Second Audit (New Game+)</button>
+        <button id="btn-options">Options</button>
+      </div>
+      <p id="load-progress" class="muted">Loading the Terminal…</p>
+      <p class="controls-hint">Keyboard and mouse, gamepad or touch. Headphones recommended.</p>
+    </div>
+  </section>
+
+  <!-- Ledger (save/load) -->
+  <section id="ledger" class="screen hidden">
+    <div class="panel ledger-panel">
+      <h2 id="ledger-title">The Ledger</h2>
+      <div id="ledger-slots"></div>
+      <div class="menu-buttons row"><button id="ledger-close">Close</button></div>
+    </div>
+  </section>
+
+  <!-- Options -->
+  <section id="options" class="screen hidden">
+    <div class="panel">
+      <h2>Options</h2>
+      <label>Difficulty <select id="opt-diff"><option value="story">Story: wide timing, slow Ribbon</option><option value="standard" selected>Standard</option><option value="unfiled">Unfiled: tight timing, smarter enemies</option></select></label>
+      <label><input type="checkbox" id="opt-autoparry"> Automatic parry</label>
+      <label>Graphics <select id="opt-quality"><option value="auto">Automatic</option><option value="high">High: shadows, ambient occlusion, full effects</option><option value="medium">Medium: for most phones</option><option value="low">Low: fastest</option></select></label>
+      <label>Music <input type="range" id="opt-music" min="0" max="1" step="0.05" value="0.6"></label>
+      <label>Effects <input type="range" id="opt-sfx" min="0" max="1" step="0.05" value="0.8"></label>
+      <label><input type="checkbox" id="opt-voice" checked> Radio voices (uses your device's speech voices)</label>
+      <div class="menu-buttons row"><button id="opt-close">Done</button></div>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="chapter-tag"><span class="diamond">◆</span><div><b id="chap-name">Chapter 1: The Redacted Briefcase</b><small id="area-name">Deneb Terminal</small></div></div>
+    <div id="heat" title="Bureaucracy Heat">HEAT <b id="heat-val">0</b></div>
+    <div id="currency"><span title="Transit Scrip">Scrip <b id="cur-scrip">0</b></span><span title="Redacted Dust">Dust <b id="cur-dust">0</b></span><span title="Notarized Favors">Favors <b id="cur-favor">0</b></span></div>
+    <div id="objective"></div>
+    <div id="ribbon" class="hidden">
+      <div class="ribbon-label">TIMELINE RIBBON</div>
+      <div id="ribbon-track"><div id="ribbon-red"></div><div id="ribbon-now">NOW</div></div>
+    </div>
+    <div id="party"></div>
+    <div id="gearline"></div>
+    <div id="actionbar" class="hidden"></div>
+    <div id="target" class="hidden"></div>
+    <div id="prompt" class="hidden"></div>
+    <div id="toasts"></div>
+    <div id="radio-sub" class="hidden"></div>
+    <div id="combat-banner" class="hidden"></div>
+    <button id="menu-btn" class="hud-btn" aria-label="Menu">≡</button>
+    <button id="radio-btn" class="hud-btn" aria-label="Pocket Wireless">📻</button>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch" class="hidden">
+    <div id="stick"><div id="stick-knob"></div></div>
+    <div id="tbtns">
+      <button data-act="attack" class="tb big">Hit</button>
+      <button data-act="heavy" class="tb">Heavy</button>
+      <button data-act="dodge" class="tb">Dodge</button>
+      <button data-act="guard" class="tb">Parry</button>
+      <button data-act="interact" class="tb">Use</button>
+      <button data-act="focus" class="tb">Focus</button>
+      <button data-act="switch" class="tb">Swap</button>
+    </div>
+  </div>
+
+  <!-- Dialogue -->
+  <div id="dialogue" class="hidden">
+    <div id="dlg-port" class="hidden"></div>
+    <div id="dlg-name"></div>
+    <div id="dlg-text"></div>
+    <div id="dlg-choices"></div>
+    <div id="dlg-next">▸</div>
+  </div>
+
+  <!-- Duel (Receipt & Redaction) -->
+  <section id="duel" class="screen hidden">
+    <div class="panel duel-panel">
+      <div class="duel-head"><h2 id="duel-who"></h2><div class="composure"><span>Composure</span><div class="bar"><i id="duel-comp"></i></div></div></div>
+      <div id="duel-statements"></div>
+      <div id="duel-line" class="typed"></div>
+      <h3>Present evidence</h3>
+      <div id="duel-evidence" class="evidence-grid"></div>
+      <div class="menu-buttons row"><button id="duel-leave">Withdraw</button></div>
+    </div>
+  </section>
+
+  <!-- Star-Die -->
+  <section id="die" class="screen hidden">
+    <canvas id="die-canvas"></canvas>
+    <div class="die-ui">
+      <h2 id="die-title">Audit Check</h2>
+      <p id="die-desc"></p>
+      <div id="die-faces"></div>
+      <div id="die-controls" class="menu-buttons row"></div>
+      <p id="die-result"></p>
+    </div>
+  </section>
+
+  <!-- Menu -->
+  <section id="menu" class="screen hidden">
+    <div class="panel menu-panel">
+      <nav id="menu-tabs"></nav>
+      <div id="menu-body"></div>
+      <div class="menu-buttons row"><button id="menu-close">Back to the Terminal</button></div>
+    </div>
+  </section>
+
+  <!-- Cinematic letterbox / caption -->
+  <div id="letterbox" class="hidden"><div class="lb top"></div><div class="lb bot"></div><div id="caption"></div></div>
+  <div id="fade"></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

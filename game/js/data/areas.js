@@ -1,0 +1,363 @@
+// Chapter 1 districts and epochs. Pure data (plus small helpers that generate repeated props).
+// Coordinates: metres, y up, z towards the south. Three layers: trackbed (negative h), concourse/platform (0), gantry (positive h).
+
+const lampRow = (x0, x1, step, z, extra = {}) => { const a = []; for (let x = x0; x <= x1; x += step) a.push({ t: 'lamp', x, z, ...extra }); return a; };
+const colGrid = (xs, zs, extra = {}) => xs.flatMap(x => zs.map(z => ({ t: 'column', x, z, ...extra })));
+const box = (x0, z0, x1, z1, hgt = 7, mat = 'deco', y = 0) => ({ t: 'wall', x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: Math.max(0.6, Math.abs(x1 - x0)), d: Math.max(0.6, Math.abs(z1 - z0)), hgt, mat, y });
+
+export const AREAS = {
+  // ---------------------------------------------------------------- PROLOGUE: the night freight
+  freight_prologue: {
+    name: 'The Night Freight', music: 'train', fog: { color: 0x07101a, density: 0.018 }, ambient: 0.95, key: 0.75, weather: 'rain',
+    hole: [0.2, 0.6, -0.7], scroll: true,
+    spawns: { start: { x: -8, z: 0, rot: Math.PI / 2 } },
+    props: [
+      { t: 'floor', x: 0, z: 0, w: 40, d: 8, h: 1.4, mat: 'planks', tile: 3, th: 1.4 },
+      { t: 'block', x: 0, z: -4.3, w: 44, d: 0.6 }, { t: 'block', x: 0, z: 4.3, w: 44, d: 0.6 },
+      { t: 'block', x: -20.3, z: 0, w: 0.6, d: 9 }, { t: 'block', x: 20.3, z: 0, w: 0.6, d: 9 },
+      { t: 'crate', x: -2, z: -2.2, s: 1.4, y: 1.4 }, { t: 'crate', x: 6, z: 2.4, s: 1.2, y: 1.4 }, { t: 'crate', x: 12, z: -1.5, s: 1.6, y: 1.4 },
+      { t: 'train', x: 34, z: 0, cars: 1, color: 0x22201e, engine: true, solid: false, dark: true },
+      { t: 'lamp', x: 18, z: 3.6, y: 1.4, h: 2.2, color: 'sodium', i: 10, flicker: true, important: true },
+      { t: 'lamp', x: -18, z: -3.6, y: 1.4, h: 2.2, color: 'sodium', i: 10, rot: Math.PI, important: true },
+    ],
+  },
+
+  // ---------------------------------------------------------------- DENEB TERMINAL: the Concourse, now
+  concourse: {
+    name: 'Deneb Terminal: the Concourse', music: 'concourse', fog: { color: 0x0d151a, density: 0.016 }, ambient: 0.62, key: 0.42, weather: 'rain',
+    roofed: [[-40, -36, 40, 30]], hole: [0.25, 0.8, -0.5], fade: [],
+    spawns: {
+      start: { x: -3, z: 15, rot: Math.PI }, bench: { x: -8, z: 11, rot: Math.PI }, fromDepot: { x: 29, z: 5, rot: -Math.PI / 2 },
+      fromUnder: { x: -28, z: 1, rot: Math.PI / 2 }, fromOmega: { x: 27, z: -17, rot: -Math.PI / 2 }, lightwell: { x: 0, z: 8.5, rot: Math.PI }, liftTop: { x: 6, z: 22, rot: Math.PI / 2, y: 5 }, liftBottom: { x: 2, z: 18.5, rot: Math.PI },
+    },
+    props: [
+      // floors: concourse (0), platform (0), trackbed (-1.3), office mezzanine (5)
+      { t: 'floor', x: 0, z: 1, w: 66, d: 50, mat: 'marble', tile: 6, wet: false },
+      { t: 'floor', x: 0, z: -30, w: 82, d: 12, mat: 'concrete', tile: 4, wet: true },
+      { t: 'floor', x: 0, z: -42, w: 120, d: 12, h: -1.3, mat: 'concrete', tile: 3, th: 1.2 },
+      { t: 'floor', x: 12, z: 22, w: 16, d: 8, h: 5, mat: 'planks', th: 0.4 },
+      { t: 'block', x: 0, z: -36.2, w: 84, d: 0.4, y0: -2, y1: 1.2 },
+      { t: 'railing', x1: 4, z1: 18, x2: 20, z2: 18, y: 5 }, { t: 'railing', x1: 20, z1: 18, x2: 20, z2: 26, y: 5 },
+      { t: 'block', x: 3.2, z: 22, w: 0.4, d: 8, y0: 4.6, y1: 7 },
+      // outer walls
+      box(-33, -24, -32, 26, 16), box(32, -24, 33, -21, 16), box(32, -13, 33, 2, 16), box(32, 8, 33, 26, 16), box(-33, 26, 33, 27, 16),
+      box(-42, -48, 42, -47, 18, 'brick'), box(-41, -36, -40, -24, 10, 'brick'), box(40, -36, 41, -24, 10, 'brick'),
+      box(-33, -2, -32, 4, 0.1, 'concrete'),
+      // first-class waiting room (NW)
+      box(-32, -8.4, -20, -7.8, 4.5), box(-20.3, -22, -19.7, -17, 4.5), box(-20.3, -13, -19.7, -8, 4.5),
+      { t: 'bench', x: -27, z: -18, rot: 0 }, { t: 'bench', x: -27, z: -11, rot: Math.PI }, { t: 'desk', x: -24, z: -14.5, w: 2, d: 1.2, lamp: true },
+      { t: 'sign', text: 'FIRST CLASS WAITING', x: -20, z: -15, y: 5.2, s: 1 },
+      // lost property (SW)
+      box(-32, 13.7, -26, 14.3, 4.5), box(-22, 13.7, -18, 14.3, 4.5), box(-18.3, 14, -17.7, 26, 4.5),
+      { t: 'shelf', x: -30.5, z: 19, w: 8, hgt: 4, rot: Math.PI / 2, luggage: true }, { t: 'shelf', x: -23, z: 25, w: 8, hgt: 3.5, luggage: true },
+      { t: 'desk', x: -22, z: 18, w: 2.6, d: 1.1 }, { t: 'safe', x: -29.5, z: 24, rot: Math.PI / 2 },
+      { t: 'sign', text: 'LOST PROPERTY', x: -24, z: 13.6, y: 5.2, s: 1 },
+      // arrivals desk + queue rope
+      { t: 'desk', x: -12, z: -18, w: 3.4, d: 1.2 }, { t: 'sign', text: 'ARRIVALS', x: -12, z: -19, y: 3.6, s: 0.8 },
+      // undercroft stair, depot arch, omega gate
+      { t: 'sign', text: 'UNDERCROFT ↓', x: -31, z: 1, y: 3.4, s: 0.8 }, { t: 'ramp', x: -30, z: 1, w: 4, d: 5, h0: 0, h1: -0.6, axis: 'x', mat: 'concrete' },
+      { t: 'arch', x: 32.4, z: 5, w: 6, h: 9, rot: -Math.PI / 2, solid: false }, { t: 'sign', text: 'FREIGHT DEPOT →', x: 31, z: 5, y: 7.5, s: 0.9 },
+      { t: 'arch', x: 32.4, z: -17, w: 6, h: 9, rot: -Math.PI / 2, solid: false }, { t: 'sign', text: 'PLATFORM Ω', x: 31, z: -17, y: 7.5, s: 1 },
+      // big arches and columns
+      { t: 'arch', x: 0, z: -24, w: 26, h: 15, solid: false },
+      ...colGrid([-24, -12, 12, 24], [-18, -4, 10]).filter(c => !(c.x === -24 && c.z === -18) && !(c.x === -24 && c.z === 10)),
+      { t: 'board', x: 0, z: -23.4, y: 9.8, w: 13 },
+      { t: 'clock', x: 0, z: -23.2, y: 15.5, r: 2.2 },
+      { t: 'roof', x: 0, z: 1, w: 64, d: 50, h: 18 }, { t: 'roof', x: 0, z: -30, w: 80, d: 12, h: 12, broken: true },
+      // lightwell pool under the clock light
+      { t: 'spot', x: 0, z: 6, y: 17, tx: 0, tz: 6, color: 0x9ff8ff, i: 70, angle: 0.22 },
+      // platform 4 and the 11:52
+      { t: 'rails', x1: -60, z1: -41, x2: 60, z2: -41, y: -1.3 },
+      { t: 'train', x: -30, z: -41, y: -1.3, cars: 4, color: 0x3a2418, engine: true },
+      { t: 'sign', text: 'PLATFORM 4', x: -10, z: -28, y: 4.6, s: 0.9 },
+      { t: 'sign', text: 'LUGGAGE', x: 18, z: -37.4, y: 3.8, s: 0.6 },
+      ...lampRow(-30, 30, 12, -26.5, { h: 4.4, i: 20, rot: -Math.PI / 2 }),
+      ...lampRow(-20, 20, 20, 22, { h: 4.2, i: 14, rot: Math.PI / 2 }),
+      { t: 'lamp', x: -14, z: 2, h: 4.2, i: 14, rot: 0 }, { t: 'lamp', x: 16, z: -12, h: 4.2, i: 14, rot: Math.PI },
+      { t: 'light', x: -26, z: -15, y: 3.5, color: 0xffc070, i: 9, dist: 10 }, { t: 'light', x: -24, z: 20, y: 3.5, color: 0xffc070, i: 9, dist: 10 },
+      { t: 'light', x: -12, z: -17, y: 3.0, color: 0xffc070, i: 7, dist: 8 },
+      // conduits along the floor edges
+      { t: 'conduit', x1: -31.6, z1: -23, x2: -31.6, z2: 25, y: 0.3 }, { t: 'conduit', x1: 31.6, z1: 9, x2: 31.6, z2: 25, y: 0.3 }, { t: 'conduit', x1: -30, z1: 25.6, x2: 30, z2: 25.6, y: 0.3 },
+      // benches + save bench
+      { t: 'bench', x: -8, z: 14, rot: Math.PI, save: true }, { t: 'bench', x: 6, z: 12, rot: Math.PI }, { t: 'bench', x: 10, z: -10, rot: 0 }, { t: 'bench', x: -6, z: -10, rot: 0 },
+      // mezzanine office + lift
+      { t: 'lift', x: 2, z: 22, hgt: 5, counterweight: 'up' },
+      { t: 'desk', x: 14, z: 23, w: 3, d: 1.2, y: 5 }, { t: 'shelf', x: 16, z: 25.5, w: 6, hgt: 3, y: 5 },
+      { t: 'light', x: 14, z: 22, y: 8, color: 0xffd08a, i: 10, dist: 10 },
+      { t: 'wall', x: 12, z: 19.6, w: 16, d: 0.3, hgt: 5, mat: 'deco', solid: false },
+      { t: 'sign', text: 'STATIONMASTER', x: 12, z: 18.2, y: 8.2, s: 0.7 },
+      // plaque
+      { t: 'sign', text: '— LIGHTERMEN\'S UNION · FOUNDERS —', x: -2, z: 25.8, y: 3, s: 0.6 },
+    ],
+  },
+
+  // ---------------------------------------------------------------- DENEB TERMINAL: the Cold Winter, 340 years ago
+  concourse_winter: {
+    name: 'Deneb Terminal: the Cold Winter', epoch: 'winter', music: 'winter', fog: { color: 0x2a3640, density: 0.02 }, ambient: 0.75, key: 0.55, keyColor: 0xcfe0ff,
+    sky: { top: 0x8aa0b0, bottom: 0x3a3430 }, weather: 'snow', hole: null, past: true,
+    spawns: { lightwell: { x: 0, z: 8.5, rot: Math.PI }, start: { x: 0, z: 8.5, rot: Math.PI } },
+    props: [
+      { t: 'floor', x: 0, z: 1, w: 66, d: 50, mat: 'concrete', tile: 5 },
+      { t: 'floor', x: 0, z: -30, w: 82, d: 12, mat: 'concrete', tile: 4 },
+      { t: 'block', x: 0, z: -36.2, w: 84, d: 0.4 },
+      box(-33, -24, -32, 26, 7, 'brick'), box(32, -24, 33, -21, 7, 'brick'), box(32, -13, 33, 26, 7, 'brick'), box(-33, 26, 33, 27, 7, 'brick'),
+      box(-42, -48, 42, -47, 10, 'brick'),
+      { t: 'snowdrift', x: -20, z: 18, w: 4, d: 2.5 }, { t: 'snowdrift', x: 18, z: -14, w: 5, d: 3 }, { t: 'snowdrift', x: -6, z: -28, w: 6, d: 2 }, { t: 'snowdrift', x: 24, z: 20, w: 3, d: 2 },
+      { t: 'scaffold', x: -12, z: -22, w: 8, hgt: 10 }, { t: 'scaffold', x: 14, z: -22, w: 8, hgt: 12 }, { t: 'scaffold', x: 20, z: 24, w: 6, hgt: 8 },
+      ...colGrid([-24, 24], [-4, 10], { h: 5 }),
+      { t: 'arch', x: 0, z: -24, w: 26, h: 15, solid: false },
+      { t: 'mural', x: 0, z: 25.6, y: 8, s: 9, rx: 0, ry: Math.PI, title: 'THE PLOUGH POINTS HOME' },
+      { t: 'spot', x: 0, z: 6, y: 17, tx: 0, tz: 6, color: 0xfff0d0, i: 60, angle: 0.22 },
+      // Lightwell and lift shaft with seized counterweight
+      { t: 'lift', x: 2, z: 22, hgt: 5, counterweight: 'up' },
+      { t: 'brazier', x: -14, z: 6 }, { t: 'brazier', x: 20, z: -6 },
+      { t: 'desk', x: -6, z: 12, w: 3, d: 1.2, lamp: true },
+      { t: 'light', x: -6, z: 12, y: 3, color: 0xffd08a, i: 8, dist: 8 },
+      { t: 'stone', x: 29, z: -12, w: 1, hgt: 3, d: 1 }, { t: 'stone', x: 29, z: -22, w: 1, hgt: 3, d: 1 },
+      { t: 'sign', text: 'PLATFORM Ω (UNDER CONSTRUCTION)', x: 30, z: -17, y: 4.2, s: 0.7 },
+      { t: 'light', x: 10, z: 2, y: 2, color: 0x445566, i: 2, dist: 5 },
+      ...lampRow(-30, 30, 20, -26.5, { h: 4.4, i: 12, rot: -Math.PI / 2, off: false }),
+    ],
+  },
+
+  // ---------------------------------------------------------------- THE FREIGHT DEPOT
+  depot: {
+    name: 'Deneb Terminal: Freight Depot', music: 'depot', fog: { color: 0x14100c, density: 0.02 }, ambient: 0.5, key: 0.5, keyColor: 0xffc890, weather: 'rain',
+    sky: { top: 0x4a3a2a, bottom: 0x100c0a }, hole: [0.3, 0.7, -0.5], roofed: [[24, -10, 34, 10]],
+    spawns: { fromConcourse: { x: -31, z: 0, rot: Math.PI / 2 }, bench: { x: 28, z: 6, rot: Math.PI }, start: { x: -31, z: 0, rot: Math.PI / 2 } },
+    props: [
+      // layers: platform island (0), trackbed lanes (-1.0), gantry (4.5)
+      { t: 'floor', x: 0, z: 0, w: 70, d: 28, mat: 'concrete', tile: 4, wet: true },
+      { t: 'floor', x: 0, z: -18, w: 70, d: 8, h: -1.0, mat: 'concrete', tile: 3 },
+      { t: 'floor', x: 0, z: 18, w: 70, d: 8, h: -1.0, mat: 'concrete', tile: 3 },
+      { t: 'floor', x: 0, z: -26, w: 70, d: 8, mat: 'concrete', tile: 4 },
+      { t: 'floor', x: 0, z: 26, w: 70, d: 8, mat: 'concrete', tile: 4 },
+      { t: 'floor', x: 0, z: -28, w: 40, d: 4, h: 4.5, mat: 'grate', th: 0.3 },
+      { t: 'ramp', x: -24, z: -28, w: 8, d: 4, h0: 0, h1: 4.5, axis: 'x', mat: 'grate' },
+      { t: 'railing', x1: -20, z1: -26, x2: 20, z2: -26, y: 4.5 },
+      { t: 'ramp', x: -10, z: -13, w: 3, d: 2, h0: -1.0, h1: 0, axis: 'z', mat: 'concrete' },
+      { t: 'ramp', x: 10, z: 13, w: 3, d: 2, h0: 0, h1: -1.0, axis: 'z', mat: 'concrete' },
+      { t: 'ramp', x: 18, z: -22.5, w: 3, d: 1, h0: -1.0, h1: 0, axis: 'z' },
+      { t: 'ramp', x: -18, z: 22.5, w: 3, d: 1, h0: -1.0, h1: 0, axis: 'z' },
+      // edges
+      box(-36, -31, -35, -4, 10, 'brick'), box(-36, 4, -35, 31, 10, 'brick'), box(-35, -31, 35, -30, 12, 'brick'), box(-35, 30, 35, 31, 12, 'brick'), box(35, -31, 36, 31, 12, 'brick'),
+      { t: 'rails', x1: -35, z1: -18, x2: 35, z2: -18, y: -1.0 }, { t: 'rails', x1: -35, z1: 18, x2: 35, z2: 18, y: -1.0 },
+      { t: 'train', x: -26, z: -18, y: -1.0, cars: 2, color: 0x4a2a1a, dark: true },
+      { t: 'train', x: 12, z: 18, y: -1.0, cars: 2, color: 0x3a3a3a, dark: true, sector: 'east' },
+      // Capella's shed
+      box(24, -10, 34, -9.4, 5, 'brick'), box(24, 9.4, 34, 10, 5, 'brick'), box(23.7, -10, 24.3, -3, 5, 'brick'), box(23.7, 3, 24.3, 10, 5, 'brick'),
+      { t: 'desk', x: 31, z: 0, w: 1.4, d: 3.4, lamp: true }, { t: 'boiler', x: 29, z: -6.5, len: 4, r: 1.2 }, { t: 'sign', text: 'CAPELLA · SALVAGE & REDACTED PARTS', x: 24, z: 0, y: 5.6, s: 0.7 },
+      { t: 'light', x: 29, z: 0, y: 4, color: 0xffd08a, i: 12, dist: 12 }, { t: 'bench', x: 28, z: 6, rot: Math.PI, save: true },
+      { t: 'gear', x: 33.5, z: -3, y: 2.5, r: 1.4, rot: Math.PI / 2, spin: 0.3 },
+      // the fight in the yard: cover, pipes, crane, lamp
+      { t: 'crate', id: 'crate_a', x: -4, z: 4, s: 1.4, label: 'Crate' }, { t: 'crate', id: 'crate_b', x: 5, z: -4, s: 1.4, label: 'Crate' },
+      { t: 'crate', x: -14, z: -6, s: 1.2 }, { t: 'crate', x: 14, z: 7, s: 1.2 }, { t: 'crate', x: -16, z: 9, s: 1.6 },
+      { t: 'pipe', id: 'pipe_oil', x: -8, z: 11, len: 6, fluid: 'oil', spill: 3.2, sz: -3 },
+      { t: 'pipe', id: 'pipe_water', x: 9, z: -11, len: 6, fluid: 'water', spill: 3.2, sz: 3 },
+      { t: 'crane', id: 'crane', x: 0, z: -5, ox: 0, hgt: 9 },
+      { t: 'lamp', id: 'lamp_yard', x: 12, z: 1, h: 4.4, i: 22, off: true, label: 'Dead yard lamp' },
+      ...lampRow(-30, 30, 15, -13.5, { h: 4.4, i: 16, rot: -Math.PI / 2 }), ...lampRow(-30, 0, 15, 13.5, { h: 4.4, i: 16, rot: Math.PI / 2 }),
+      { t: 'conduit', x1: -34, z1: -12, x2: 22, z2: -12, y: 0.25 }, { t: 'conduit', x1: -20, z1: -29, x2: 20, z2: -29, y: 5.3 },
+      // the east yard: Unverified until the gantry switch routes power
+      { t: 'crate', x: 22, z: 24, s: 1.4, sector: 'east' }, { t: 'crate', x: 27, z: 26, s: 1.2, sector: 'east' }, { t: 'lamp', x: 25, z: 21, h: 4.4, i: 16, sector: 'east' },
+    ],
+    sectors: [{ id: 'east', x: 22, z: 22, w: 26, d: 16, h: 7, y: -1 }],
+  },
+
+  // ---------------------------------------------------------------- THE UNDERCROFT
+  undercroft: {
+    name: 'Deneb Terminal: the Undercroft', music: 'undercroft', fog: { color: 0x05090b, density: 0.04 }, ambient: 0.35, key: 0.12, stars: false, hole: null,
+    spawns: { fromConcourse: { x: -27, z: 0, rot: Math.PI / 2 }, start: { x: -27, z: 0, rot: Math.PI / 2 }, bench: { x: 11, z: 7.4, rot: Math.PI / 2 }, reclaim: { x: 20, z: 6, rot: Math.PI / 2 }, lp: { x: -27, z: 0, rot: Math.PI / 2 } },
+    props: [
+      { t: 'bench', x: 11, z: 9.2, rot: Math.PI, save: true }, { t: 'floor', x: 0, z: 0, w: 64, d: 64, mat: 'grate', tile: 2 },
+      // entry corridor
+      box(-31, -3.3, -18, -2.7, 5, 'brick'), box(-31, 2.7, -18, 3.3, 5, 'brick'), box(-31.3, -3, -30.7, 3, 5, 'brick'),
+      // outer shell
+      box(-18.3, -15, -17.7, -3, 5, 'brick'), box(-18.3, 3, -17.7, 19, 5, 'brick'), box(-18, -15.3, 30, -14.7, 5, 'brick'), box(-18, 18.7, 30, 19.3, 5, 'brick'), box(29.7, -15, 30.3, 19, 5, 'brick'),
+      // hall | moths divider (gap at x -12..-8), office | corridor
+      box(-18, 1.7, -12, 2.3, 5, 'brick'), box(-8, 1.7, 0, 2.3, 5, 'brick'),
+      box(-0.3, -15, 0.3, -9, 5, 'brick'), box(-0.3, -3, 0.3, 2, 5, 'brick'),
+      box(0, 1.7, 16, 2.3, 5, 'brick'), box(0, 9.7, 16, 10.3, 5, 'brick'), box(-0.3, 10, 0.3, 19, 5, 'brick'),
+      box(15.7, -15, 16.3, 2, 5, 'brick'), box(15.7, 10, 16.3, 19, 5, 'brick'),
+      // Lost Luggage Hall (fade: hall)
+      { t: 'conveyor', x: -9, z: -6, w: 12, d: 1.4, axis: 'x', fade: 'hall' }, { t: 'luggage', x: -14, z: -10, n: 7, fade: 'hall' }, { t: 'luggage', x: -4, z: -11, n: 5, fade: 'hall' },
+      { t: 'pedestal', id: 'ped_hall', x: -9, z: -12, zone: 'hall' }, { t: 'sign', text: 'LOST LUGGAGE HALL', x: -9, z: -1, y: 4.2, s: 0.7, fade: 'hall' },
+      { t: 'lamp', x: -16, z: -13, h: 3.6, i: 10, color: 'sodium', flicker: true, fade: 'hall' },
+      // Moth Archive (fade: moths)
+      { t: 'shelf', x: -14, z: 8, w: 6, hgt: 4.5, rot: Math.PI / 2, fade: 'moths' }, { t: 'shelf', x: -4, z: 8, w: 6, hgt: 4.5, rot: Math.PI / 2, fade: 'moths' }, { t: 'shelf', x: -9, z: 14, w: 7, hgt: 4.5, fade: 'moths' },
+      { t: 'pedestal', id: 'ped_moths', x: -9, z: 17, zone: 'moths' }, { t: 'sign', text: 'MOTH ARCHIVE', x: -9, z: 3, y: 4.2, s: 0.7, fade: 'moths' },
+      { t: 'light', x: -9, z: 10, y: 4, color: 0x6ff3ff, i: 6, dist: 10 },
+      // Old Ticket Office (fade: office) behind a dark sector until the lamp is lit
+      { t: 'desk', x: 6, z: -12, w: 4, d: 1.2, fade: 'office' }, { t: 'desk', x: 12, z: -12, w: 4, d: 1.2, fade: 'office' }, { t: 'shelf', x: 14.8, z: -6, w: 5, hgt: 3.5, rot: Math.PI / 2, fade: 'office' },
+      { t: 'pedestal', id: 'ped_office', x: 8, z: -7, zone: 'office' }, { t: 'sign', text: 'OLD TICKET OFFICE', x: 8, z: 1.4, y: 4.2, s: 0.7, fade: 'office' },
+      { t: 'lamp', id: 'lamp_under', x: -3, z: -6, h: 3.6, i: 12, off: true, label: 'Dead service lamp' },
+      { t: 'light', x: 8, z: -8, y: 4, color: 0xffb070, i: 6, dist: 10 },
+      // corridor + Baggage Reclaim (Gienah's arena)
+      { t: 'conduit', x1: 1, z1: 6, x2: 15, z2: 6, y: 0.25 },
+      { t: 'turntable', x: 23, z: 5, r: 4.2, h: 0.05 }, { t: 'luggage', x: 25, z: 15, n: 8 }, { t: 'luggage', x: 26, z: -9, n: 6 },
+      { t: 'crate', id: 'crate_rc', x: 19, z: 12, s: 1.3 }, { t: 'pipe', id: 'pipe_sludge', x: 26, z: 0, len: 5, fluid: 'sludge', spill: 3, sz: 2.5, rot: Math.PI / 2 },
+      { t: 'lamp', x: 18, z: -12, h: 4, i: 16, rot: Math.PI / 2 }, { t: 'lamp', x: 28, z: 17, h: 4, i: 16, rot: -Math.PI / 2 },
+      { t: 'sign', text: 'BAGGAGE RECLAIM', x: 23, z: -14, y: 4.4, s: 0.8 },
+      { t: 'conduit', x1: -30, z1: 2.8, x2: -18, z2: 2.8, y: 0.25 },
+    ],
+    sectors: [{ id: 'office_dark', x: 2, z: -6, w: 3.8, d: 6, h: 5 }, { id: 'reclaim_dark', x: 16, z: 6, w: 3, d: 7.4, h: 5 }],
+    fade: [{ id: 'hall', x: -9, z: -6.5, w: 18, d: 17 }, { id: 'moths', x: -9, z: 10.5, w: 18, d: 17 }, { id: 'office', x: 8, z: -6.5, w: 16, d: 17 }],
+  },
+
+  // ---------------------------------------------------------------- PLATFORM OMEGA
+  omega: {
+    name: 'Platform Omega', music: 'omega', fog: { color: 0x0e0c14, density: 0.018 }, ambient: 0.5, key: 0.5, keyColor: 0xaec8ff, weather: 'rain',
+    hole: [-0.1, 0.8, -0.6],
+    spawns: { fromConcourse: { x: -26, z: 0, rot: Math.PI / 2 }, start: { x: -26, z: 0, rot: Math.PI / 2 } },
+    props: [
+      { t: 'floor', x: 0, z: 0, w: 64, d: 44, mat: 'concrete', tile: 4, wet: true },
+      { t: 'floor', x: 0, z: -26, w: 80, d: 8, h: -1.2, mat: 'concrete' },
+      { t: 'block', x: 0, z: -22.2, w: 80, d: 0.4, y0: -2, y1: 1.2 },
+      { t: 'turntable', x: 0, z: 0, r: 13, h: 0.05 },
+      box(-33, -22, -32, -3, 10, 'brick'), box(-33, 3, -32, 22, 10, 'brick'), box(-32, 21.7, 32, 22.3, 12, 'brick'), box(31.7, -22, 32.3, 22, 12, 'brick'),
+      { t: 'rails', x1: -40, z1: -26, x2: 40, z2: -26, y: -1.2 },
+      { t: 'rails', x1: -13, z1: 0, x2: -30, z2: 0, y: 0 }, { t: 'rails', x1: 13, z1: 0, x2: 31, z2: 0, y: 0 }, { t: 'rails', x1: 0, z1: 13, x2: 0, z2: 21, y: 0 },
+      { t: 'crane', id: 'crane', x: 6, z: 7, ox: 0, hgt: 10, rot: 0.6 },
+      { t: 'pipe', id: 'pipe_oil', x: -9, z: 15, len: 6, fluid: 'oil', spill: 3.6, sz: -3.2 },
+      { t: 'pipe', id: 'pipe_water', x: 10, z: -14, len: 6, fluid: 'water', spill: 3.6, sz: 3.2 },
+      { t: 'crate', id: 'crate_a', x: -7, z: -6, s: 1.4 }, { t: 'crate', id: 'crate_b', x: 8, z: 2, s: 1.4 }, { t: 'crate', x: -15, z: 8, s: 1.2 }, { t: 'crate', x: 16, z: -6, s: 1.2 },
+      { t: 'lamp', id: 'lamp_omega', x: -12, z: -12, h: 4.6, i: 22, off: true, label: 'Dead gate lamp' },
+      ...lampRow(-24, 24, 16, 20, { h: 4.6, i: 18, rot: Math.PI / 2 }), ...lampRow(-24, 24, 16, -20.5, { h: 4.6, i: 18, rot: -Math.PI / 2 }),
+      { t: 'conduit', x1: -31, z1: 21, x2: 31, z2: 21, y: 0.3 },
+      { t: 'arch', x: -32.4, z: 0, w: 6, h: 9, rot: Math.PI / 2, solid: false }, { t: 'sign', text: 'PLATFORM Ω', x: -28, z: -21, y: 6, s: 1.2 },
+      { t: 'gear', x: 30, z: 12, y: 3, r: 2.2, rot: Math.PI / 2 }, { t: 'gear', x: 30, z: -12, y: 3, r: 1.6, rot: Math.PI / 2, spin: -0.3 },
+    ],
+  },
+};
+
+// Interactables, NPCs, exits and triggers per area. Conditions use the same strings as dialogue.
+export const PLACES = {
+  freight_prologue: { npcs: [], items: [], exits: [], triggers: [] },
+  concourse: {
+    npcs: [
+      { id: 'fomalhaut', model: 'fomalhaut', x: 10, z: -33, rot: Math.PI, dlg: 'fom_talk', label: 'Fomalhaut' },
+      { id: 'algol_plat', model: 'algol', x: 12.5, z: -32.5, rot: -Math.PI / 2, dlg: null, label: 'Algol', if: '!flag:algol_joined' },
+      { id: 'menkar', model: 'menkar', x: -4, z: -20, rot: 0, dlg: 'menkar_talk', label: 'Stationmaster Menkar', route: [[-4, -20, 3], [8, -20, 3]] },
+      { id: 'hamal', model: 'union', x: 8, z: 6, dlg: 'hamal_talk', label: 'Mr Hamal (tea)', route: [[8, 6, 4], [-4, 6, 4], [-4, -6, 4], [8, -6, 4]], trolley: true, if: '!era:concourse.tarazed' },
+      { id: 'hamal2', model: 'union', x: 1, z: -21, dlg: 'hamal_talk', label: 'Mr Hamal', if: 'era:concourse.tarazed & !flag:hamal_fixed' },
+      { id: 'hamal3', model: 'union', x: 2, z: -21.5, dlg: 'hamal_talk', label: 'Mr Hamal (board)', if: 'flag:hamal_fixed' },
+      { id: 'gacrux', model: 'gacrux', x: -10, z: 2, dlg: 'gacrux_talk', label: 'Mrs Gacrux', route: [[-10, 2, 5], [-10, -6, 5]], if: '!era:concourse.tarazed' },
+      { id: 'gacrux2', model: 'gacrux', x: 8, z: 6, dlg: 'gacrux_talk', label: 'Mrs Gacrux (tea)', route: [[8, 6, 4], [-4, 6, 4], [-4, -6, 4], [8, -6, 4]], trolley: true, if: 'era:concourse.tarazed' },
+      { id: 'zaurak', model: 'zaurak', x: -12, z: -19.4, rot: 0, dlg: 'zaurak_talk', label: 'Zaurak (Arrivals)' },
+      { id: 'antares', model: 'antares', x: -27, z: -17.4, rot: 0, dlg: 'antares_talk', label: 'Antares', sit: true },
+      { id: 'mira_bench', model: 'mira', x: 6, z: 12.4, rot: Math.PI, dlg: null, label: 'Mira', sit: true, if: '!flag:mira_fled', flicker: true },
+      { id: 'mira_lp', model: 'mira', x: -24, z: 20, rot: Math.PI, dlg: 'mira_lp', label: 'Mira', if: 'flag:mira_safe', flicker: true },
+      { id: 'schamali', model: 'schamali', x: 29.5, z: -17, rot: -Math.PI / 2, dlg: 'schamali_old', label: 'Inspector Zubeneschamali', if: '!flag:omega_open' },
+      { id: 'schamali_sit', model: 'schamali', x: 28, z: -21, rot: -Math.PI / 2, dlg: null, label: 'Inspector Zubeneschamali (relieved)', sit: true, if: 'flag:omega_open' },
+      { id: 'mirfak', model: 'mirfak', x: 12, z: -29, rot: Math.PI, dlg: null, label: 'Mirfak', if: 'flag:got_return & !flag:lockdown' },
+      { id: 'p1', model: 'commuter', x: -13, z: -15, rot: Math.PI, dlg: 'passenger1', label: 'Passenger' },
+      { id: 'p2', model: 'commuter2', x: -12.4, z: -13.4, rot: Math.PI, dlg: 'passenger2', label: 'Passenger' },
+      { id: 'p3', model: 'commuter', x: -11.6, z: -11.8, rot: Math.PI, dlg: 'passenger3', label: 'Ventriloquist' },
+      { id: 'p4', model: 'commuter2', x: 18, z: 12, rot: -1, dlg: 'passenger4', label: 'Passenger' },
+      { id: 'enf1', model: 'enforcer', x: -2, z: -30, rot: Math.PI, label: 'Audit Enforcer', if: 'flag:lockdown & !flag:omega_open' },
+      { id: 'enf2', model: 'enforcer', x: 24, z: -8, rot: -Math.PI / 2, label: 'Audit Enforcer', if: 'flag:lockdown & !flag:omega_open' },
+    ],
+    items: [
+      { id: 'van', x: 18, z: -36.3, r: 2.4, label: 'Luggage van', if: 'flag:van_open & !flag:got_return', scene: 'van_body' },
+      { id: 'van_locked', x: 18, z: -36.3, r: 2.4, label: 'Luggage van (locked)', if: '!flag:van_open', text: 'Locked. The conductor has the key and a strong opinion.' },
+      { id: 'fare', x: 6, z: 13.2, r: 1.6, label: 'Something on the bench', if: 'flag:mira_fled & !ev:ev_fare', evidence: 'ev_fare' },
+      { id: 'invoice', x: -29, z: 1.5, r: 1.8, label: 'Torn paper by the stairs', if: 'flag:mira_fled & !ev:ev_invoice', evidence: 'ev_invoice' },
+      { id: 'lightwell', x: 0, z: 6, r: 2.4, label: 'Step into the old light', if: 'flag:algol_joined', action: 'lightwell' },
+      { id: 'lightwell_dim', x: 0, z: 6, r: 2.4, label: 'Pool of starlight', if: '!flag:algol_joined', text: 'A pool of very old light under the clock. Nobody walks through it. Nobody remembers why.' },
+      { id: 'lift', x: 2, z: 19.5, r: 1.8, label: 'Lift to the Stationmaster\'s office', action: 'lift' },
+      { id: 'lift_top', x: 5.5, z: 22, r: 1.6, label: 'Lift down', action: 'liftDown', y: 5 },
+      { id: 'order12', x: 14, z: 22, r: 1.8, label: 'Binder: Standing Orders', y: 5, if: '!ev:ev_order12', evidence: 'ev_order12' },
+      { id: 'lunch', x: 15.5, z: 23, r: 1.8, label: 'Desk drawer', y: 5, if: '!ev:ev_lunch', evidence: 'ev_lunch' },
+      { id: 'safe', x: -29, z: 24, r: 1.8, label: 'Lost Property safe', if: '!flag:safe_open', action: 'safe' },
+      { id: 'ticket', x: -29.5, z: 17, r: 1.6, label: 'Shelf: unclaimed tickets', if: '!flag:got_ticket', give: 'lost_ticket', flag: 'got_ticket' },
+      { id: 'glove', x: 21, z: 21, r: 1.4, label: 'A single glove', if: '!flag:got_glove', give: 'lost_glove', flag: 'got_glove' },
+      { id: 'bench', x: -8, z: 13, r: 1.8, label: 'Waiting Bench (save)', action: 'bench' },
+      { id: 'board', x: 0, z: -22.5, r: 3, label: 'Departures board', text: '11:52 FROM THE LIVING: DELAYED. PLATFORM OMEGA: SUSPENDED. SALTMARCH: NOT IN SERVICE. Saltmarch isn\'t on any map you\'ve ever seen.' },
+      { id: 'plaque', x: -2, z: 25, r: 2, label: 'Founders\' plaque', action: 'plaque' },
+      { id: 'second_place', x: -24, z: -14.5, r: 1.6, label: 'Table for two', text: 'Two places laid. One cup used. The second place is set with great care and has never been touched.' },
+    ],
+    exits: [
+      { x: 31.5, z: 5, w: 1.5, d: 6, to: 'depot', spawn: 'fromConcourse', label: 'Freight Depot', if: 'flag:lockdown' , locked: 'Not yet. You\'ve a train to meet.' },
+      { x: -31, z: 1, w: 1.5, d: 5, to: 'undercroft', spawn: 'fromConcourse', label: 'Undercroft', if: 'flag:mira_fled', locked: 'Staff only. You haven\'t been staff for a while.' },
+      { x: 31.5, z: -17, w: 1.5, d: 6, to: 'omega', spawn: 'fromConcourse', label: 'Platform Omega', if: 'flag:omega_open', locked: 'Inspector Zubeneschamali is in the way. Politely.' },
+    ],
+    triggers: [
+      { id: 't_start', x: 0, z: 18, r: 40, once: true, if: '!flag:con_started', scene: 'con_start', fx: [['flag', 'con_started']] },
+      { id: 't_fom', x: 11, z: -32, r: 7, once: true, if: '!flag:van_open', scene: 'fom_algol' },
+      { id: 't_mirfak', x: 18, z: -34, r: 9, once: true, if: 'flag:got_return & !flag:lockdown', scene: 'mirfak_seize', leave: true },
+      { id: 't_algol', x: 22, z: 5, r: 14, once: true, if: 'flag:depot_clear & !flag:algol_joined', scene: 'algol_join', spawnNpc: { model: 'algol', x: 24, z: 2 } },
+      { id: 't_mira', x: 6, z: 10, r: 9, once: true, if: 'flag:algol_joined & !flag:mira_fled', scene: 'mira_gienah', spawnNpc: { model: 'gienah', x: 6, z: 15.5, temp: true } },
+      { id: 't_omega_hint', x: 28, z: -17, r: 6, once: true, if: '!flag:algol_joined & flag:lockdown', text: 'Inspector Zubeneschamali stands at the gate as if he were part of it.' },
+    ],
+  },
+  concourse_winter: {
+    npcs: [
+      { id: 'schamali_y', model: 'schamali', x: 29.5, z: -17, rot: -Math.PI / 2, dlg: 'schamali_young', label: 'Inspector Zubeneschamali (young)' },
+      { id: 'tarazed', model: 'lighterman', x: 10, z: 2, rot: 0, dlg: 'tarazed', label: 'Tarazed, lighterman', sit: true },
+      { id: 'mizar', model: 'mizar', x: -6, z: 13.3, rot: Math.PI, dlg: 'mizar_young', label: 'Junior archivist' },
+      { id: 'u1', model: 'union', x: -15, z: 8, rot: 0.6, dlg: 'union_winter', label: 'Union man' },
+      { id: 'u2', model: 'union', x: -12.6, z: 7, rot: -0.8, dlg: 'union_winter', label: 'Union man' },
+    ],
+    items: [
+      { id: 'lightwell', x: 0, z: 6, r: 2.4, label: 'Step back into the present', action: 'lightwellBack' },
+      { id: 'brake', x: 3.2, z: 20.6, r: 2.2, label: 'Counterweight brake (frozen)', action: 'brake', if: '!era:concourse.counterweight' },
+      { id: 'mural', x: 0, z: 22, r: 4, label: 'Painted ceiling panel', text: 'The Plough, painted in gold. Seven stars, numbered. Under it: THE PLOUGH POINTS HOME. The two end stars, the pointers, are numbered 6 and 7.' },
+    ],
+    exits: [],
+    triggers: [{ id: 't_winter', x: 0, z: 8, r: 50, once: true, if: '!flag:winter_seen', scene: 'winter_arrive' }],
+  },
+  depot: {
+    npcs: [
+      { id: 'capella_npc', model: 'capella', x: 26, z: 3, rot: -Math.PI / 2, dlg: null, label: 'Capella', if: '!flag:met_capella' },
+    ],
+    items: [
+      { id: 'warrant', x: -24, z: -3.2, r: 1.8, label: 'Notice pinned to a post', if: '!ev:ev_warrant', evidence: 'ev_warrant' },
+      { id: 'workbench', x: 30, z: 0, r: 2.4, label: 'Capella\'s workbench', action: 'workbench', if: 'flag:met_capella' },
+      { id: 'bench', x: 28, z: 5, r: 1.8, label: 'Waiting Bench (save)', action: 'bench' },
+      { id: 'switch', x: 18, z: -28, r: 2, y: 4.5, label: 'Gantry power switch', action: 'routePower', if: '!flag:east_power' },
+      { id: 'cache_east', x: 24, z: 25, r: 2, label: 'Stack of unclaimed freight', if: 'flag:east_power & !flag:cache_east', give: 'j_lamp', flag: 'cache_east', also: [['oil', 2], ['silk', 1]] },
+    ],
+    exits: [{ x: -34.5, z: 0, w: 1.5, d: 8, to: 'concourse', spawn: 'fromDepot', label: 'Concourse' }],
+    triggers: [
+      { id: 't_cap', x: 22, z: 2, r: 8, once: true, if: '!flag:met_capella', scene: 'cap_meet' },
+      { id: 't_bench', x: 30, z: 0, r: 4, once: true, if: 'flag:depot_clear & !flag:bench_tut', scene: 'cap_bench' },
+      { id: 't_patrol', x: 0, z: 0, r: 10, once: false, if: 'flag:depot_clear & heat>=2 & !flag:patrol_done', encounter: 'depot_heat', fx: [['flag', 'patrol_done']] },
+    ],
+  },
+  undercroft: {
+    npcs: [
+      { id: 'mira_cr', model: 'mira', x: 23, z: 7.5, rot: -Math.PI / 2, label: 'Mira', sit: true, flicker: true, if: '!flag:mira_safe' },
+      { id: 'ghost', model: 'commuter', x: -16, z: -13, rot: 0.8, label: 'Unclaimed Clerk (shop)', dlg: null, shop: 'ghost', fade: 'hall' },
+    ],
+    items: [
+      { id: 'lamp_under', x: -3, z: -6, r: 2.2, label: 'Light the dead lamp', action: 'lightLamp', if: '!flag:office_lit' },
+      { id: 'power_office', x: 13, z: -3, r: 2, label: 'Route power to the Reclaim', action: 'routeReclaim', if: 'flag:office_lit & !flag:reclaim_power', fade: 'office' },
+      { id: 'reservation', x: -12, z: 16.5, r: 1.8, label: 'Lectern: an old reservation book', if: '!ev:ev_reservation', evidence: 'ev_reservation', fade: 'moths' },
+      { id: 'silk_cache', x: -16, z: 6, r: 1.8, label: 'Nest of moth silk', if: '!flag:silk_cache', give: 'silk', n: 3, flag: 'silk_cache', fade: 'moths' },
+      { id: 'photo', x: -3, z: 16, r: 1.6, label: 'A water-stained photograph', if: '!flag:got_photo', give: 'lost_photo', flag: 'got_photo', fade: 'moths' },
+      { id: 'puncher', x: 12, z: -12, r: 1.8, label: 'A jammed ticket puncher', if: '!flag:got_puncher', give: 'j_puncher', flag: 'got_puncher', fade: 'office' },
+      { id: 'dust_cache', x: 4, z: -13, r: 1.6, label: 'Drawer of Redacted Dust', if: '!flag:dust_cache', money: ['dust', 4], flag: 'dust_cache', fade: 'office' },
+      { id: 'ped_hall', x: -9, z: -12, r: 1.8, label: 'Anchor pedestal: Lost Luggage Hall', action: 'anchor', zone: 'hall' },
+      { id: 'ped_moths', x: -9, z: 17, r: 1.8, label: 'Anchor pedestal: Moth Archive', action: 'anchor', zone: 'moths' },
+      { id: 'ped_office', x: 8, z: -7, r: 1.8, label: 'Anchor pedestal: Old Ticket Office', action: 'anchor', zone: 'office' },
+    ],
+    exits: [{ x: -30, z: 0, w: 1.5, d: 6, to: 'concourse', spawn: 'fromUnder', label: 'Concourse' }],
+    triggers: [
+      { id: 't_under', x: -24, z: 0, r: 6, once: true, if: '!flag:under_seen', scene: 'under_enter' },
+      { id: 'e_hall', x: -9, z: -6, r: 6, once: true, if: '!flag:e_hall', encounter: 'under_hall', fade: 'hall', fx: [['flag', 'e_hall']] },
+      { id: 'e_moths', x: -9, z: 9, r: 6, once: true, if: '!flag:e_moths', encounter: 'under_moths', fade: 'moths', fx: [['flag', 'e_moths']] },
+      { id: 'e_auto', x: 8, z: -6, r: 5, once: true, if: '!flag:e_auto', encounter: 'under_auto', fade: 'office', fx: [['flag', 'e_auto']] },
+      { id: 'bench', x: 11, z: 8.4, r: 1.8, label: 'Waiting Bench (save)', action: 'bench' },
+      { id: 't_gienah', x: 20, z: 6, r: 5, once: true, if: '!flag:gienah_done', scene: 'gienah_pre', spawnNpc: { model: 'gienah', x: 26, z: 5, temp: true } },
+    ],
+  },
+  omega: {
+    npcs: [
+      { id: 'mirfak_o', model: 'mirfak', x: -12, z: -9, rot: 0.6, label: 'Mirfak', dlg: null },
+      { id: 'zuben_o', model: 'schamali', x: 0, z: 4, rot: Math.PI, label: 'Officer Zubenelgenubi', dlg: null, if: '!flag:zuben_done', tint: 0x1f4a36 },
+    ],
+    items: [],
+    exits: [{ x: -31, z: 0, w: 1.5, d: 6, to: 'concourse', spawn: 'fromOmega', label: 'Concourse' }],
+    triggers: [{ id: 't_zuben', x: -14, z: 0, r: 9, once: true, if: '!flag:zuben_done', scene: 'zuben_pre' }],
+  },
+};

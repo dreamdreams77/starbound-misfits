@@ -1,0 +1,17 @@
+{
+  "name": "starbound-misfits-playtest",
+  "version": "1.0.0",
+  "description": "Headless playtest harness and fight simulator for Starbound Misfits",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@sparticuz/chromium": "^131.0.1",
+    "puppeteer-core": "^23.11.1",
+    "three": "^0.160.0"
+  }
+}

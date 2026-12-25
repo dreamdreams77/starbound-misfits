@@ -1,0 +1,178 @@
+// Chapter 5: The Coalsack Wood. A forest of lives that never happened. Sirius finds the tree of a
+// boy he doesn't remember, and a small white dog, Gomeisa, waiting under it.
+
+export const AREAS5 = {
+  coalsack_wood: {
+    name: 'The Coalsack Wood', chapter: 5, district: 'The Coalsack Wood', music: 'wood', fog: { color: 0x06101a, density: 0.03 }, ambient: 0.5, key: 0.3, keyColor: 0x9fd8ff,
+    sky: { top: 0x061020, bottom: 0x020306 }, stars: false, hole: null, weather: 'motes',
+    spawns: { start: { x: -24, z: 20, rot: Math.PI * 0.8 }, bench: { x: -20, z: 14, rot: Math.PI } },
+    props: [
+      { t: 'floor', x: 0, z: 0, w: 70, d: 60, mat: 'moss', tile: 8, wet: false },
+      { t: 'rails', x1: -40, z1: 25, x2: 0, z2: 25, y: 0 },
+      { t: 'train', x: -30, z: 25, cars: 1, color: 0x2a3a4a, engine: true },
+      { t: 'bench', x: -20, z: 15, rot: Math.PI, save: true },
+      { t: 'grove', x: 0, z: 0, w: 64, d: 52, n: 70, leaf: 0x9fd8ff, deadRatio: 0.25, clear: [0, -6, 9] },
+      { t: 'grove', x: -24, z: 8, w: 14, d: 14, n: 10, leaf: 0xb8e8ff, clear: [-24, 18, 7] },
+      // the clearing and Pup's tree
+      { t: 'tree', x: 0, z: -10, h: 9, s: 1.3, leaf: 0xfff0c0, plaque: true },
+      { t: 'tree', x: -7, z: -4, h: 6, leaf: 0x9fd8ff, plaque: true }, { t: 'tree', x: 7, z: -3, h: 7, leaf: 0xc8b8ff, plaque: true },
+      { t: 'tree', x: -14, z: 6, h: 7, leaf: 0x9fd8ff, plaque: true }, { t: 'tree', x: 15, z: 8, h: 6, leaf: 0xa8ffd8, plaque: true },
+      { t: 'tree', x: 20, z: -14, h: 8, leaf: 0x9fd8ff, dead: true, plaque: true },
+      // the Pruners' camp
+      { t: 'crate', x: 22, z: 16, s: 1 }, { t: 'crate', x: 23.5, z: 16.6, s: 0.8 }, { t: 'brazier', x: 20, z: 18 },
+      { t: 'sign', text: 'BUREAU OF PRUNING · LIVES NOT LIVED · CLEARANCE IN PROGRESS', x: 21, z: 20, y: 3.4, s: 0.6 },
+      { t: 'sign', text: 'COALSACK WOOD · PLEASE DO NOT READ THE TREES', x: -24, z: 22.6, y: 3.6, s: 0.6 },
+      { t: 'lamp', x: -18, z: 18, h: 4, color: 'cyan', i: 6 },
+      { t: 'oldlight', x: 28, z: -22, color: 0x9fd8ff },
+    ],
+  },
+};
+
+export const PLACES5 = {
+  coalsack_wood: {
+    npcs: [
+      { id: 'gomeisa', model: 'gomeisa', x: 1.2, z: -8.4, rot: Math.PI, dlg: 'w_gomeisa', label: 'A small white dog', if: '!flag:gomeisa_joined' },
+      { id: 'shade1', model: 'shade', x: -12, z: 4, rot: 0.5, dlg: 'w_shade1', label: 'A life that didn\'t happen', flicker: true },
+      { id: 'shade2', model: 'shade', x: 13, z: 6, rot: -0.6, dlg: 'w_shade2', label: 'A life that didn\'t happen', flicker: true },
+      { id: 'shade3', model: 'shade', x: 18, z: -12, rot: 0, dlg: 'w_shade3', label: 'A life that didn\'t happen', flicker: true, if: '!flag:w_pruned' },
+      { id: 'pruner_chief', model: 'pruner', x: 21, z: 15, rot: Math.PI, dlg: 'w_pruner', label: 'Head Pruner Wasat', if: '!flag:w_pruners_done' },
+    ],
+    items: [
+      { id: 'long_exposure', x: -28, z: 23, r: 2.4, label: 'The Long Exposure', action: 'longExposure' },
+      { id: 'bench', x: -20, z: 15, r: 1.8, label: 'Write in the Ledger', action: 'bench' },
+      { id: 'plaque_pup', x: 0, z: -8.6, r: 1.8, label: 'Plaque on the bright tree', scene: 'w_pup_tree' },
+      { id: 'plaque_a', x: -7, z: -3.4, r: 1.8, label: 'Plaque', text: 'HERE GREW: a woman who opened a bakery and was never once on time for it. Sixty-one years of slightly burnt bread and a queue round the corner every morning. Did not happen.' },
+      { id: 'plaque_b', x: 7, z: -2.4, r: 1.8, label: 'Plaque', text: 'HERE GREW: a lighterman who learned to read at forty and spent the rest of his life reading the shipping forecast aloud to his cat. The cat preferred the weather. Did not happen.' },
+      { id: 'plaque_c', x: -14, z: 6.6, r: 1.8, label: 'Plaque', text: 'HERE GREW: two sisters who never spoke again after a quarrel about a teapot, and then did, at eighty, over the same teapot. Did not happen.' },
+      { id: 'plaque_d', x: 15, z: 8.6, r: 1.8, label: 'Plaque', text: 'HERE GREW: a girl who wanted to be a stevedore like her mum and was, and was very good at it, and went on strike with everyone else in the borough when they asked. Did not happen.' },
+      { id: 'plaque_e', x: 20, z: -13.4, r: 1.8, label: 'Plaque (cut)', text: 'HERE GREW: [pruned]. The stump is still warm.' },
+      { id: 'hidden_door', x: -30, z: -24, r: 1.8, label: 'A door in a tree that shouldn\'t have one', if: 'party:gomeisa & !flag:w_cache', scene: 'w_cache' },
+      { id: 'scent', x: -30, z: -24, r: 3.5, label: 'Gomeisa is staring at a tree', if: 'party:gomeisa & !flag:w_cache', text: 'Gomeisa sits in front of an ordinary tree and looks at you as if you\'re being slow on purpose.' },
+      { id: 'library_line', x: 28, z: -22, r: 2.2, label: 'A path of old light, going somewhere', if: 'flag:w_pruners_done', action: 'toLibrary' },
+    ],
+    exits: [],
+    triggers: [
+      { id: 'w_arrive_t', x: -24, z: 20, r: 30, once: true, if: '!flag:w_arrived', scene: 'w_arrive', fx: [['flag', 'w_arrived']] },
+      { id: 'w_clearing_t', x: 0, z: -4, r: 7, once: true, if: 'flag:w_arrived & !flag:w_clearing', scene: 'w_clearing', fx: [['flag', 'w_clearing']] },
+      { id: 'w_ambush_t', x: 10, z: 10, r: 6, once: true, if: '!flag:w_ambush', encounter: 'w_shades', fx: [['flag', 'w_ambush']] },
+    ],
+  },
+};
+
+export const ENEMIES5 = {
+  pruner: {
+    name: 'Bureau Pruner', model: 'pruner', hp: 300, atk: 23, def: 11, speed: 2.7, radius: 0.55, xp: 62, scrip: 10, keep: 2.6, tune: { hp: 1, dmg: 1.15 },
+    weak: ['ember'], resist: ['frost'],
+    actions: [
+      { id: 'snip', name: 'Snip', kind: 'cone', windup: 1.0, range: 2.6, angle: 1.2, dmg: 1.0, weight: 3, melee: true },
+      { id: 'lop', name: 'Lop', kind: 'line', windup: 1.8, range: 7, width: 1.3, dmg: 1.4, stagger: 25, weight: 2 },
+      { id: 'clear', name: 'Clearance', kind: 'circle', at: 'self', windup: 2.4, radius: 3.6, dmg: 1.3, weight: 1, stagger: 20 },
+    ],
+  },
+  shade: {
+    name: 'Unlived', model: 'shade', hp: 120, atk: 17, def: 3, speed: 3.6, radius: 0.45, xp: 30, scrip: 3, tune: { hp: 2, dmg: 1.6 },
+    weak: ['ember', 'kinetic'], resist: ['frost'],
+    actions: [
+      { id: 'grief', name: 'What Might Have Been', kind: 'cone', windup: 1.2, range: 2.4, angle: 1.4, dmg: 1.0, weight: 3, melee: true, status: 'chill' },
+      { id: 'wail', name: 'Wail', kind: 'circle', at: 'self', windup: 1.8, radius: 3.0, dmg: 0.9, weight: 1, status: 'forgotten' },
+    ],
+  },
+};
+
+export const ENCOUNTERS5 = {
+  w_shades: { enemies: [['shade', -3, 3], ['shade', 3, 3], ['shade', 0, 6]], banner: 'Lives that didn\'t happen' },
+  w_pruners: { enemies: [['pruner', -3, 4], ['pruner', 3, 4], ['pruner', 0, 7], ['shade', -6, 8]], banner: 'Head Pruner Wasat\'s crew', center: { x: 2, z: -4 }, after: 'w_pruners_after' },
+};
+
+export const ITEMS5 = {
+  pup_tag: { name: 'A dog tag', kind: 'key', desc: 'A small brass tag on a frayed collar. It says GOMEISA on one side, and on the other, in a child\'s scratched capitals, IF FOUND PLEASE RETURN TO PUP, SALTMARCH.' },
+};
+
+export const EVIDENCE5 = {
+  ev_pup: { name: 'The bright tree\'s plaque', text: 'HERE GREW: a boy called Pup, of Saltmarch, who would have grown up to be a lighterman and been very bad at it, and happy. His brother would have taught him to whistle. Did not happen.' },
+};
+
+export const DLG5 = {
+  w_arrive: [
+    { s: 'n', t: 'The Long Exposure stops at the edge of a wood made of light. The trees glow faintly blue from the inside, and every one of them has a small brass plaque screwed to its trunk.' },
+    { s: 'algol', t: 'The Coalsack. Where the Registry keeps lives that didn\'t happen. Every redaction leaves a gap where somebody would have been. Somebody has to put the gaps somewhere.' },
+    { s: 'capella', t: 'So these are all people.' },
+    { s: 'algol', t: 'These are all the people who weren\'t.' },
+    { s: 'mirfak', if: 'party:mirfak', t: 'Fixed Points ran tours here when I was a trainee. To show us the end product. We weren\'t meant to read the plaques. I read one. I had to sit down in the minibus.' },
+    { s: 'eta', if: 'party:eta', t: 'The light\'s wrong. It\'s coming from inside the wood, not from anything in the sky. That\'s not starlight. That\'s grief, shining.' },
+    { s: 'n', t: 'Far off, behind the trees, there is the sound of very sharp shears, and a whistle that tells someone it\'s time for their tea break.' },
+    { fx: [['quest', 'main5', 0], ['obj', 'Find the boy\'s tree, as Vela\'s note says. Somebody is cutting down the wood.']] },
+  ],
+  w_clearing: [
+    { s: 'n', t: 'In a clearing at the centre of the wood, one tree burns brighter than the rest, gold instead of blue. A small white dog is lying underneath it with his chin on his paws.' },
+    { s: 'n', t: 'He lifts his head when he sees Sirius. His tail goes once, the way a dog\'s tail goes when it hasn\'t decided yet whether to hope.' },
+    { s: 'sirius', t: 'Hello, you.' },
+    { s: 'n', t: 'His hand is itching so badly it aches.' },
+    { fx: [['obj', 'Read the plaque on the bright tree, and see to the dog.']] },
+  ],
+  w_pup_tree: [
+    { if: '!ev:ev_pup', s: 'n', t: 'HERE GREW: a boy called Pup, of Saltmarch, who would have grown up to be a lighterman and been very bad at it, and happy. His brother would have taught him to whistle. Did not happen.', fx: [['evidence', 'ev_pup']] },
+    { if: '!flag:w_read_pup', s: 'n', t: 'Sirius reads it twice. Then he puts two fingers in his mouth, the way he never learned to, and whistles. It comes out perfectly.' },
+    { if: '!flag:w_read_pup', s: 'n', t: 'The dog is on his feet before the note has finished.' },
+    { if: '!flag:w_read_pup', s: 'capella', t: 'Sirius. You can\'t whistle. You\'ve never been able to whistle. You tried at my wedding and the band stopped.' },
+    { if: '!flag:w_read_pup', s: 'sirius', t: 'I know.', fx: [['flag', 'w_read_pup'], ['residue', 'whistle', 'Sirius can whistle now. He doesn\'t know who taught him.']] },
+    { if: 'flag:w_read_pup', s: 'n', t: 'The plaque has not changed. Sirius reads it again anyway.' },
+  ],
+  w_gomeisa: [
+    { if: '!flag:w_read_pup', s: 'n', t: 'The dog watches Sirius, very carefully, and does not come closer. He\'s waiting for something. A word, maybe, or a sound.' },
+    { if: 'flag:w_read_pup & !flag:lost_itch', s: 'n', t: 'The dog walks up to Sirius and pushes his nose into the hand that itches, the right one, the one Sirius kept the feeling in. He holds it there. The itch stops for the first time in three hundred and thirty-nine years.' },
+    { if: 'flag:w_read_pup & flag:lost_itch', s: 'n', t: 'The dog walks round Sirius twice, sniffing, puzzled, as if he\'s looking for something that ought to be there and isn\'t. Then he sits down on Sirius\'s foot anyway. He\'s decided. Dogs can do that.' },
+    { if: 'flag:w_read_pup', s: 'n', t: 'Round his neck there\'s a frayed collar with a brass tag. GOMEISA, it says. And on the back, in scratched capitals: IF FOUND PLEASE RETURN TO PUP, SALTMARCH.', fx: [['give', 'pup_tag', 1]] },
+    { if: 'flag:w_read_pup', s: 'algol', t: 'He was the boy\'s dog. Everything else about the boy got redacted. Nobody thought to redact the dog.' },
+    { if: 'flag:w_read_pup', s: 'capella', t: 'Nobody ever thinks of the dog.' },
+    { if: 'flag:w_read_pup', choices: [
+      { t: 'Come on, Gomeisa. We\'re going to find him.', go: '@join' },
+      { t: 'Stay here, boy. Keep his tree safe.', go: '@stay' },
+    ] },
+    { label: 'stay', s: 'n', t: 'Gomeisa lies back down under the tree, chin on his paws. He watches you go until the trees close in. He\'ll be here. He\'s good at that.', fx: [['flag', 'gomeisa_waits']], end: true },
+    { label: 'join', s: 'n', t: 'Gomeisa considers this. Then he trots to Sirius\'s left heel and stays there, exactly there, as if he\'s been there for years and you\'re only now noticing.' },
+    { s: 'mirfak', if: 'party:mirfak', t: 'Do we need to fill anything in for him? A dog form? I\'ve got a dog form. I\'ve got all the forms.' },
+    { s: 'sirius', t: 'He\'s fine, Mirfak.', fx: [['party', 'gomeisa'], ['flag', 'gomeisa_joined'], ['grudge', 'gomeisa', 'sirius', 'boy', 3, 'Gomeisa decided Sirius belongs to him.']] },
+  ],
+  w_shade1: [
+    { s: 'shade1', t: 'I would have been a clockmaker. I\'d have been terrible. Every clock in the borough would have been slightly fast and nobody would have minded, because they\'d all have been early for things together.' },
+  ],
+  w_shade2: [
+    { s: 'shade2', t: 'Are you real? You look real. You\'ve got that heavy look real people have. Like you\'ve got things in your pockets.' },
+    { s: 'sirius', t: 'Just a lamp.' },
+    { s: 'shade2', t: 'That\'s more than I\'ve got. I haven\'t even got pockets. I\'d have had pockets. I\'d have kept bus tickets in them for years.' },
+  ],
+  w_shade3: [
+    { s: 'shade3', t: 'They\'re cutting us down. The men with the shears. They say there\'s no point keeping lives that didn\'t happen. It costs too much to remember what nobody lived.' },
+    { s: 'shade3', t: 'They\'re working their way towards the gold tree. They always do the bright ones last. They say it\'s more satisfying.' },
+    { fx: [['obj', 'Stop the Pruners before they reach the bright tree. Their camp is north-east.']] },
+  ],
+  w_pruner: [
+    { s: 'pruner_chief', t: 'Head Pruner Wasat, Bureau of Pruning. You\'re on a live site. Hard hats are mandatory and so is not reading the trees.' },
+    { s: 'sirius', t: 'You\'re cutting them down.' },
+    { s: 'pruner_chief', t: 'We\'re clearing a backlog. Do you know how much it costs to keep a forest of lives nobody lived? Neither do I, it\'s redacted, but it\'s a lot. Somebody signed for this. I just hold the shears.' },
+    { s: 'pruner_chief', t: 'Bright one in the middle\'s next. Gold ones burn longest in the boilers. Kiln pays a premium.' },
+    { s: 'capella', t: 'Kiln. Course it does.' },
+    { choices: [
+      { t: 'Not the bright tree. Not any of them. (Fight)', fx: [['combat', 'w_pruners']], end: true },
+      { t: 'Walk away. (For now.)', end: true },
+    ] },
+  ],
+  w_pruners_after: [
+    { s: 'n', t: 'The last pair of shears clatters onto the moss. Head Pruner Wasat sits down on a stump that used to be a life and takes his helmet off.' },
+    { s: 'pruner_chief', t: 'Fine. I\'ll put in a report. "Site occupied by a man with a lamp, a woman with a spanner, an accountant and an attitude." They\'ll send someone bigger.' },
+    { s: 'algol', t: 'Who signs your clearance orders?' },
+    { s: 'pruner_chief', t: 'The Library. Everything removed goes through the Deleted Library before it comes to us. You want the person who decided these lives weren\'t worth the shelf space, you want the Library. Follow the old light east. It\'s the only path in the wood that goes anywhere.' },
+    { s: 'n', t: 'Across the wood, very faintly, every blue tree brightens, just a little, the way people sit up straighter when somebody stands up for them.' },
+    { fx: [['flag', 'w_pruners_done'], ['flag', 'w_pruned'], ['quest', 'main5', 1], ['obj', 'Follow the old light in the east of the wood to the Deleted Library.']] },
+  ],
+  w_cache: [
+    { s: 'n', t: 'Gomeisa puts one paw on the tree and pushes. A door that was never there swings open on a little cupboard of a room, full of things a boy would have kept. Marbles. A whistle. A tin of Star-Shards, very carefully saved.' },
+    { s: 'sirius', t: 'Good boy.' },
+    { s: 'n', t: 'Gomeisa agrees.', fx: [['flag', 'w_cache'], ['give', 'star_shard', 2], ['give', 'tea', 2]] },
+  ],
+};
+
+export const RADIO5 = {
+  forecast: 'And the Coalsack: still, dark, sixty thousand lives and not one of them happened. Visibility good. Moderate grief, becoming poor later.',
+};

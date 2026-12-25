@@ -1,0 +1,723 @@
+// Starbound Misfits: Chapter 1. Boot, the game loop, the third-person controller, areas, epochs,
+// interaction, triggers and the chapter's scripted beats. Systems live in js/game/*, content in js/data/*.
+import * as THREE from 'three';
+import { CHAPTERS } from './data/chapters.js';
+import './render/props2.js';
+import './render/props3.js';
+import { E, initEngine, updateCamera, render, shake, qualityFor } from './render/engine.js';
+import { World } from './render/world.js';
+import { Actor, NPC, portraitFor } from './game/actors.js';
+import { S } from './core/state.js';
+import { I, initInput, pollInput } from './core/input.js';
+import { initAudio, resumeAudio, setVolumes, sfx, music, speak, stopSpeech } from './core/audio.js';
+import { $, bus, clamp, dist, angTo, sleep } from './core/util.js';
+import { AREAS, PLACES } from './data/areas.js';
+import { CHARS } from './data/characters.js';
+import { ITEMS, EVIDENCE } from './data/items.js';
+import { DEFEAT, RADIO, DUELS } from './data/dialogue.js';
+import { ENCOUNTERS } from './data/enemies.js';
+import { EVIDENCE as EV } from './data/items.js';
+import * as CB from './game/combat.js';
+import { UI } from './game/ui.js';
+import { runScene, cond, applyFx } from './game/scenes.js';
+import { rollDie } from './game/die.js';
+
+const G = {
+  mode: 'title', world: null, areaId: null, party: {}, leader: null, npcs: [], temps: [], paused: false, busy: false, t: 0,
+  exitCooldown: 0, lockedMsgT: 0, radio: -1, scroll: null,
+  partyActors() { return S.d.party.map(id => this.party[id]).filter(Boolean); },
+  camYaw() { return E.cam.mode === 'arena' ? E.cam.arenaYaw : E.cam.yaw; },
+};
+window.__G = G; window.__S = S; window.__C = CB.C;
+
+const AFTER = { pro_train: 'pro_after', depot_yard: 'cap_after', gienah: 'gienah_after', reconciler: 'zuben_after' };
+const ARENA = { depot_yard: { x: 6, z: 2 }, gienah: { x: 20, z: 5 }, reconciler: { x: 2, z: 3 }, pro_train: { x: 0, z: 0 }, depot_heat: { x: 0, z: 0 } };
+const ROOMS = ['hall', 'moths', 'office'];
+
+// ---------------------------------------------------------------- boot
+async function boot() {
+  initEngine($('view'), qualityFor(S.options));
+  initInput($('view'));
+  UI.bind(G, CB.C, { statsFor: CB.statsFor, synergyOf: CB.synergyOf, currentTarget: CB.currentTarget, skillFx: CB.skillFx, nearCover: CB.nearCover, portrait: id => portraitFor(id, E.renderer) });
+  try { await document.fonts?.ready; } catch {}
+  $('load-progress').textContent = 'The Terminal is open. Mind the gap.';
+  $('btn-ng').classList.toggle('hidden', !S.ngReceipt());
+  const anySave = Object.keys(S.slots()).length > 0; $('btn-continue').disabled = !anySave;
+  const first = () => { initAudio(S.options); setVolumes(S.options.music, S.options.sfx); resumeAudio(); music('title'); };
+  $('btn-new').onclick = () => { first(); newGame(0); };
+  $('btn-ng').onclick = () => { first(); newGame(1); };
+  $('btn-continue').onclick = () => { first(); UI.show('ledger'); $('ledger-title').textContent = 'Open a ledger'; UI.renderLedger($('ledger-slots'), 'load'); };
+  $('ledger-close').onclick = () => UI.show('ledger', false);
+  $('btn-options').onclick = () => { UI.show('options'); syncOptForm(); };
+  $('opt-close').onclick = () => { readOptForm(); UI.show('options', false); };
+  $('menu-btn').onclick = () => { if (G.mode === 'explore' && !G.busy) UI.openMenu('items'); };
+  $('radio-btn').onclick = () => bus.emit('radio');
+  bus.on('switchTo', id => switchTo(id));
+  bus.on('save', slot => saveTo(slot));
+  bus.on('load', slot => loadFrom(slot));
+  bus.on('radio', i => tuneRadio(i));
+  bus.on('state', d => { if (d.t === 'party' && G.leader && G.world) syncParty(); });
+  bus.on('chronoUsed', ({ o, mode }) => {
+    if (o.id !== 'refractor_p') return;
+    if (!S.flag('mp_fight_done')) { CB.applyChrono(o, 'rewind', false); S.era(G.areaId, 'o:' + o.id, o.state, 'chrono'); UI.toast('A Redactor glances up, tuts, and winds the refractor straight back. Deal with the Registry first.', 'red'); return; }
+    if (mode === 'age' && o.state === 'aged' && !S.flag('scope_aimed')) { S.setFlag('scope_aimed', true, 'chrono'); UI.toast('The refractor seizes, aimed straight through the Issuing Office window. Its light will still be arriving in three hundred years.', 'cyan'); }
+  });
+  bus.on('state', d => { if (d.t !== 'contradiction') return; const obj = { c_relief: 'Find out who the next clerk on duty was. Zaurak at Arrivals keeps the register.', c_relief2: 'You are the relief. Challenge Inspector Zubeneschamali at the Platform Omega gate.', c_predated: 'Gienah\'s invoice was invented. Use it against him.' }[d.id]; if (obj && !(d.id === 'c_predated' && S.flag('gienah_done'))) { UI.objective(obj); S.meta.objective = obj; } });
+  bus.on('options', () => setVolumes(S.options.music, S.options.sfx));
+  bus.on('quit', () => location.reload());
+  addEventListener('pointerdown', () => resumeAudio());
+  // a quiet scene behind the title
+  loadArea('concourse', 'start', true); E.cam.yaw = 2.6; E.cam.pitch = 0.18; E.cam.dist = 11;
+  window.claude?.hot?.snapshot?.(() => ({ area: S.meta.area, party: S.d.party, heat: S.d.heat, mode: G.mode }));
+  requestAnimationFrame(loop);
+}
+function syncOptForm() { const o = S.options; $('opt-diff').value = o.diff; $('opt-autoparry').checked = o.autoparry; $('opt-quality').value = o.quality || (o.lowfx ? 'low' : 'auto'); $('opt-music').value = o.music; $('opt-sfx').value = o.sfx; $('opt-voice').checked = o.voice; }
+function readOptForm() { const o = S.options; const low = o.quality; o.diff = $('opt-diff').value; o.autoparry = $('opt-autoparry').checked; o.quality = $('opt-quality').value; o.lowfx = o.quality === 'low'; o.music = +$('opt-music').value; o.sfx = +$('opt-sfx').value; o.voice = $('opt-voice').checked; S.saveOptions(); setVolumes(o.music, o.sfx); if (low !== o.quality) UI.toast('The new graphics setting applies the next time the page loads.'); }
+
+async function newGame(ng) {
+  S.reset(ng);
+  if (ng) { S.give('receipt', 1, 'ng'); const r = S.ngReceipt(); if (r?.kept) S.setFlag('ng_kept_' + r.kept, true, 'ng'); }
+  G.mode = 'intro'; G.busy = true;
+  await UI.fade(true);
+  UI.show('title', false); UI.show('hud');
+  loadArea('freight_prologue', 'start'); G.mode = 'explore';
+  UI.letterbox(true, 'Starbound Misfits', ng ? 'The Second Audit' : 'Chapter 1: The Redacted Briefcase');
+  await UI.fade(false); await sleep(2600); UI.letterbox(false); G.busy = false;
+  await play('pro_intro');
+  await startEncounter('pro_train');
+}
+
+// ---------------------------------------------------------------- areas
+function clearArea() {
+  for (const a of Object.values(G.party)) a.dispose();
+  for (const n of G.npcs) n.actor.dispose();
+  for (const t of G.temps) t.dispose();
+  G.party = {}; G.npcs = []; G.temps = []; G.leader = null;
+  if (G.scroll) { E.scene.remove(G.scroll); G.scroll = null; }
+  if (G.world) G.world.dispose();
+}
+function loadArea(id, spawnKey = 'start', titleOnly = false) {
+  clearArea();
+  const def = AREAS[id];
+  const pl = PLACES[id] || {}; G.world = new World(def, { id, avoid: [...(pl.triggers || []), ...(pl.items || []), ...(pl.npcs || []), ...Object.values(def.spawns || {})].map(o => [o.x, o.z]) }); G.areaId = id; CB.C.world = G.world;
+  S.meta.area = id; S.meta.epoch = def.epoch || 'now';
+  E.grade.uniforms.past.value = def.epoch === 'winter' || def.past ? 1 : 0;
+  const sp = def.spawns[spawnKey] || def.spawns.start;
+  // party
+  const ids = titleOnly ? ['sirius'] : S.d.party;
+  ids.forEach((pid, i) => {
+    const a = new Actor({ id: pid, kind: 'party', model: pid, x: sp.x - Math.sin(sp.rot) * i * 1.4 + (i ? 0.8 : 0), z: sp.z - Math.cos(sp.rot) * i * 1.4, rot: sp.rot });
+    a.pos.y = sp.y ?? Math.max(0, G.world.groundAt(a.pos.x, a.pos.z, 20)); if (a.pos.y === -Infinity) a.pos.y = 0;
+    G.party[pid] = a;
+  });
+  const active = ids.includes(S.meta.active) ? S.meta.active : ids[0];
+  G.leader = G.party[active]; CB.C.leader = G.leader;
+  if (titleOnly) { G.leader.root.visible = false; G.leader.blob.visible = false; }
+  // a soft lantern that follows the active character so faces read in the dark
+  G.lantern = new THREE.PointLight(0xffd9a8, def.epoch === 'winter' || def.past ? 3 : 5, 8, 1.6); G.world.add(G.lantern);
+  E.cam.yaw = (sp.rot ?? 0) + Math.PI; E.cam.target.copy(G.leader.pos); E.cam.mode = 'follow';
+  // persistent map state
+  for (const s of def.sectors || []) if (S.flag(`sector_${id}_${s.id}`)) G.world.revealSector(s.id, true);
+  for (const [k, v] of Object.entries(S.d.era[id] || {})) if (k.startsWith('o:')) { const o = G.world.objects.get(k.slice(2)); if (o && o.state !== v) CB.applyChrono(o, v === 'aged' ? 'age' : 'rewind', false); }
+  AREAS[id].onLoad?.({ G, S, CB, UI });
+  if (id === 'undercroft') for (const r of ROOMS) { G.world.applyFade(r, S.d.anchors[r] ? 0 : (S.d.fade[r] || 0)); }
+  for (const av of G.world.anchorsVis) if (av.beacon) av.beacon.visible = !!S.d.anchors[av.zone];
+  if (def.scroll) buildScroll();
+  refreshNpcs();
+  if (!titleOnly) {
+    UI.hudArea(def.name, def.chapter || 1); music(def.music || 'concourse'); if (!S.flag('visited_' + id)) S.setFlag('visited_' + id, true, 'visit'); UI.objective(S.meta.objective || '');
+    if (id !== 'freight_prologue') { S.meta.pos = null; S.autosave(); }
+  }
+  G.exitCooldown = 1;
+}
+function buildScroll() { // the night freight: posts and signal lamps rushing past the flatcar
+  const g = new THREE.Group(); const postM = new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 0.9 }); const lampM = new THREE.MeshBasicMaterial({ color: 0xffb860 });
+  for (let i = 0; i < 14; i++) { const side = i % 2 ? 1 : -1; const p = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5, 0.3), postM); p.position.set(-60 + i * 9, 1.5, side * 7.5); const l = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 4), lampM); l.position.y = 2.6; p.add(l); g.add(p); }
+  E.scene.add(g); G.scroll = g;
+}
+function refreshNpcs() {
+  const place = PLACES[G.areaId]; if (!place) return;
+  const want = place.npcs.filter(n => cond(n.if) && !(n.fade && (S.d.fade[n.fade] || 0) >= 1 && !S.d.anchors[n.fade]));
+  for (let i = G.npcs.length - 1; i >= 0; i--) if (!want.includes(G.npcs[i].def)) { G.npcs[i].actor.dispose(); G.npcs.splice(i, 1); }
+  for (const d of want) if (!G.npcs.find(n => n.def === d)) {
+    const a = new NPC({ ...d, id: d.id, model: d.model }); a.pos.y = d.sit ? 0 : Math.max(0, G.world.groundAt(d.x, d.z, 20)); a.sync();
+    G.npcs.push({ def: d, actor: a });
+  }
+}
+function syncParty() {
+  for (const pid of S.d.party) if (!G.party[pid]) {
+    const near = G.temps.find(t => t.key === pid);
+    const x = near ? near.pos.x : G.leader.pos.x + 1.2, z = near ? near.pos.z : G.leader.pos.z + 1.2;
+    const a = new Actor({ id: pid, kind: 'party', model: pid, x, z, rot: G.leader.rot }); a.pos.y = G.leader.pos.y; G.party[pid] = a;
+  }
+  for (const [pid, a] of Object.entries(G.party)) { const on = S.d.party.includes(pid); a.root.visible = on; if (a.blob) a.blob.visible = on; if (on && !a.wasOn) { a.pos.x = G.leader.pos.x + 1.2; a.pos.z = G.leader.pos.z + 1.2; a.pos.y = G.leader.pos.y; } a.wasOn = on; }
+}
+function spawnTemp(s) { const a = new NPC({ id: 'tmp' + G.temps.length, model: s.model, x: s.x, z: s.z, rot: angTo(s.x, s.z, G.leader.pos.x, G.leader.pos.z) }); a.pos.y = Math.max(0, G.world.groundAt(s.x, s.z, 20)); a.sync(); G.temps.push(a); return a; }
+function clearTemps() { for (const t of G.temps) t.dispose(); G.temps = []; }
+
+// ---------------------------------------------------------------- scenes and the deferred queue
+async function play(sceneId) {
+  G.busy = true; UI.prompt(null);
+  const speakers = new Set();
+  const q = await runScene(sceneId, { onLine: s => { const n = G.npcs.find(n => n.def.dlg === sceneId || n.def.model === s); if (n) n.actor.talking = 3; } });
+  clearTemps(); syncParty(); refreshNpcs();
+  G.busy = false;
+  await runQueue(q);
+}
+async function runQueue(q) {
+  for (const [k, ...a] of q) {
+    switch (k) {
+      case 'combat': await startEncounter(a[0]); break;
+      case 'duel': await doDuel(a[0]); break;
+      case 'area': await travel(a[0], a[1]); break;
+      case 'shop': await shopUntilClosed(a[0]); break;
+      case 'bench': await openBench(G.areaId === 'depot'); break;
+      case 'call': await CALLS[a[0]]?.(...a.slice(1)); break;
+      case 'die': break;
+    }
+  }
+}
+function onceClosed() { return new Promise(r => { const off = bus.on('menu-closed', () => { off(); r(); }); }); }
+function shopUntilClosed(kind) { UI.shop(kind); return onceClosed(); }
+async function travel(area, spawn) { G.busy = true; await UI.fade(true); loadArea(area, spawn); await UI.fade(false); G.busy = false; }
+
+const CALLS = {
+  async starOut() {
+    G.busy = true; UI.letterbox(true); sfx('warp'); shake(0.6);
+    E.cam.mode = 'cine'; E.cam.cine = { pos: new THREE.Vector3(G.leader.pos.x + 4, 3, G.leader.pos.z + 6), look: new THREE.Vector3(G.leader.pos.x, 9, G.leader.pos.z - 30) };
+    await sleep(1200); UI.flash(0.8); UI.letterbox(true, 'Somewhere above the roof, a star goes out.', 'Every lamp in the Terminal dims, and then remembers itself.');
+    for (const b of G.world.boards) b.flip?.();
+    await sleep(3400); UI.letterbox(false); E.cam.mode = 'follow'; G.busy = false;
+  },
+  async breakroom() { await play('breakroom'); },
+  async saltmarch() { G.busy = true; await UI.fade(true); await sleep(400); await UI.fade(false); G.busy = false; await play('k_saltmarch'); },
+  async actEnd() { await actEnd(); },
+  async act2End() { await act2End(); },
+  fracture(who) {
+    if (!S.d.party.includes(who) && !(S.d.reserve || []).includes(who)) return;
+    S.do({ t: 'party', remove: who }, 'fracture'); S.setFlag('left_' + who, true, 'fracture');
+    if (G.leader?.id === who) { G.leader = G.party.sirius; CB.C.leader = G.leader; }
+    const fill = (S.d.reserve || []).find(id => id === 'antares') || (S.d.reserve || [])[0];
+    if (fill && S.d.party.length < 4) S.do({ t: 'party', field: fill }, 'fracture');
+    syncParty(); UI.toast(`${CHARS[who].name} has left the party.${fill ? ` ${CHARS[fill].name} comes off the Long Exposure to take the place.` : ''}`, 'red');
+  },
+  async audit(key) {
+    const MEM = { ch2: [['sirius', 'the_laugh', 'Sirius: the boy laughing in the jar'], ['capella', 'strike_song', 'Capella: her dad\'s strike song'], ['algol', 'lost_hour', 'Algol: the hour he lost in the hospice']] }[key] || [];
+    const kept = [];
+    while (S.item('star_shard') > 0 && kept.length < MEM.length) {
+      const opts = MEM.filter(m => !kept.includes(m[1])).map(m => ({ t: `Spend a Star-Shard on ${m[2]}.`, k: m[1] })).concat([{ t: `Keep the ${S.item('star_shard')} Star-Shard${S.item('star_shard') > 1 ? 's' : ''} for later.`, k: null }]);
+      const i = await UI.choose(opts, `Breakroom Audit: ${S.item('star_shard')} Star-Shard${S.item('star_shard') > 1 ? 's' : ''}`); const k = opts[i].k; if (!k) break;
+      S.take('star_shard', 1, 'audit'); kept.push(k); sfx('level');
+    }
+    UI.closeDialogue();
+    for (const [who, k, label] of MEM) if (!kept.includes(k)) { S.setFlag('lost_' + k, true, 'audit'); UI.toast(`Forgotten: ${label.split(': ')[1]}.`, 'red'); }
+    if (!kept.includes('strike_song') && MEM.length) S.grudge('capella', 'sirius', 'song', -1, 'Capella lost her dad\'s strike song in the Breakroom Audit. She hums something else now and hates it.');
+    if (kept.includes('lost_hour')) S.grudge('algol', 'sirius', 'hour', 1, 'Sirius spent a Star-Shard on Algol\'s missing hour. Algol has a receipt and, for once, no complaint.');
+  },
+  async breakroomChoice() {
+    const opts = [
+      { t: 'Keep Capella\'s mum\'s address and Algol\'s receipt. Sirius lets the itch go.', k: 'itch' },
+      { t: 'Keep the itch and Capella\'s mum\'s address. Algol loses his receipt.', k: 'receipt' },
+      { t: 'Keep the itch and Algol\'s receipt. Capella loses the address.', k: 'address' },
+    ];
+    const i = await UI.choose(opts, 'Two Star-Shards'); const lost = opts[i].k; UI.closeDialogue();
+    S.setFlag('lost_' + lost, true, 'breakroom');
+    if (lost === 'itch') { S.grudge('sirius', 'capella', 'shards', 2, 'Sirius gave up his own memory so Capella could keep her mum\'s address.'); S.grudge('sirius', 'algol', 'shards', 1, 'Sirius gave up the itch. Algol made a note of exactly what it cost.'); }
+    if (lost === 'receipt') { S.grudge('sirius', 'algol', 'shards', -2, 'Algol lost his receipt so Sirius could keep a feeling. Algol is keeping a receipt for that instead.'); }
+    if (lost === 'address') { S.grudge('capella', 'sirius', 'shards', -2, 'Capella lost her mum\'s address. She agreed to it. She hasn\'t forgiven it.'); S.grudge('capella', 'algol', 'shards', -1, 'Algol kept his receipt over her mum. She knows it isn\'t fair. She doesn\'t care.'); }
+    await chapterEnd(lost);
+  },
+};
+
+async function chapterEnd(lost) {
+  G.busy = true; G.mode = 'end';
+  S.meta.objective = 'Chapter 1 complete.'; S.writeSlot('s3', 'End of Chapter 1');
+  await UI.fade(true); UI.show('hud', false);
+  const lines = [
+    ['End of Chapter 1', 'The Redacted Briefcase'],
+    ['Dossier: Sirius', lost === 'itch' ? 'Has forgotten someone called Pup. Does not know that he has. Keeps scratching his hand anyway.' : 'Still has the itch. Still doesn\'t know who Pup is. It is starting to feel like a name.'],
+    ['Dossier: Capella', lost === 'address' ? 'Has forgotten her mum\'s address in the Margins. Has written "ask Sirius" on her wrist in grease pencil.' : 'Knows exactly where her mum lives. Hasn\'t been round in thirty years. Intends to, after this.'],
+    ['Dossier: Algol', lost === 'receipt' ? 'Has signed a form he can no longer remember signing. Has started a receipt for the receipt.' : 'Still has the receipt for Form 9-B. Hasn\'t read it. Keeps it in his inside pocket, over his heart, where it itches.'],
+    S.eraGet('concourse', 'tarazed') ? ['Audit residue', 'Tarazed lived through the Cold Winter. Mrs Gacrux has the tea trolley. Somewhere in the Registry, a clerk has noticed.'] : ['Audit residue', 'The Cold Winter took who it took. Mr Hamal still does the tea.'],
+    ['Next: Chapter 2', 'Penumbra, a city in permanent dusk, built on a star nobody will admit is still burning.'],
+  ];
+  for (const [a, b] of lines) { UI.letterbox(true, a, b); await sleep(3800); }
+  UI.letterbox(true, CHAPTERS[2], 'The night freight runs on through the dark to a market hung on chains.'); await sleep(3600);
+  for (const id of S.d.party) S.d.chars[id].hp = CB.statsFor(id).maxHp;
+  S.meta.objective = ''; UI.letterbox(false); UI.show('hud');
+  loadArea('penumbra_market', 'start'); G.mode = 'explore'; G.busy = false; await UI.fade(false);
+}
+
+async function actEnd() {
+  G.busy = true; G.mode = 'end';
+  S.meta.objective = 'Act I complete. Saltmarch is next.'; S.quest('main3', 2, 'act'); S.writeSlot('s3', 'End of Act I');
+  await UI.fade(true); UI.show('hud', false);
+  const lines = [
+    ['End of Act I', 'The Misfiled Corpse'],
+    ['Dossier: Sirius', S.flag('signed_9b') ? 'Signed Form 9-B in Penumbra. His knee no longer hurts. He can no longer name the street he grew up on, and has started asking people.' : S.flag('lost_the_laugh') ? 'Heard a boy laughing in a jar in Penumbra and then lost it again. The itch on his hand has not gone away.' : 'Kept the boy\'s laugh from the jar. He plays it back in his head on the night freight. It is starting to have a face.'],
+    ['Dossier: Capella', S.flag('lost_strike_song') ? 'Lost her dad\'s strike song. The Kiln crews taught it back to her by the brazier. It isn\'t the same, and she sings it anyway.' : 'Sang her dad\'s strike song on the Kiln picket line. Owes Nashira a spanner. Does not intend to pay.'],
+    ['Dossier: Algol', S.flag('lost_lost_hour') ? 'Has two missing hours now. Keeps a receipt for each, with nothing written on either.' : 'Got his hour back. It contained a cup of tea and a man in a white hat asking him to sign something. He did not sign.'],
+    ['Dossier: Mirfak', 'Written off by Fixed Points. Taken on by the party. Has started a file on himself, to save Algol the trouble. It is very thorough.'],
+    ['Dossier: Officer Zubenelgenubi', 'A single line in a ledger on the floor of Rigel\'s depot. Balanced, at last. Mirfak keeps the ledger in his coat.'],
+    [S.flag('alcyone_done') ? 'Audit residue' : 'Audit residue', 'Alcyone sits on the Kiln siding under a burnt blanket. The Hospice of Last Light is noisy. Somewhere in the Registry, a clerk has noticed that the books balance, and is frightened.'],
+  ];
+  for (const [a, b] of lines) { UI.letterbox(true, a, b); await sleep(4000); }
+  UI.letterbox(true, 'Act II: The Redacted Borough', 'Capella steals Head Auditor Rigel\'s locomotive. Nobody is surprised. They name her the Long Exposure.'); await sleep(4200);
+  UI.letterbox(true, CHAPTERS[4], 'Old light is strongest here.'); await sleep(3400);
+  for (const id of S.d.party) S.d.chars[id].hp = CB.statsFor(id).maxHp;
+  S.setFlag('act2', true, 'act'); S.meta.objective = ''; UI.letterbox(false); UI.show('hud');
+  loadArea('meridian_observatory', 'start'); G.mode = 'explore'; G.busy = false; await UI.fade(false);
+}
+
+// ---------------------------------------------------------------- combat
+let combatDone = null;
+function startEncounter(encId, src = null) {
+  return new Promise(res => {
+    combatDone = { res, encId, src };
+    const c = ENCOUNTERS[encId]?.center || ARENA[encId] || (src ? { x: src.x, z: src.z } : { x: G.leader.pos.x, z: G.leader.pos.z });
+    for (const p of G.partyActors()) { p.pos.x = clamp(p.pos.x, c.x - 14, c.x + 14); }
+    CB.C.leader = G.leader;
+    CB.startCombat(encId, G.world, G.leader, G.partyActors().filter(p => p !== G.leader), c);
+    G.mode = 'combat';
+  });
+}
+async function finishCombat(win) {
+  const done = combatDone; combatDone = null; G.mode = 'explore';
+  const lv0 = Object.fromEntries(S.d.party.map(id => [id, S.d.chars[id].lvl]));
+  // persist the arena's map state (what you rotted stays rotted)
+  for (const o of G.world.objects.values()) S.era(G.areaId, 'o:' + o.id, o.state, 'chrono');
+  CB.endCombat(win);
+  if (win) {
+    for (const id of S.d.party) if (S.d.chars[id].lvl > lv0[id]) { UI.toast(`${CHARS[id].name} reached level ${S.d.chars[id].lvl}. A star point to spend.`, 'good'); sfx('level'); }
+    if (done.encId === 'gienah') S.setFlag('gienah_done', true, 'combat');
+    if (done.encId === 'reconciler') S.setFlag('zuben_done', true, 'combat');
+    S.do({ t: 'defeated', id: done.encId }, 'combat');
+    await sleep(500);
+    const after = ENCOUNTERS[done.encId]?.after || AFTER[done.encId]; if (after) await play(after);
+    if (done.encId === 'pro_train') { await travel('concourse', 'start'); UI.letterbox(true, 'Deneb Terminal', 'Ten to twelve. It has been ten to twelve for some time.'); await sleep(2600); UI.letterbox(false); }
+  } else await defeat(done);
+  refreshNpcs();
+  done.res(win);
+}
+async function defeat(done) {
+  const d = DEFEAT[G.areaId] || DEFEAT.concourse;
+  G.busy = true; await UI.fade(true);
+  UI.letterbox(true, d.title, d.text);
+  if (d.scrip) S.pay('scrip', Math.min(d.scrip, S.d.money.scrip), 'defeat'); if (d.heat) S.heat(d.heat, 'defeat');
+  for (const id of S.d.party) S.d.chars[id].hp = Math.round(CB.statsFor(id).maxHp * 0.6);
+  // let the fight happen again
+  if (done.src?.id) S.setFlag('trig_' + done.src.id, false, 'defeat');
+  for (const f of done.src?.fx || []) if (f[0] === 'flag') S.setFlag(f[1], false, 'defeat');
+  if (done.encId === 'gienah') S.setFlag('trig_t_gienah', false, 'defeat');
+  if (done.encId === 'reconciler') S.setFlag('trig_t_zuben', false, 'defeat');
+  if (done.encId === 'depot_yard') S.setFlag('met_capella', false, 'defeat');
+  if (done.encId === 'rigel') { S.setFlag('trig_k_rigel_t', false, 'defeat'); S.setFlag('rigel_fight_on', false, 'defeat'); }
+  await sleep(3800); UI.letterbox(false);
+  if (done.encId === 'pro_train') { loadArea('freight_prologue', 'start'); await UI.fade(false); G.busy = false; return startEncounter('pro_train'); }
+  const spawn = AREAS[G.areaId].spawns.bench ? 'bench' : AREAS[G.areaId].spawns.fromConcourse ? 'fromConcourse' : 'start';
+  loadArea(G.areaId, spawn); await UI.fade(false); G.busy = false;
+}
+
+async function doDuel(id) {
+  const r = await UI.duel(id, rollDie); const D = DUELS[id];
+  if (r === 'win') { UI.toast('Duel won.', 'good'); if (id === 'd_gienah') { S.setFlag('gienah_collateral_broken', true, 'duel'); UI.toast('Gienah\'s Collateral rule is struck out before the fight.', 'cyan'); } else if (D.win) await play(D.win); }
+  else if (r === 'lose') UI.toast(`${D.name} holds firm. Find more on him and try again.`, 'red');
+  if (D.fight) await startEncounter(D.fight);
+}
+
+// ---------------------------------------------------------------- the loop
+let last = performance.now();
+function loop(now) {
+  if (G.simulating) { last = now; requestAnimationFrame(loop); return; }
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; G.t += dt;
+  pollInput();
+  if (G.mode !== 'title' && !G.paused) S.meta.playtime += dt;
+  if (I.pressed('menu') && (G.mode === 'explore') && !G.busy) { if (!$('menu').classList.contains('hidden')) UI.closeMenu(); else if (!G.paused) UI.openMenu('items'); }
+  if (!G.paused && G.world) {
+    if (G.mode === 'explore') explore(dt);
+    else if (G.mode === 'combat') combat(dt);
+    else if (G.mode === 'title') { E.cam.yaw += dt * 0.04; }
+    for (const n of G.npcs) n.actor.update(dt, G.world, G.leader?.pos);
+    for (const t of G.temps) t.update(dt, G.world, G.leader?.pos);
+    G.world.update(dt, G.t);
+    if (G.scroll) for (const p of G.scroll.children) { p.position.x -= dt * 24; if (p.position.x < -62) p.position.x += 126; }
+    if (G.leader && G.lantern) G.lantern.position.set(G.leader.pos.x + Math.sin(E.cam.yaw) * 2.2, G.leader.pos.y + 3.2, G.leader.pos.z + Math.cos(E.cam.yaw) * 2.2);
+    if (G.leader) updateCamera(dt, G.leader.pos, (o, d, m) => Math.max(1.6, G.world.rayDist(o, d, m) - 0.3));
+  }
+  if (G.world && $('die').classList.contains('hidden')) render(G.t);
+  if (G.mode !== 'title' && G.leader) UI.update(dt);
+  I.endFrame();
+  requestAnimationFrame(loop);
+}
+
+function moveVector(yaw) {
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw); // camera forward on the ground
+  const mx = I.move.x, my = -I.move.y;
+  return { x: fx * my + (-fz) * mx, z: fz * my + fx * mx, m: Math.min(1, Math.hypot(I.move.x, I.move.y)) };
+}
+function cameraInput() {
+  E.cam.yaw -= I.look.x * 0.0055; E.cam.pitch = clamp(E.cam.pitch + I.look.y * 0.004, 0.02, 1.15);
+  if (I.look.wheel) { E.cam.dist = clamp(E.cam.dist + I.look.wheel * 0.8, 3.2, 13); I.look.wheel = 0; }
+}
+
+function explore(dt) {
+  const L = G.leader; if (!L) return;
+  if (!G.busy) {
+    cameraInput();
+    const mv = moveVector(E.cam.yaw);
+    const run = I.held('run') || (I.touch && mv.m > 0.9);
+    const sp = (run ? 6.4 : 3.4) * mv.m;
+    const want = mv.m > 0.05 ? { x: mv.x / (Math.hypot(mv.x, mv.z) || 1) * sp, z: mv.z / (Math.hypot(mv.x, mv.z) || 1) * sp } : { x: 0, z: 0 };
+    if (I.pressed('dodge')) { if (run && mv.m > 0.3) { L.vel.x = want.x * 1.9; L.vel.z = want.z * 1.9; L.state = 'dodge'; L.lock = 0.35; sfx('dodge'); } else { L.jump(); sfx('step'); } }
+    L.lock -= dt; if (L.lock <= 0 && L.state === 'dodge') L.state = 'idle';
+    const s = L.step(dt, G.world, L.lock > 0 ? { x: L.vel.x, z: L.vel.z } : want, run ? 30 : 24);
+    if (L.landed) { L.landed = false; sfx('step', 0.5); }
+    L.animate(dt, s);
+    if (s > 1 && Math.floor(G.t * (run ? 3.4 : 2.2)) !== Math.floor((G.t - dt) * (run ? 3.4 : 2.2))) sfx('step', 0.25);
+    if (I.pressed('switch')) cycleLeader();
+    if (I.pressed('radio')) tuneRadio();
+    interactions();
+    triggers();
+    exits(dt);
+  } else { L.state = 'idle'; L.step(dt, G.world, { x: 0, z: 0 }); L.animate(dt, 0); }
+  followers(dt);
+  if (G.lift) liftAnim(dt);
+}
+function followers(dt) {
+  const L = G.leader; let i = 0;
+  for (const p of G.partyActors()) {
+    if (p === L) continue; i++;
+    const back = 1.5 * i, side = i % 2 ? 0.9 : -0.9;
+    const tx = L.pos.x - Math.sin(L.rot) * back + Math.cos(L.rot) * side, tz = L.pos.z - Math.cos(L.rot) * back - Math.sin(L.rot) * side;
+    const d = dist(p.pos.x, p.pos.z, tx, tz);
+    if (d > 14 || Math.abs(p.pos.y - L.pos.y) > 2.5 && d > 4) { p.pos.set(tx, L.pos.y, tz); }
+    const sp = d > 4 ? 6.2 : d > 0.9 ? 3.4 : 0;
+    const want = sp ? { x: (tx - p.pos.x) / d * sp, z: (tz - p.pos.z) / d * sp } : { x: 0, z: 0 };
+    const s = p.step(dt, G.world, want); p.animate(dt, s);
+  }
+}
+function cycleLeader() {
+  const ps = G.partyActors().filter(p => !(G.mode === 'combat' && p.dead)); if (ps.length < 2) return;
+  const i = ps.indexOf(G.leader); switchTo(ps[(i + 1) % ps.length].id);
+}
+function switchTo(id) {
+  const a = G.party[id]; if (!a || (G.mode === 'combat' && a.dead)) return;
+  G.leader = a; CB.C.leader = a; S.meta.active = id; sfx('ui');
+}
+
+// ---------------------------------------------------------------- interaction
+let curTarget = null;
+function nearby() {
+  const L = G.leader; let best = null, bd = 99;
+  const place = PLACES[G.areaId] || { items: [], npcs: [] };
+  for (const n of G.npcs) {
+    if (!n.def.dlg && !n.def.shop) continue;
+    const d = dist(L.pos.x, L.pos.z, n.actor.pos.x, n.actor.pos.z); if (d < 2.4 && d < bd && Math.abs(n.actor.pos.y - L.pos.y) < 1.5) { bd = d; best = { kind: 'npc', n, label: `Talk to ${n.def.label}` }; }
+  }
+  for (const it of place.items) {
+    if (!cond(it.if)) continue;
+    if (it.fade && (S.d.fade[it.fade] || 0) >= 1 && !S.d.anchors[it.fade]) continue;
+    if (Math.abs((it.y || 0) - L.pos.y) > 1.6) continue;
+    const d = dist(L.pos.x, L.pos.z, it.x, it.z); if (d < (it.r || 1.8) && d < bd) { bd = d; best = { kind: 'item', it, label: it.label }; }
+  }
+  return best;
+}
+function interactions() {
+  const t = nearby(); curTarget = t;
+  let chrono = null;
+  if (!t) { for (const o of G.world.objects.values()) { const d = dist(G.leader.pos.x, G.leader.pos.z, o.x, o.z); if (d < 4.5 && (!chrono || d < chrono.d)) chrono = { o, d }; } }
+  if (t) UI.prompt(t.label); else if (chrono) UI.prompt(`${chrono.o.label}: R rewind · F fast-forward`, 'R/F'); else UI.prompt(null);
+  if (chrono && (I.pressed('rewind') || I.pressed('age'))) {
+    const mode = I.pressed('rewind') ? 'rewind' : 'age';
+    if (CB.applyChrono(chrono.o, mode, false)) { S.era(G.areaId, 'o:' + chrono.o.id, chrono.o.state, 'chrono'); bus.emit('chronoUsed', { o: chrono.o, mode, area: G.areaId }); UI.flash(0.2); if (chrono.o.id === 'lamp_under' && mode === 'rewind') lightUnder(); }
+    else UI.toast(mode === 'rewind' ? `${chrono.o.label} is already as it was.` : `${chrono.o.label} can't get any older.`);
+  }
+  if (t && I.pressed('interact')) act(t);
+}
+async function act(t) {
+  if (t.kind === 'npc') {
+    const n = t.n; n.actor.talking = 3;
+    if (n.def.shop) return shopUntilClosed(n.def.shop);
+    return play(n.def.dlg);
+  }
+  const it = t.it;
+  if (it.scene) return play(it.scene);
+  if (it.evidence) { applyFx([['evidence', it.evidence]], []); return; }
+  if (it.give) { applyFx([['give', it.give, it.n || 1]], []); if (it.flag) S.setFlag(it.flag, true, 'pickup'); for (const [k, n] of it.also || []) applyFx([['give', k, n]], []); return; }
+  if (it.money) { applyFx([['money', it.money[0], it.money[1]]], []); if (it.flag) S.setFlag(it.flag, true, 'pickup'); return; }
+  if (it.text) { G.busy = true; await UI.say('', it.text); UI.closeDialogue(); G.busy = false; return; }
+  if (it.action) return ACTIONS[it.action]?.(it);
+}
+function nextStop(a) {
+  return (a === 'coalsack_wood' && S.d.evidence.includes('ev_preamble')) || (a === 'deleted_library' && S.flag('w_pruners_done')) ||
+    (a === 'retrograde_saltmarch' && S.flag('l_polaris_done')) || (a === 'pleiades_resort' && S.flag('r_chosen'));
+}
+async function rideTo(area, spawn, caption = '') {
+  G.busy = true; const ch = AREAS[area].chapter || 1; const first = ch > (S.meta.chapterSeen || 0) && !S.flag('visited_' + area);
+  if (G.areaId === 'meridian_observatory' && area === 'coalsack_wood') await play('o_depart');
+  await UI.fade(true);
+  if (first) { S.meta.chapterSeen = ch; UI.letterbox(true, CHAPTERS[ch], caption || ''); await sleep(3200); UI.letterbox(false); }
+  loadArea(area, spawn); await UI.fade(false); G.busy = false;
+}
+async function act2End() {
+  G.busy = true; G.mode = 'end';
+  S.writeNgReceipt({ kept: S.flag('lost_itch') ? 'none' : 'itch', heat: S.d.heat, tarazed: !!S.eraGet('concourse', 'tarazed'), signed: !!S.flag('signed_9b'), saltmarch: S.flag('saltmarch_restored') ? 'restored' : 'sealed', when: Date.now() });
+  S.meta.objective = 'Act II complete. Act III, The Back-Dated Verdict, is next.'; S.writeSlot('s3', 'End of Act II');
+  await UI.fade(true); UI.show('hud', false);
+  const restored = S.flag('saltmarch_restored');
+  const lines = [
+    ['End of Act II', 'The Redacted Borough'],
+    ['Dossier: Sirius', S.flag('gomeisa_joined') ? 'Can whistle now. Has a dog who sleeps across his feet and growls at anyone in a Fixed Points coat. The itch has stopped.' : 'Can whistle now. Doesn\'t know who taught him. Goes back to the Coalsack sometimes, to see a white dog under a gold tree.'],
+    ['Dossier: Capella', S.flag('left_capella') && !S.flag('back_capella') ? 'Walked off the pier at Saltmarch. Is on a picket line somewhere, singing her dad\'s songs to people who don\'t know the words yet.' : S.flag('back_capella') ? 'Came back at the Pleiades. Still angry. Fixed the Long Exposure\'s brakes anyway, out of spite.' : 'Has not forgiven Mirfak. Has started teaching the Saltmarch families her dad\'s strike songs. They know some of the words already. That frightens her.'],
+    ['Dossier: Algol', 'Has a case. An actual case, with exhibits. Has started typing it up in triplicate and is happier than anyone has ever seen him.'],
+    ['Dossier: Mirfak', S.flag('left_mirfak') && !S.flag('back_mirfak') ? 'Got off the train at Saltmarch. Somewhere on the slow line he is writing a report about himself, addressed to nobody.' : 'Has stopped writing reports. Every Sunday night he sits up until midnight with his pen in his hand, and doesn\'t.'],
+    ['Dossier: Antares', restored ? 'Heard somebody call his initial across the water at Saltmarch. Lays the second place at every meal, and now he waits a moment before he sits down.' : 'Lays a second place at every meal. Has stopped apologising for it.'],
+    ['Dossier: Eta Carinae', S.flag('eta_joined') ? 'Vindicated. Insufferable about it. Has recalculated the eastern sky and put Saltmarch\'s star back on the chart, in red ink.' : 'Vindicated, in a caravan, at a ruined observatory, to anyone who will listen. Nobody does. She is fine with that.'],
+    ['Audit residue', restored ? 'Saltmarch is coming back, a night at a time, forwards. At the Pleiades, two thousand people are remembering. In the Office of the Commissioner, Polaris has cancelled his holiday.' : 'Saltmarch goes on un-erasing, slowly, towards before. At the Pleiades, the forgetting is fading. Polaris has sent a note of thanks. Nobody opens it.'],
+    ['Next: Act III, The Back-Dated Verdict', 'The financial year ends, and the timeline compiles. Designed in full in the design document; not built yet.'],
+  ];
+  for (const [a, b] of lines) { UI.letterbox(true, a, b); await sleep(4000); }
+  UI.letterbox(false); await UI.fade(false); location.reload();
+}
+async function chooseLine(text, opts) { G.busy = true; await UI.say('', text); const c = await UI.choose(opts, ''); UI.closeDialogue(); G.busy = false; return c; }
+async function say(lines) { G.busy = true; for (const [s, t] of lines) await UI.say(s, t); UI.closeDialogue(); G.busy = false; }
+
+const ACTIONS = {
+  async oldLight(it) {
+    G.busy = true;
+    const g = await rollDie({ kind: 'Timeline Bleed', desc: 'Old light never carries you cleanly. Read the glyphs, then throw.', outcomes: {
+      conjunction: 'A clean crossing. Nothing follows you.', quorum: 'You arrive together and steady. Algol notarises it: +1 Favor.', parallax: 'You arrive a little to one side of where you meant to.',
+      eclipse: 'Somebody\'s star eclipses in transit and arrives bruised: the party loses some health.', drift: 'The light drags. Everyone arrives tired: -10% health.', redaction: 'A Registry clerk logs the crossing. Heat +1.' } });
+    if (g === 'quorum') S.earn('favor', 1, 'bleed'); if (g === 'redaction') S.heat(1, 'bleed');
+    if (g === 'eclipse' || g === 'drift') for (const id of S.d.party) S.d.chars[id].hp = Math.max(1, Math.round(S.d.chars[id].hp - CB.statsFor(id).maxHp * (g === 'eclipse' ? 0.2 : 0.1)));
+    S.do({ t: 'jump' }, 'oldlight');
+    const [to, spawn] = it.to; const leavingPast = AREAS[G.areaId].past;
+    if (leavingPast && G.areaId === 'meridian_past' && S.flag('mp_fight_done') && !S.flag('mp_erupted')) { await play('mp_eruption'); }
+    sfx('warp'); UI.flash(0.9); await UI.fade(true); loadArea(to, spawn);
+    if (g === 'parallax') { G.leader.pos.x += 3; G.leader.pos.z -= 2; }
+    await UI.fade(false); G.busy = false;
+  },
+  async longExposure() {
+    const D = [['concourse', 'start', 'Deneb Terminal'], ['penumbra_market', 'start', 'Penumbra'], ['kiln_yard', 'start', 'Kiln'], ['meridian_observatory', 'start', 'The Meridian Observatory'],
+      ['coalsack_wood', 'start', 'The Coalsack Wood'], ['deleted_library', 'start', 'The Deleted Library'], ['retrograde_saltmarch', 'start', 'Retrograde: Saltmarch'], ['pleiades_resort', 'start', 'The Pleiades Resort']];
+    const opts = D.filter(([a]) => a !== G.areaId && (S.flag('visited_' + a) || nextStop(a))).map(([a, sp, name]) => ({ t: nextStop(a) && !S.flag('visited_' + a) ? `${name} (new: Fomalhaut has a timetable)` : name, a, sp }));
+    if (!opts.length) return say([['fomalhaut', 'She won\'t go anywhere new without a timetable, and I haven\'t got one yet. Neither of us is happy about it.']]);
+    G.busy = true; await UI.say('', 'The Long Exposure. Where to?');
+    const i = await UI.choose(opts.concat([{ t: 'Stay here.' }]), 'The Long Exposure'); UI.closeDialogue();
+    const o = opts[i]; if (!o) { G.busy = false; return; }
+    await rideTo(o.a, o.sp);
+  },
+  async toLibrary() { await rideTo('deleted_library', 'start', 'You follow the path of old light out of the wood, and the trees thin into shelves.'); },
+
+  async lightwell() {
+    if (!S.flag('lightwell_known')) await play('lightwell_first');
+    G.busy = true;
+    const g = await rollDie({ kind: 'Timeline Bleed', desc: 'Old light never carries you cleanly. Read the glyphs, then throw.', outcomes: {
+      conjunction: 'A clean jump. Nothing follows you.', quorum: 'You arrive together and steady. Algol notarises it: +1 Favor.', parallax: 'You arrive a little to one side of where you meant to.',
+      eclipse: 'Algol\'s star eclipses in transit. He arrives an hour behind himself.', drift: 'The Unremembering Clock ticks twice. Unanchored rooms fade faster.', redaction: 'A Registry clerk logs the jump. Heat +1.' } });
+    if (g === 'quorum') S.earn('favor', 1, 'bleed'); if (g === 'redaction') S.heat(1, 'bleed');
+    if (g === 'eclipse' && S.d.party.includes('algol')) UI.toast('Algol: "What did I miss?" You don\'t tell him.', 'cyan');
+    S.do({ t: 'jump' }, 'lightwell');
+    for (const r of ROOMS) if (!S.d.anchors[r]) { const v = Math.min(1, (S.d.fade[r] || 0) + (g === 'drift' ? 0.75 : 0.5)); S.do({ t: 'fade', region: r, v }, 'clock'); if (v >= 1) S.residue('fade_' + r, `The Undercroft's ${{ hall: 'Lost Luggage Hall', moths: 'Moth Archive', office: 'Old Ticket Office' }[r]} has faded off the books. What was in it is gone.`); }
+    sfx('warp'); UI.flash(0.9); await UI.fade(true); loadArea('concourse_winter', 'lightwell');
+    if (g === 'parallax') { G.leader.pos.x += 6; G.leader.pos.z -= 3; }
+    await UI.fade(false); G.busy = false;
+  },
+  async lightwellBack() { sfx('warp'); UI.flash(0.9); G.busy = true; await UI.fade(true); loadArea('concourse', 'lightwell'); await UI.fade(false); G.busy = false; },
+  async lift() {
+    if (!S.eraGet('concourse', 'counterweight')) return say([['', 'The lift is seized. The counterweight hasn\'t moved since the Cold Winter. A brass plate says: SERVICE DUE.']]);
+    sfx('whistle'); G.busy = true; await UI.fade(true); moveParty(AREAS.concourse.spawns.liftTop); await UI.fade(false); G.busy = false;
+    if (!S.flag('office_seen')) { S.setFlag('office_seen'); await play('office'); }
+  },
+  async liftDown() { G.busy = true; await UI.fade(true); moveParty(AREAS.concourse.spawns.liftBottom); await UI.fade(false); G.busy = false; },
+  async safe() {
+    G.busy = true; await UI.say('', 'A Lost Property safe with two brass dials, each numbered one to seven. Someone has scratched a small plough above the handle.');
+    const c = await UI.choose([{ t: 'Set the dials.' }, { t: 'Force it (Audit Check with the Star-Die).' }, { t: 'Leave it.' }], ''); UI.closeDialogue();
+    let open = false;
+    if (c === 0) {
+      const nums = [1, 2, 3, 4, 5, 6, 7].map(n => ({ t: String(n) }));
+      await UI.say('', 'First dial.'); const a = await UI.choose(nums, ''); await UI.say('', 'Second dial.'); const b = await UI.choose(nums, ''); UI.closeDialogue();
+      if (a === 6 && b === 5) open = true; else { sfx('wrong'); await UI.say('', `${a + 1}, ${b + 1}. Nothing. The safe seems disappointed in you.`); UI.closeDialogue(); }
+    } else if (c === 1) {
+      const g = await rollDie({ kind: 'Audit Check', desc: 'Lean on the handle and hope the Registry isn\'t watching.', outcomes: { conjunction: 'It opens.', quorum: 'It opens, and a porter holds the door for you.', parallax: 'You hear the tumblers. The code is two numbers, one to seven.', eclipse: 'Nothing.', drift: 'The handle comes off in your hand.', redaction: 'An alarm bell. Heat +1.' } });
+      if (g === 'conjunction' || g === 'quorum') open = true; if (g === 'redaction') S.heat(1, 'safe'); if (g === 'parallax') UI.toast('The safe takes two numbers. Someone painted a plough somewhere old.', 'cyan');
+    }
+    if (open) { sfx('stamp'); S.setFlag('safe_open', true, 'safe'); await UI.say('', 'The safe opens with a sigh, as if it had been holding its breath for sixty years. Inside: a ring, a Star-Shard, and a sachet of Redacted Dust.'); UI.closeDialogue(); applyFx([['give', 'lost_ring', 1], ['give', 'star_shard', 1], ['money', 'dust', 3]], []); }
+    G.busy = false;
+  },
+  async bench() { await openBench(); },
+  async liftLamp() { const o = G.world.objects.get('lamp_lift'); if (o && o.state === 'aged') { CB.applyChrono(o, 'rewind', false); S.era(G.areaId, 'o:lamp_lift', 'now'); } S.setFlag('lift_lit', true, 'lamp'); S.setFlag('sector_penumbra_market_lift', true, 'lamp'); G.world.revealSector('lift'); UI.toast('The lamp burns as it did the night it was hung. The bucket lift wakes up and the far end of the Under-Deck is no longer Unverified.', 'cyan'); },
+  async clearingDoor() {
+    if (S.flag('engine_done') || S.item('clearing_key')) { await travel('clearing_house', 'fromMarket'); return; }
+    return say([['', 'A brass door with a slot marked REMITTANCES. A notice: "This House opens for remittances only. Remittances arrive by bucket lift from the Hospice of Last Light."']]);
+  },
+  async chapelDoor() {
+    if (!S.flag('adhara_won')) { const c = await chooseLine('The chapel door is shut, and an acolyte stands in front of it.', [{ t: 'Push past (the acolytes will object).' }, { t: 'Leave it. Talk to Mother Adhara first.' }]); if (c !== 0) return; S.heat(1, 'chapel'); await startEncounter('pn_acolytes'); if (!CB.C.enemies.length) {} S.setFlag('adhara_won', true, 'forced'); }
+    await travel('penumbra_hospice', 'chapel'); await play('p_engine_pre');
+  },
+  async toKiln() { await play('breakroom2'); G.busy = true; await UI.fade(true); UI.letterbox(true, CHAPTERS[3], 'Ash instead of rain, and a red sun nobody can look at.'); await sleep(3400); UI.letterbox(false); loadArea('kiln_yard', 'start'); await UI.fade(false); G.busy = false; },
+  async divert() {
+    const st = ['valve1', 'valve2', 'valve3'].map(id => G.world.objects.get(id)?.state);
+    if (st[0] === 'aged' && st[1] === 'now' && st[2] === 'aged') { sfx('crash'); shake(0.6); await play('k_divert_ok'); return; }
+    G.busy = true; await say([['', `The lever drops. The line shudders the wrong way: valve 1 ${st[0] === 'aged' ? 'open' : 'shut'}, valve 2 ${st[1] === 'aged' ? 'open' : 'shut'}, valve 3 ${st[2] === 'aged' ? 'open' : 'shut'}. Steam everywhere.`]]); G.busy = true;
+    const g = await rollDie({ kind: 'Hazard Collision', desc: 'The wrong valves are open and the line is full of steam. Throw to see what the steam does.', outcomes: { conjunction: 'The steam vents harmlessly. Try again.', quorum: 'The strikers on the gantry shout which valve is wrong: valve 2 wants shutting.', parallax: 'You see the board from a new angle: rusted wheels count as open.', eclipse: 'A scald. Everyone takes 20 damage.', drift: 'The alarm brings the Lumen guards.', redaction: 'The Combine logs the incident. Heat +1.' } });
+    G.busy = false;
+    if (g === 'eclipse') for (const id of S.d.party) S.d.chars[id].hp = Math.max(1, S.d.chars[id].hp - 20);
+    if (g === 'redaction') S.heat(1, 'steam'); if (g === 'quorum') UI.toast('"Valve two! Shut valve two!"', 'cyan');
+    if (g === 'drift') await startEncounter('k_steam');
+  },
+  async workbench() { if (!S.flag('bench_tut')) await play('cap_bench'); else await openBench(true); },
+  async plaque() {
+    if (S.eraGet('concourse', 'tarazed')) return say([['', 'FOUNDERS OF THE LIGHTERMEN\'S UNION. Eight names. The seventh is TARAZED. Beside it, a name has been scratched out so hard the brass has gone bright.']]);
+    return say([['', 'FOUNDERS OF THE LIGHTERMEN\'S UNION. Seven names, and an eighth line left blank, as if someone was expected and didn\'t come.']]);
+  },
+  async routePower() {
+    G.busy = true;
+    const g = await rollDie({ kind: 'Hazard Collision', desc: 'The gantry switch hasn\'t been thrown since the Cold Winter. The gantry is two bolts and a prayer.', outcomes: {
+      conjunction: 'The switch throws cleanly.', quorum: 'It throws, and Capella says "nice". +1 Favor.', parallax: 'It sticks halfway, then goes.', eclipse: 'Nothing for a second. Then it catches.',
+      drift: 'The gantry lurches and drops you onto the trackbed. It still throws.', redaction: 'The whole yard lights up, including the Audit Division\'s interest. Heat +1.' } });
+    if (g === 'quorum') S.earn('favor', 1, 'switch'); if (g === 'redaction') S.heat(1, 'switch');
+    if (g === 'drift') { shake(0.8); sfx('crash'); moveParty({ x: 16, z: -20, rot: 0, y: -1 }); for (const id of S.d.party) S.d.chars[id].hp = Math.max(1, S.d.chars[id].hp - 20); UI.toast('Everyone takes 20 damage. Capella has a name for whoever signed off that gantry.', 'red'); }
+    S.setFlag('east_power', true, 'switch'); S.setFlag('sector_depot_east', true, 'switch'); G.world.revealSector('east');
+    const lamp = G.world.objects.get('lamp_yard'); if (lamp && lamp.state === 'aged') { CB.applyChrono(lamp, 'rewind', false); S.era('depot', 'o:lamp_yard', 'now'); }
+    UI.toast('Power routed. The east yard is no longer Unverified.', 'cyan'); G.busy = false;
+  },
+  async lightLamp() {
+    const o = G.world.objects.get('lamp_under');
+    if (o && o.state === 'aged') { CB.applyChrono(o, 'rewind', false); S.era('undercroft', 'o:lamp_under', 'now'); }
+    lightUnder();
+  },
+  async routeReclaim() { S.setFlag('reclaim_power', true, 'power'); S.setFlag('sector_undercroft_reclaim_dark', true, 'power'); G.world.revealSector('reclaim_dark'); sfx('stamp'); UI.toast('Power runs down the corridor to Baggage Reclaim. Something up there starts going round.', 'cyan'); },
+  async anchor(it) {
+    const z = it.zone, name = { hall: 'Lost Luggage Hall', moths: 'Moth Archive', office: 'Old Ticket Office' }[z];
+    if (S.d.anchors[z]) return say([['', `An Anchor Beacon hums on the pedestal. The ${name} is staying on the books.`]]);
+    if ((S.d.fade[z] || 0) >= 1) return say([['', `The ${name} has already faded off the books. A beacon would only anchor the outline.`]]);
+    if (!S.item('anchor')) return say([['', `An empty pedestal. An Anchor Beacon here would hold the ${name} in place through the next jump. You haven't got one.`]]);
+    G.busy = true; const c = await UI.choose([{ t: `Anchor the ${name}. (${S.item('anchor')} beacon${S.item('anchor') > 1 ? 's' : ''} left.)` }, { t: 'Not this one.' }], ''); UI.closeDialogue(); G.busy = false;
+    if (c) return;
+    S.take('anchor', 1, 'anchor'); S.do({ t: 'anchor', region: z }, 'anchor'); S.do({ t: 'fade', region: z, v: 0 }, 'anchor');
+    G.world.applyFade(z, 0); for (const av of G.world.anchorsVis) if (av.zone === z && av.beacon) av.beacon.visible = true;
+    sfx('level'); UI.toast(`The ${name} is anchored. It will survive the jump.`, 'good');
+  },
+  async brake() {
+    if (!S.flag('brake_hint')) { S.setFlag('brake_hint'); await play('brake_hint'); }
+    G.busy = true; const c = await UI.choose([{ t: 'Fast-forward the bolt with the Chronometer.' }, { t: 'Leave it.' }], ''); UI.closeDialogue(); G.busy = false;
+    if (c) return;
+    sfx('age'); UI.flash(0.4); S.era('concourse', 'counterweight', true, 'chrono');
+    S.residue('lift', 'The Concourse lift has worked since the Cold Winter. Stationmaster Menkar finds this suspicious.');
+    UI.toast('Three hundred years of rust in a second. Somewhere in the present, a lift settles and starts working.', 'cyan');
+  },
+};
+function lightUnder() { if (S.flag('office_lit')) return; S.setFlag('office_lit', true, 'lamp'); S.setFlag('sector_undercroft_office_dark', true, 'lamp'); G.world.revealSector('office_dark'); UI.toast('The lamp burns the way it did the day it was fitted. The doorway behind it is no longer Unverified.', 'cyan'); }
+function moveParty(sp) { let i = 0; const r = sp.rot ?? G.leader.rot; if (sp.rot !== undefined) E.cam.yaw = r + Math.PI; for (const p of G.partyActors()) { const side = i ? (i % 2 ? 1.3 : -1.3) : 0; p.pos.set(sp.x + Math.cos(r) * side, sp.y ?? 0, sp.z - Math.sin(r) * side); p.vel.set(0, 0, 0); p.rot = sp.rot ?? p.rot; p.sync(); i++; } E.cam.target.copy(G.leader.pos); }
+
+async function openBench(work = false) {
+  for (const id of S.d.party) S.d.chars[id].hp = CB.statsFor(id).maxHp;
+  S.do({ t: 'bench', area: G.areaId, spawn: 'bench' }, 'bench');
+  sfx('level'); UI.toast(work ? 'Capella\'s workbench. Everyone has a sit down.' : 'You sit on the Waiting Bench. Everyone gets their breath back.', 'good');
+  UI.openMenu(work ? 'craft' : 'ledger', true);
+  return onceClosed();
+}
+
+// ---------------------------------------------------------------- triggers and exits
+function triggers() {
+  const place = PLACES[G.areaId]; if (!place) return; const L = G.leader;
+  for (const t of place.triggers) {
+    if (t.once && S.flag('trig_' + t.id)) continue;
+    if (!cond(t.if)) continue;
+    if (t.fade && (S.d.fade[t.fade] || 0) >= 1 && !S.d.anchors[t.fade]) continue;
+    if (dist(L.pos.x, L.pos.z, t.x, t.z) > t.r) continue;
+    if (t.once) S.setFlag('trig_' + t.id, true, 'trigger');
+    fireTrigger(t); return;
+  }
+}
+async function fireTrigger(t) {
+  G.busy = true;
+  if (t.spawnNpc) spawnTemp(t.spawnNpc);
+  if (t.text) { UI.toast(t.text); }
+  if (t.fx && !t.encounter) applyFx(t.fx, []);
+  if (t.scene) { G.busy = false; await play(t.scene); }
+  if (t.encounter) { if (t.fx) applyFx(t.fx, []); G.busy = false; await startEncounter(t.encounter, t); }
+  if (t.leave) refreshNpcs();
+  G.busy = false;
+}
+function exits(dt) {
+  G.exitCooldown -= dt; G.lockedMsgT -= dt; if (G.exitCooldown > 0) return;
+  const place = PLACES[G.areaId]; if (!place) return; const L = G.leader;
+  for (const e of place.exits) {
+    if (Math.abs(L.pos.x - e.x) > e.w / 2 + 0.4 || Math.abs(L.pos.z - e.z) > e.d / 2 + 0.4) continue;
+    if (!cond(e.if)) { if (G.lockedMsgT <= 0) { UI.toast(e.locked || 'Not this way.'); G.lockedMsgT = 3; } L.pos.x += (L.pos.x > e.x ? 1 : -1) * 0.6; continue; }
+    S.meta.active = G.leader.id; travel(e.to, e.spawn); return;
+  }
+}
+function liftAnim() {}
+
+// ---------------------------------------------------------------- combat control
+function combat(dt) {
+  const L = G.leader; const C = CB.C;
+  if (C.result && combatDone && !combatDone.ending) { combatDone.ending = true; const win = C.result === 'win'; C.result = null; if (win) { UI.banner('Reconciled', 'The account is settled'); sfx('level'); } setTimeout(() => finishCombat(win), win ? 1300 : 900); }
+  CB.updateCombat(dt);
+  const sdt = dt * C.timeScale;
+  if (L.dead) { const alt = G.partyActors().find(p => !p.dead); if (alt) switchTo(alt.id); }
+  // leader: movement relative to the arena camera
+  cameraInput();
+  const mv = G.simMove || moveVector(E.cam.mode === 'arena' ? E.cam.arenaYaw : E.cam.yaw);
+  if (Math.abs(I.look.x) > 0) E.cam.arenaYaw -= I.look.x * 0.004;
+  if (!L.dead) {
+    const sp = 4.6 * mv.m; const n = Math.hypot(mv.x, mv.z) || 1;
+    const want = (L.lock > 0) ? { x: L.vel.x * 0.9, z: L.vel.z * 0.9 } : { x: mv.x / n * sp, z: mv.z / n * sp };
+    const acts = ['attack', 'heavy', 'art1', 'art2', 'burst', 'rewind', 'age', 'contradict', 'item'];
+    for (const a of acts) if (I.pressed(a)) CB.partyAct(L, a);
+    if (I.pressed('click')) CB.partyAct(L, 'attack');
+    if (I.pressed('dodge')) CB.partyAct(L, 'dodge', mv.m > 0.2 ? { dir: { x: mv.x / n, z: mv.z / n } } : {});
+    if (I.pressed('guard')) CB.partyAct(L, 'guard');
+    if (I.held('guard') && L.guarding) L.guardHold = 0.1;
+    if (I.pressed('switch')) cycleLeader();
+    const s = L.step(sdt, G.world, want, L.lock > 0 ? 6 : 26); L.animate(sdt, s);
+  } else { L.animate(sdt, 0); }
+  for (const p of G.partyActors()) if (p !== G.leader) CB.updateAlly(p, sdt);
+  UI.prompt(null);
+}
+
+// ---------------------------------------------------------------- saving
+function thumb() {
+  try { render(G.t); const c = document.createElement('canvas'); c.width = 160; c.height = 90; c.getContext('2d').drawImage(E.renderer.domElement, 0, 0, 160, 90); return c.toDataURL('image/jpeg', 0.6); } catch { return null; }
+}
+function saveTo(slot) {
+  S.meta.pos = { x: G.leader.pos.x, y: G.leader.pos.y, z: G.leader.pos.z, rot: G.leader.rot }; S.meta.thumb = thumb(); S.meta.active = G.leader.id;
+  if (S.writeSlot(slot, 'Entry')) { UI.toast('Written in the Ledger.', 'good'); sfx('stamp'); } else UI.toast('The Ledger is full. Strike something out.', 'red');
+}
+async function loadFrom(slot) {
+  UI.show('ledger', false); if (!$('menu').classList.contains('hidden')) UI.closeMenu();
+  if (!S.readSlot(slot)) return;
+  G.mode = 'intro'; G.busy = true;
+  await UI.fade(true); UI.show('title', false); UI.show('hud');
+  const pos = S.meta.pos; loadArea(S.meta.area, S.meta.spawn || 'bench');
+  if (pos) moveParty(pos);
+  G.mode = 'explore';
+  await UI.fade(false); G.busy = false;
+  UI.toast('Ledger opened.', 'good');
+}
+
+// ---------------------------------------------------------------- the Pocket Wireless
+let radioTimer = 0;
+async function tuneRadio(i) {
+  G.radio = i ?? (G.radio + 1) % (RADIO.length + 1);
+  stopSpeech(); clearTimeout(radioTimer); const sub = $('radio-sub');
+  if (G.radio >= RADIO.length) { sub.classList.add('hidden'); UI.toast('Wireless off.'); return; }
+  const st = RADIO[G.radio]; sfx('static');
+  const lines = st.lines; let k = 0; const myTune = G.radio;
+  const next = () => {
+    if (G.radio !== myTune) return;
+    if (k >= lines.length) { sub.classList.add('hidden'); if (st.gives && !S.d.evidence.includes(st.gives)) applyFx([['evidence', st.gives]], []); return; }
+    sub.innerHTML = `<b>${st.name}</b><br>${lines[k]}`; sub.classList.remove('hidden');
+    if (S.options.voice) speak(lines[k], st.voice, st.rate, st.pitch);
+    radioTimer = setTimeout(next, 1400 + lines[k].length * 62 / st.rate); k++;
+  };
+  next();
+}
+
+// fixed-step logic tick for automated playtests: no rendering, no wall clock
+function simTick(dt) { G.t += dt; if (G.mode === 'combat') combat(dt); for (const n of G.npcs) n.actor.update(dt, G.world, G.leader?.pos); G.world.update(dt, G.t); I.endFrame(); }
+G.dbg = { rideTo: (a, s) => rideTo(a, s), simTick, render: () => { render(G.t); UI.update(0.016); }, chrono: (o, m = 'age') => CB.applyChrono(o, m, true), CB, S, enter: (a, sp) => { UI.show('title', false); UI.show('hud'); loadArea(a, sp); G.mode = 'explore'; G.busy = false; }, hurt: e => CB.hurtEnemy(e, 9999, { noBreak: true }), PLACES, UI, cond, loadArea, play, startEncounter, travel, act, ACTIONS, CALLS, moveParty, refreshNpcs, tuneRadio };
+boot();
