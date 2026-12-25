@@ -2,7 +2,7 @@
 // boy he doesn't remember, and a small white dog, Gomeisa, waiting under it.
 
 // people, plaques, the camp and the doors out: no scattered tree may stand on these
-const KEEP = [[-12, 4], [13, 6], [18, -12], [21, 15], [24, 15], [-7, -4], [7, -3], [-14, 6], [15, 8], [20, -14], [-22, -8], [10, -20], [28, -22], [-30, -24], [-20, 14], [-28, 23], [-24, 20]];
+const KEEP = [[17, 9, 9], [9, 9, 7], [-12, 4], [13, 6], [18, -12], [21, 15], [24, 15], [-7, -4], [7, -3], [-14, 6], [15, 8], [20, -14], [-22, -8], [10, -20], [28, -22], [-30, -24], [-20, 14], [-28, 23], [-24, 20]];
 
 export const AREAS5 = {
   coalsack_wood: {
@@ -24,7 +24,7 @@ export const AREAS5 = {
       { t: 'tree', x: 20, z: -14, h: 8, leaf: 0x9fd8ff, dead: true, plaque: true },
       // the Pruners' camp
       { t: 'crate', x: 22, z: 16, s: 1 }, { t: 'crate', x: 23.5, z: 16.6, s: 0.8 }, { t: 'brazier', x: 20, z: 18 },
-      { t: 'sign', text: 'BUREAU OF PRUNING · LIVES NOT LIVED · CLEARANCE IN PROGRESS', x: 21, z: 20, y: 3.4, s: 0.6 },
+      { t: 'sign', text: 'BUREAU OF PRUNING · LIVES NOT LIVED · CLEARANCE IN PROGRESS', x: 27, z: 5, y: 3.4, s: 0.6 },
       { t: 'sign', text: 'COALSACK WOOD · PLEASE DO NOT READ THE TREES', x: -24, z: 22.6, y: 3.6, s: 0.6 },
       { t: 'lamp', x: -18, z: 18, h: 4, color: 'cyan', i: 6 },
       { t: 'oldlight', x: 28, z: -22, color: 0x9fd8ff },
@@ -88,7 +88,7 @@ export const ENEMIES5 = {
 
 export const ENCOUNTERS5 = {
   w_shades: { enemies: [['shade', -3, 3], ['shade', 3, 3], ['shade', 0, 6]], banner: 'Lives that didn\'t happen', after: 'w_shades_after' },
-  w_pruners: { enemies: [['pruner', -3, 4], ['pruner', 3, 4], ['pruner', 0, 7], ['shade', -6, 8]], banner: 'Head Pruner Wasat\'s crew', center: { x: 2, z: -4 }, after: 'w_pruners_after' },
+  w_pruners: { enemies: [['pruner', -6, 1], ['pruner', 5, -3], ['pruner', 0, -7], ['shade', 7, 1]], banner: 'Head Pruner Wasat\'s crew', center: { x: 17, z: 10 }, after: 'w_pruners_after' },
 };
 
 export const ITEMS5 = {

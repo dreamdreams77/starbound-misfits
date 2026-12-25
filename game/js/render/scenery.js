@@ -34,11 +34,11 @@ export function sceneMat(cls) {
   if (mats.has(cls)) return mats.get(cls); let m;
   if (cls === 'pane') m = new THREE.MeshBasicMaterial({ map: paneTexture(), vertexColors: true });
   else if (cls === 'lit') m = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
-  else if (cls === 'flat') m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+  else if (cls === 'flat' || cls === 'leaf') m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
   else if (cls === 'halo') m = new THREE.MeshBasicMaterial({ map: haloTexture(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   else if (cls === 'plasma') m = new THREE.ShaderMaterial({ ...PLASMA, uniforms: { t: clock }, vertexColors: true, toneMapped: false });
   else m = matFor({ plate: 'plate', wood: 'planks', bark: 'bark', brass: 'brass', stone: 'ashlar', brick: 'brick', slab: 'concrete' }[cls], 1, 1, { vertexColors: true });
-  if (cls === 'bark') seeThrough(m);
+  if (cls === 'bark' || cls === 'leaf') seeThrough(m);
   m.userData.shared = true; mats.set(cls, m); return m;
 }
 // Texture coordinates by the way each face points, in metres, so nothing is ever stretched.

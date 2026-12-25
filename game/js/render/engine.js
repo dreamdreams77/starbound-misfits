@@ -183,20 +183,22 @@ export function watchSpeed(ms) {
 // Camera: follow (third person, orbitable), arena (high isometric over the fight), cine (scripted shot).
 const tmp = new THREE.Vector3();
 // Tree bark thins out where it stands between the camera and your character.
-const seeAt = { value: new THREE.Vector3() };
+const seeAt = { value: new THREE.Vector3() }, seeFight = { value: 0 }; // in a fight, nothing above head height stays in the way
 export function seeThrough(m) {
   m.onBeforeCompile = s => {
-    s.uniforms.seeAt = seeAt;
-    s.fragmentShader = 'uniform vec3 seeAt;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-    { vec3 h = (viewMatrix * vec4(seeAt, 1.0)).xyz, q = -vViewPosition; float k = dot(q, h) / dot(h, h);
-      if (k < 0.88) { vec3 off = q / max(k, 0.02) - h; float gone = 1.0 - smoothstep(1.5, 3.4, length(off * vec3(1.0, 0.75, 1.0)));
-        gone = max(gone, 1.0 - smoothstep(1.2, 3.0, length(q))) * (1.0 - smoothstep(0.72, 0.88, k));
-        if (gone > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 0.96 + 0.02) discard; } }`);
+    s.uniforms.seeAt = seeAt; s.uniforms.seeFight = seeFight;
+    s.fragmentShader = 'uniform vec3 seeAt; uniform float seeFight;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+    { vec3 h = (viewMatrix * vec4(seeAt, 1.0)).xyz, q = -vViewPosition; float k = dot(q, h) / dot(h, h), gone = 0.0;
+      if (k < 0.88) { vec3 off = q / max(k, 0.02) - h; gone = 1.0 - smoothstep(1.5, 3.4, length(off * vec3(1.0, 0.75, 1.0)));
+        gone = max(gone, 1.0 - smoothstep(1.2, 3.0, length(q))) * (1.0 - smoothstep(0.72, 0.88, k)); }
+      float up = dot(viewMatrix[1].xyz, q) + cameraPosition.y - seeAt.y, near = 1.0 - smoothstep(9.0, 13.0, -q.z + h.z);
+      gone = max(gone, seeFight * near * smoothstep(0.1, 1.3, up));
+      if (gone > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 0.96 + 0.02) discard; }`);
   };
   m.customProgramCacheKey = () => 'see'; return m;
 }
 export function updateCamera(dt, focus, collide) {
-  const c = E.cam; seeAt.value.set(focus.x, focus.y + 1.1, focus.z);
+  const c = E.cam; seeAt.value.set(focus.x, focus.y + 1.1, focus.z); seeFight.value += ((c.mode === 'arena' ? 1 : 0) - seeFight.value) * Math.min(1, dt * 3);
   if (c.mode === 'cine' && c.cine) {
     E.camera.position.lerp(c.cine.pos, 1 - Math.exp(-2.2 * dt));
     c.look.lerp(c.cine.look, 1 - Math.exp(-2.5 * dt));

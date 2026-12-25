@@ -461,3 +461,5 @@ body:has(#radio-sub:not(.hidden)) #aside,body:has(#dialogue:not(.hidden)) #aside
 body.touch #prompt{left:auto;right:8px;transform:none;max-width:50vw;box-sizing:border-box}
 body.touch:not(.in-combat) #party,body.touch:not(.in-combat) #party *{pointer-events:none!important}
 @media (max-width:640px) and (orientation:portrait){body.touch #prompt{bottom:76px}}
+/* smaller computer screens: the party sits above the action bar, not behind it */
+@media (max-width:1500px) and (min-height:521px){body.in-combat:not(.touch) #party{bottom:124px}}

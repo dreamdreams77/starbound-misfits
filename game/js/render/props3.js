@@ -34,7 +34,7 @@ Object.assign(PROPS, {
     for (let i = 0; i < (p.n || 20); i++) {
       const x = p.x + (Math.random() - .5) * (p.w || 30), z = p.z + (Math.random() - .5) * (p.d || 30);
       if (p.clear && Math.hypot(x - p.clear[0], z - p.clear[1]) < p.clear[2]) continue;
-      if (p.keep && p.keep.some(k => Math.hypot(x - k[0], z - k[1]) < 3.2)) continue;
+      if (p.keep && p.keep.some(k => Math.hypot(x - k[0], z - k[1]) < (k[2] || 3.2))) continue;
       PROPS.tree(w, { x, z, h: 5 + Math.random() * 5, s: 0.7 + Math.random() * 0.6, leaf: p.leaf, dead: Math.random() < (p.deadRatio || 0.2) });
     }
   },

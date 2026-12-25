@@ -12,7 +12,7 @@ export const I = {
   pressed(a) { return this.edge.has(a); },
   held(a) { return this.down.has(a); },
   fire(a) { this.edge.add(a); this.down.add(a); setTimeout(() => this.down.delete(a), 120); },
-  endFrame() { this.edge.clear(); this.look.x = 0; this.look.y = 0; },
+  endFrame() { this.edge.clear(); this.look.x = 0; this.look.y = 0; this.look.wheel = 0; },
   enabled: true,
 };
 
@@ -37,7 +37,13 @@ export function initInput(canvas) {
   addEventListener('mousemove', e => {
     if (drag.on) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved += Math.abs(dx) + Math.abs(dy); I.look.x += dx; I.look.y += dy; drag.x = e.clientX; drag.y = e.clientY; }
   });
-  canvas.addEventListener('wheel', e => { I.look.wheel = (I.look.wheel || 0) + Math.sign(e.deltaY); }, { passive: true });
+  // wheel or two fingers on a trackpad: up and down zooms, sideways turns the camera, pinch zooms
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault(); const u = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1, dx = e.deltaX * u, dy = e.deltaY * u; // also stops a sideways swipe leaving the page
+    if (e.ctrlKey) I.look.wheel = (I.look.wheel || 0) + Math.max(-1, Math.min(1, dy / 12));
+    else if (Math.abs(dx) > Math.abs(dy)) I.look.x -= dx * 0.6;
+    else I.look.wheel = (I.look.wheel || 0) + Math.max(-1, Math.min(1, dy / 100));
+  }, { passive: false });
 
   // touch: a floating stick that appears under the left thumb, plus right-side drag to look
   const zone = document.getElementById('stick-zone'), st = document.getElementById('stick'), knob = document.getElementById('stick-knob'), REACH = 40, DEAD = 4;
