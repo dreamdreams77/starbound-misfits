@@ -114,7 +114,7 @@ export function spawnEnemy(type, x, z) {
   const e = new Fighter({ id: type + '_' + Math.floor(R() * 1e6), kind: 'enemy', model: def.model, x, z, radius: def.radius, speed: def.speed });
   const lvl1 = S.d.chars.sirius.lvl - 1;
   e.def = def; e.type = type; e.maxHp = Math.round(def.hp * (def.boss ? (1 + lvl1 * 0.06) * BOSS.hp * (def.tune?.hp || 1) * (0.55 + 0.15 * S.d.party.length) : C.bossFight ? 1 + lvl1 * 0.06 : (1 + lvl1 * ORD.hpLv) * ORD.hp * (def.tune?.hp || 1) * (C.encScale?.hp || 1) * (0.7 + 0.1 * S.d.party.length))); e.hp = e.maxHp; // a boss's adds keep the numbers the bosses were tuned with
-  e.atk = def.atk * (def.boss ? BOSS.dmg * (def.tune?.dmg || 1) : C.bossFight ? 1 : (1 + lvl1 * ORD.dmgLv) * ORD.dmg * (def.tune?.dmg || 1) * (C.encScale?.dmg || 1)); e.def0 = def.def; e.next = null; e.cd = {}; e.disguised = !!def.disguise; e.revealed = {}; e.armor = 0; e.ruleActive = !!def.rule;
+  e.atk = def.atk * (def.boss ? BOSS.dmg * (def.tune?.dmg || 1) : C.bossFight ? 1 : (1 + lvl1 * ORD.dmgLv) * ORD.dmg * (def.tune?.dmg || 1) * (C.encScale?.dmg || 1)); e.def0 = def.def; e.next = null; e.cd = {}; e.disguised = !!def.disguise; e.revealed = {}; e.armor = 0; e.ruleActive = !!def.rule && !(def.ruleUnless && S.flag(def.ruleUnless));
   if (def.boss && type === 'gienah' && S.flag('gienah_collateral_broken')) e.ruleActive = false;
   if (def.startHp) e.hp = Math.round(e.maxHp * def.startHp);
   e.pos.y = C.world.groundAt(x, z, 20); if (e.pos.y === -Infinity) e.pos.y = 0;
@@ -780,6 +780,16 @@ export function applyChrono(o, mode, inCombat) {
       if (o.state === 'now') return false; o.state = 'now'; o.dark = 0; o.paint(); return true;
     case 'brake':
       if (mode !== 'age' || o.state === 'aged') return false; o.state = 'aged'; return true;
+    case 'deskclock':
+      if (mode === 'age') { if (o.state === 'aged') return false; o.state = 'aged'; o.paint?.(); return true; }
+      if (o.state === 'now') return false; o.state = 'now'; o.paint?.(); return true;
+    case 'hourglass':
+      if (mode === 'age') {
+        if (o.state === 'aged') return false; o.state = 'aged'; o.run = 12; o.paint?.();
+        if (inCombat) { for (const e of alive(C.enemies)) if (e.def.rule?.hourglass) { e.ruleOff = 12; e.stagger += 35; float(e, 'IT IS 3:48', 'tag'); } UI.toast('Sand runs. For twelve seconds, time moves.', 'cyan'); }
+        return true;
+      }
+      if (o.state === 'now') return false; o.state = 'now'; o.run = 0; o.paint?.(); return true;
   }
   return false;
 }
@@ -861,6 +871,7 @@ function bossRules(dt) {
     if (memoryMark && L && !L.dead && dist(L.pos.x, L.pos.z, memoryMark.x, memoryMark.z) < 1.6) { C.forgotten.delete(memoryMark.act); UI.banner('Remembered', 'It comes back, all at once, like a name.'); sfx('level'); clearMemory(); const m = C.enemies.find(x => x.type === 'maia' && !x.dead); if (m) { m.stagger += 30; } }
   }
   for (const e of alive(C.enemies)) {
+    if (e.def.rule?.hourglass) { if (e.ruleOff > 0) e.ruleOff -= dt; e.ruleActive = !(e.ruleOff > 0); C.chargeT = (C.chargeT || 0) + dt; if (C.chargeT >= 18) { C.chargeT = 0; if (C.charges < C.chargesMax) { C.charges++; UI.toast('The afternoon gives back a minute: +1 Chronometer charge.', 'cyan'); } } }
     if (e.type === 'keeper') {
       if (e.unlit > 0) e.unlit -= dt;
       const beacon = [...C.world.objects.values()].find(o => o.type === 'beacon');

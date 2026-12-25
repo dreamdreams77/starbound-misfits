@@ -10,6 +10,9 @@ const CFG = {
   quiet_engine_c: { state: 'ch2_hospice', area: ['penumbra_hospice', 'chapel'], party: ['sirius', 'capella', 'algol'], level: 9, items: { tea: 2, salts: 1 } },
   quiet_engine_r: { state: 'ch2_hospice', area: ['penumbra_hospice', 'chapel'], party: ['sirius', 'capella', 'algol'], level: 9, items: { tea: 4, salts: 2 } },
   rigel_c: { state: 'ch3_alcyone', area: ['kiln_depot', 'start'], party: ['sirius', 'capella', 'algol', 'mirfak'], level: 11, items: { tea: 3, salts: 2 } },
+  achernar: { state: 'ch9_done', area: ['still_city', 'court'], at: [0, -29], party: ['sirius', 'capella', 'algol', 'antares'], level: 22, items: { tea: 6, salts: 2 } },
+  polaris_final: { state: 'ch10_pre_polaris', area: null, party: ['sirius', 'capella', 'algol', 'eta'], level: 25, items: { tea: 6, salts: 2 }, flags: { case_broken: true } },
+  polaris_final_r: { state: 'ch10_pre_polaris', area: null, party: ['sirius', 'capella', 'algol', 'eta'], level: 25, items: { tea: 6, salts: 2 }, flags: { case_broken: false } },
   maia_seal: { state: 'ch8_start', area: ['pleiades_resort', 'spa'], party: ['sirius', 'algol', 'mirfak', 'antares'], level: 19, items: { tea: 6, salts: 2 } },
   rigel: { state: 'ch3_alcyone', area: ['kiln_depot', 'start'], party: ['sirius', 'capella', 'algol', 'mirfak'], level: 10, items: { tea: 5, salts: 2 } },
 };
@@ -22,10 +25,10 @@ export default async function (h) {
     await h.ev(async (c, boss) => {
       await import('/__sim/simbot.js');
       __G.simulating = true; // stop the real-time loop driving triggers
-      if (c.area) __G.dbg.loadArea(c.area[0], c.area[1]);
+      if (c.area) __G.dbg.loadArea(c.area[0], c.area[1]); if (c.at) __G.dbg.moveParty({ x: c.at[0], z: c.at[1] });
       __G.mode = 'explore'; __G.busy = true;
       document.getElementById('dialogue').classList.add('hidden');
-      SIM.prep(c);
+      SIM.prep(c); for (const [k, v] of Object.entries(c.flags || {})) __S.setFlag(k, v, 'sim');
     }, c, boss).catch(e => console.log('prep err', e.message));
     if (process.env.DUEL === '0' && boss === 'gienah') await h.ev(() => __S.setFlag('gienah_collateral_broken', false, 'sim'));
     await h.ev(d => { __S.options.diff = d; }, df);

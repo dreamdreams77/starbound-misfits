@@ -24,7 +24,7 @@ Controls: WASD or the left stick to move, mouse or right stick for the camera, E
 |---|---|
 | Act I, Chapters 1 to 3 (Deneb Terminal, Penumbra, Kiln) | Built and playable, bosses and ordinary fights playtested |
 | Act II, Chapters 4 to 8 (the Redacted Borough, three Old Light epochs) | Built and playable, both Saltmarch endings, bosses and fights playtested |
-| Act III and the ending | Designed in the design document; being built next |
+| Act III, Chapters 9 and 10 (the Still City, the Consolidation) and the three endings | Built and playable, bosses and fights simulated and tuned |
 | Map screen, party reserve, side quests, shops, workbench, gems, duels, Star-Die, radio, New Game+ receipt | Built |
 
 The full design document (story, cast, systems, every chapter) is a Claude Doc owned by the project lead.
@@ -40,12 +40,12 @@ game/
   js/render/            engine (renderer, post-processing, camera), world (areas from data), props, models (procedural
                         characters), textures (procedural PBR maps), atmos (light volumes, steam, ground fog, set dressing)
   js/game/              combat, actors, scenes (dialogue runner and effects), ui, die (the Star-Die)
-  js/data/              areas.js and ch2..ch8.js (one file per chapter: areas, places, dialogue, enemies, encounters,
+  js/data/              areas.js and ch2..ch10.js (one file per chapter: areas, places, dialogue, enemies, encounters,
                         evidence), characters, items, enemies, dialogue, chapters.js (merges the chapter files)
 tools/playtest/         headless Chromium harness and the fight simulator (not shipped with the game)
 ```
 
-Saves live in localStorage under `starbound-misfits-ledger-v1`; `migrate()` in `js/core/state.js` upgrades older saves, so Act I saves carry into Act II.
+Saves live in localStorage under `starbound-misfits-ledger-v1`; `migrate()` in `js/core/state.js` upgrades older saves, so Act I saves carry into Act II and Act II saves into Act III.
 
 ### Rendering
 

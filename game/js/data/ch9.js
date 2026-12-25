@@ -1,0 +1,190 @@
+// Chapter 9: The Still City. Inside Cygnus X-1, where time has nearly stopped, the First Clerks are still
+// at their desks in a single afternoon that began nine billion years ago. The Index of every correction
+// ever made to the timeline is kept here. Boss: First Clerk Achernar, who has been finishing one afternoon
+// since before there were stars to file.
+
+export const AREAS9 = {
+  still_city: {
+    name: 'Cygnus X-1: The Still City', chapter: 9, district: 'The Still City', music: 'still', fog: { color: 0x0a0806, density: 0.012 }, ambient: 0.5, key: 0.5, keyColor: 0xffc890,
+    sky: { top: 0x3a2a18, bottom: 0x0a0806 }, hole: null, weather: 'motes', sconce: 0xffd890,
+    spawns: { start: { x: 0, z: 24, rot: Math.PI }, bench: { x: -6, z: 20, rot: Math.PI }, court: { x: 0, z: -12, rot: Math.PI }, chute: { x: -22, z: 18, rot: Math.PI * 0.75 } },
+    props: [
+      { t: 'accretion', x: 0, y: 46, z: -200, r: 170, tilt: 0.22 },
+      { t: 'floor', x: 0, z: 4, w: 56, d: 48, mat: 'marble', tile: 6 },
+      { t: 'wall', x: 0, z: 28.3, w: 56, d: 0.6, hgt: 7, mat: 'deco' },
+      { t: 'wall', x: -28.3, z: 4, w: 0.6, d: 48, hgt: 7, mat: 'deco' }, { t: 'wall', x: 28.3, z: 4, w: 0.6, d: 48, hgt: 7, mat: 'deco' },
+      { t: 'wall', x: -16, z: -20.3, w: 24, d: 0.6, hgt: 9, mat: 'deco' }, { t: 'wall', x: 16, z: -20.3, w: 24, d: 0.6, hgt: 9, mat: 'deco' },
+      { t: 'arch', x: 0, z: -20, w: 8, h: 11 },
+      { t: 'bench', x: -6, z: 21, rot: Math.PI, save: true },
+      { t: 'rails', x1: -28, z1: 25, x2: 28, z2: 25, y: 0 }, { t: 'train', x: -16, z: 25, cars: 1, color: 0x2a2a2a, engine: true },
+      // the hall of desks
+      ...[-12, -6, 6, 12].flatMap(x => [10, 4, -2].map(z => ({ t: 'clerkdesk', x, z, rot: 0, light: (x + z) % 4 === 0 }))),
+      { t: 'clerkdesk', x: -20, z: 8, rot: Math.PI / 2, w: 2.2, light: true }, { t: 'clerkdesk', x: -20, z: 0, rot: Math.PI / 2, w: 2.2, light: true }, { t: 'clerkdesk', x: -20, z: -8, rot: Math.PI / 2, w: 2.2, light: true },
+      { t: 'floatpaper', x: 0, z: 4, w: 40, d: 24, h: 7, n: 90 },
+      { t: 'clocktower', x: 20, z: -12, h: 15, rot: -Math.PI / 4 },
+      { t: 'column', x: -24, z: 20 }, { t: 'column', x: 24, z: 20 }, { t: 'column', x: -24, z: -14 }, { t: 'column', x: 24, z: -14 },
+      { t: 'lamp', x: -8, z: 16, h: 4.6, i: 10 }, { t: 'lamp', x: 8, z: 16, h: 4.6, i: 10 }, { t: 'lamp', x: -16, z: -12, h: 4.6, i: 8 }, { t: 'lamp', x: 10, z: -14, h: 4.6, i: 8, color: 'cyan' },
+      { t: 'sign', text: 'THE INDEX OF CORRECTIONS · FIRST FLOOR · ALL ENQUIRIES IN WRITING', x: 0, z: -19.6, y: 9.6, s: 0.75 },
+      { t: 'sign', text: 'ORDER OF BUSINESS: RECEIPT · COUNTERSIGNATURE · STAMP', x: -20, z: 13.5, y: 3.6, s: 0.6, rot: Math.PI / 2 },
+      // the Afternoon Court, beyond the arch
+      { t: 'floor', x: 0, z: -34, w: 30, d: 26, mat: 'marble', tile: 5 },
+      { t: 'wall', x: 0, z: -47.3, w: 30, d: 0.6, hgt: 10, mat: 'deco' }, { t: 'wall', x: -15.3, z: -34, w: 0.6, d: 26, hgt: 10, mat: 'deco' }, { t: 'wall', x: 15.3, z: -34, w: 0.6, d: 26, hgt: 10, mat: 'deco' },
+      { t: 'hourglass', id: 'hg_1', x: -9, z: -27, label: 'A stopped hourglass' }, { t: 'hourglass', id: 'hg_2', x: 9, z: -27, label: 'A stopped hourglass' },
+      { t: 'hourglass', id: 'hg_3', x: -9, z: -41, label: 'A stopped hourglass' }, { t: 'hourglass', id: 'hg_4', x: 9, z: -41, label: 'A stopped hourglass' },
+      { t: 'clerkdesk', x: 0, z: -44, w: 4, rot: 0, light: true, stamp: true },
+      { t: 'floatpaper', x: 0, z: -34, w: 24, d: 18, h: 8, n: 60 },
+      { t: 'light', x: 0, y: 7, z: -34, color: 0xffd890, i: 20, dist: 26 },
+      { t: 'deskclock', id: 'dc_r', x: -19.2, z: 8.6, label: 'The Receipts desk clock' }, { t: 'deskclock', id: 'dc_c', x: -19.2, z: 0.6, label: 'The Countersignatures desk clock' }, { t: 'deskclock', id: 'dc_s', x: -19.2, z: -7.4, label: 'The Stamps desk clock' },
+    ],
+    sectors: [{ id: 'court_door', x: 0, z: -20.6, w: 8, d: 1.4, h: 9 }],
+  },
+};
+
+export const PLACES9 = {
+  still_city: {
+    npcs: [
+      { id: 'clerk_r', model: 'first_clerk', x: -20, z: 8.9, rot: -Math.PI / 2, dlg: 'st_clerk_r', label: 'First Clerk (Receipts)', sit: true },
+      { id: 'clerk_c', model: 'first_clerk', x: -20, z: 0.9, rot: -Math.PI / 2, dlg: 'st_clerk_c', label: 'First Clerk (Countersignatures)', sit: true },
+      { id: 'clerk_s', model: 'first_clerk', x: -20, z: -7.1, rot: -Math.PI / 2, dlg: 'st_clerk_s', label: 'First Clerk (Stamps)', sit: true },
+      { id: 'mizar_s', model: 'mizar', x: 22, z: -4, rot: -Math.PI / 2, dlg: 'st_mizar', label: 'Archivist Mizar' },
+      { id: 'clerk_a', model: 'first_clerk', x: -12, z: 4.9, rot: Math.PI, dlg: 'st_clerk_ambient', label: 'First Clerk', sit: true },
+      { id: 'clerk_b', model: 'first_clerk', x: 6, z: -1.1, rot: Math.PI, dlg: 'st_clerk_ambient2', label: 'First Clerk', sit: true },
+      { id: 'achernar_npc', model: 'achernar', x: 0, z: -42.5, rot: 0, dlg: 'st_achernar_pre', label: 'First Clerk Achernar', if: '!flag:st_achernar_done' },
+    ],
+    items: [
+      { id: 'long_exposure', x: -16, z: 23, r: 2.4, label: 'The Long Exposure', action: 'longExposure' },
+      { id: 'bench', x: -6, z: 21, r: 1.8, label: 'Write in the Ledger', action: 'bench' },
+      { id: 'tea_s', x: 12, z: 10, r: 1.8, label: 'A cup of tea, still hot after nine billion years', give: 'tea', n: 2, flag: 'tea_s' },
+      { id: 'memo_s', x: -6, z: -2, r: 1.8, label: 'A memo, mid-air', text: '"To all First Clerks: the afternoon will be extended until the work is finished. The work will be finished when the afternoon is over. Please do not query this." Signed with a star nobody has seen for eight billion years.' },
+      { id: 'shard_s', x: 24, z: 24, r: 1.8, label: 'A drawer marked LOST TIME', if: '!flag:shard_s', give: 'star_shard', n: 1, flag: 'shard_s', also: [['salts', 1]] },
+      { id: 'compile_door', x: 0, z: -46, r: 2.4, label: 'The Index lift, down to the Compiling Hall', if: 'flag:st_achernar_done', action: 'toCompiling' },
+    ],
+    exits: [],
+    triggers: [
+      { id: 'st_arrive_t', x: 0, z: 24, r: 40, once: true, if: '!flag:st_arrived', scene: 'st_arrive', fx: [['flag', 'st_arrived']] },
+      { id: 'st_square_t', x: 0, z: 8, r: 6, once: true, if: '!flag:e_st_square', encounter: 'st_square', fx: [['flag', 'e_st_square']] },
+      { id: 'st_index_t', x: 18, z: -6, r: 5, once: true, if: '!flag:e_st_index', encounter: 'st_index', fx: [['flag', 'e_st_index']] },
+      { id: 'st_court_t', x: 0, z: -30, r: 6, once: true, if: 'flag:st_pass & !flag:st_achernar_done', scene: 'st_achernar_pre' },
+    ],
+  },
+};
+
+export const ENEMIES9 = {
+  stilled: {
+    name: 'Stilled Bailiff', model: 'stilled', hp: 260, atk: 24, def: 11, speed: 2.2, radius: 0.55, xp: 66, scrip: 12,
+    weak: ['ember', 'kinetic'], resist: ['frost'],
+    actions: [
+      { id: 'gavel', name: 'Slow Gavel', kind: 'circle', at: 'target', windup: 2.3, radius: 2.4, dmg: 1.4, stagger: 30, weight: 3 },
+      { id: 'sweep', name: 'Overdue Sweep', kind: 'cone', windup: 1.5, range: 2.8, angle: 1.8, dmg: 1.0, weight: 2, melee: true, stagger: 14 },
+      { id: 'still', name: 'Stand Still', kind: 'circle', at: 'self', windup: 1.8, radius: 3.2, dmg: 0.6, weight: 1, status: 'chill' },
+    ],
+  },
+  errata: {
+    name: 'Errata Moth', model: 'moth', hp: 70, atk: 16, def: 2, speed: 4.2, radius: 0.4, xp: 22, scrip: 2, flying: true, keep: 4, tint: 0xffd890,
+    weak: ['ember'], resist: ['kinetic'],
+    actions: [
+      { id: 'nibble', name: 'Strike-Out', kind: 'cone', windup: 0.9, range: 2.0, angle: 1.4, dmg: 0.9, weight: 3, melee: true },
+      { id: 'blot', name: 'Blot', kind: 'shot', windup: 1.2, range: 9, dmg: 0.7, speed: 9, weight: 1, status: 'forgotten', parryReflect: true },
+    ],
+  },
+  achernar: {
+    name: 'First Clerk Achernar', model: 'achernar', hp: 3200, atk: 27, def: 13, speed: 2.3, radius: 0.9, xp: 800, scrip: 250, boss: true, tune: { hp: 0.85, dmg: 1.1 },
+    weak: ['shock', 'ember'], resist: ['frost'],
+    rule: { name: 'One Afternoon', desc: 'In his court the afternoon has not moved for nine billion years: he takes 65% less damage. Age one of the four hourglasses (F) and its sand runs for twelve seconds. While it runs, time moves, he takes full damage and he staggers. The afternoon gives back a Chronometer charge every eighteen seconds.', dr: 0.65, hourglass: true },
+    actions: [
+      { id: 'stamp', name: 'Approved', kind: 'circle', at: 'target', windup: 1.7, radius: 2.6, dmg: 1.3, stagger: 25, weight: 3 },
+      { id: 'ruler', name: 'Ruled Line', kind: 'line', windup: 1.4, range: 13, width: 1.3, dmg: 1.1, weight: 3, stagger: 16 },
+      { id: 'tea', name: 'Cold Tea', kind: 'shot', windup: 1.2, range: 14, dmg: 0.8, speed: 10, homing: 1.0, count: 2, weight: 2, parryReflect: true, status: 'chill' },
+      { id: 'close', name: 'Close of Business', kind: 'circle', at: 'self', windup: 3.0, radius: 7.5, dmg: 1.7, stagger: 50, weight: 1, phase: 2, special: true },
+    ],
+  },
+};
+
+export const ENCOUNTERS9 = {
+  st_square: { enemies: [['stilled', -3, 4], ['stilled', 3, 4], ['errata', -5, 8], ['errata', 5, 8]], banner: 'The Hall of Desks' },
+  st_index: { enemies: [['stilled', -3, 3], ['stilled', 3, 3], ['stilled', 0, 7]], banner: 'The Index door' },
+  st_reset: { enemies: [['errata', -3, 3], ['errata', 3, 3], ['errata', 0, 6], ['stilled', 0, 9]], banner: 'The afternoon starts again' },
+  achernar: { enemies: [['achernar', 0, 0]], banner: 'First Clerk Achernar', boss: true, music: 'boss', center: { x: 0, z: -34 }, fixed: [[0, -40]], after: 'st_achernar_after' },
+};
+
+export const EVIDENCE9 = {
+  ev_index: { name: 'The Index of Corrections', text: 'Every change ever made to the timeline, in order, with the name of the clerk who requested it. Entry 1,204: "Saltmarch, Brine Borough. Correction requested by P., Commissioner, Fixed Points. Dated one year before the event, entered one day after it."' },
+  ev_minutes: { name: 'Minutes of the Peerage', text: 'Minutes of the Peerage of the Fixed Stars, the night after Saltmarch. Present: all seven. Item one: "the regrettable incident". Item two: "a suitable Act". Item three: biscuits. Motion carried, seven to none.' },
+};
+
+export const DLG9 = {
+  st_arrive: [
+    { s: 'n', t: 'The Long Exposure slows, and slows, and keeps slowing, until the wheels turn once a minute and the steam hangs off the funnel like washing. Above you, filling half the sky, a ring of fire goes round a hole so black it hurts to look at.' },
+    { s: 'n', t: 'Beneath it is a city of desks. Thousands of clerks sit at them, pens raised, stamps lifted, tea halfway to their mouths. None of them has moved since before your sun was lit.' },
+    { if: 'flag:saltmarch_restored', s: 'antares', t: 'Saltmarch is running forwards now. I can feel it, like a tide. It came in with us.' },
+    { if: 'flag:saltmarch_sealed', s: 'antares', t: 'We left Saltmarch sleeping. I keep thinking it will want to know where we went.' },
+    { s: 'eta', if: 'party:eta', t: 'Cygnus X-1. Time is so slow here that one afternoon has lasted longer than the universe has had galaxies. I have wanted to see this my entire life. I hate it.' },
+    { s: 'algol', t: 'The Index of Corrections is kept here. Every edit to the timeline, who asked for it, and when. If Polaris back-dated Saltmarch, the original entry is in there.' },
+    { if: 'party:capella', s: 'capella', t: 'And the people at the desks?' },
+    { s: 'algol', t: 'The First Clerks. The original civil service. They\'ve been on the same afternoon shift for nine billion years. I\'d unionise, personally.' },
+    { if: 'party:capella', s: 'capella', t: 'Finally, a clerk with sense.' },
+    { fx: [['quest', 'main9', 0], ['obj', 'Get a pass to the Afternoon Court. The sign by the west desks says: receipt, countersignature, stamp.']] },
+  ],
+  st_clerk_r: [
+    { if: '!flag:st_r', s: 'n', t: 'The Clerk of Receipts holds a pen a hair above a blank receipt. A small brass clock on the desk reads 3:47, as it has done for nine billion years.' },
+    { if: '!flag:st_r', s: 'algol', t: 'If we age his desk clock, his afternoon moves on a minute. He\'ll finish whatever he started. Receipt first, that\'s the order of business.' },
+    { if: 'flag:st_r', s: 'first_clerk', t: 'Receipt... issued. Next.' },
+  ],
+  st_clerk_c: [
+    { if: '!flag:st_c', s: 'n', t: 'The Clerk of Countersignatures waits with his pen raised, for a receipt that has not reached him in nine billion years.' },
+    { if: 'flag:st_c', s: 'first_clerk', t: 'Countersigned. Do not fold.' },
+  ],
+  st_clerk_s: [
+    { if: '!flag:st_s', s: 'n', t: 'The Clerk of Stamps has her stamp lifted, inked, and patient.' },
+    { if: 'flag:st_s', s: 'first_clerk', t: 'Stamped. The Court will see you. The Court is always about to see someone.' },
+  ],
+  st_clerk_ambient: [
+    { s: 'n', t: 'This clerk\'s tea is halfway to his mouth. You can see the steam, frozen, a little curl of it, older than the Milky Way.' },
+    { s: 'sirius', t: 'Somebody should tell him it\'s gone cold.' },
+    { s: 'algol', t: 'It hasn\'t. That\'s the horror of it.' },
+  ],
+  st_clerk_ambient2: [
+    { s: 'n', t: 'A clerk with a magnifying glass is bent over a single line of a ledger. In nine billion years she has read four words. Her lips are shaped for the fifth.' },
+    { if: 'party:mirfak', s: 'mirfak', t: 'I know exactly how she feels. I once spent a whole quarter on a comma.' },
+  ],
+  st_mizar: [
+    { if: '!flag:met_mizar_still', s: 'mizar_s', t: 'Oh. Oh, it\'s you. You came through the Undercroft once, a long time ago for you, and about four minutes ago for me. I\'m the archivist here now. Somebody has to be the one who moves.' },
+    { if: '!flag:met_mizar_still', s: 'sirius', t: 'Mizar. The junior archivist from the Cold Winter.' },
+    { if: '!flag:met_mizar_still', s: 'mizar_s', t: 'Senior archivist. I was promoted. Everyone else here is too slow to apply.' },
+    { if: '!flag:met_mizar_still', s: 'mizar_s', t: 'You want the Index. Everybody wants the Index. Nobody wants what comes with it. If you publish every correction ever made, everything comes back, including the things that were corrected for a reason. The boilers in the Margins run on forgotten time. Restore all of it and the dead freeze.' },
+    { if: '!flag:met_mizar_still', s: 'algol', t: 'So the choice is justice or heating.' },
+    { if: '!flag:met_mizar_still', s: 'mizar_s', t: 'The choice is always justice or heating. I could help you restore some of it. The bits that won\'t bring the roof in. You\'d have to keep a list of what we left out. Someone would have to read it, every year.' },
+    { if: '!flag:met_mizar_still', fx: [['flag', 'met_mizar_still'], ['evidence', 'ev_index'], ['obj', 'Mizar gave you the Index of Corrections. Get a pass to the Afternoon Court: receipt, countersignature, stamp.']] },
+    { if: 'flag:met_mizar_still & !flag:st_achernar_done', s: 'mizar_s', t: 'Achernar runs the Court. He\'s been finishing one afternoon since before there were stars to file. Make time move round him and he\'s just an old man with a stamp.' },
+    { if: 'flag:st_achernar_done', s: 'mizar_s', t: 'The lift goes down to the Compiling Hall. The Peerage is sitting. They\'ve been sitting since you landed; it took them that long to find their seats.' },
+  ],
+  st_pass: [
+    { s: 'n', t: 'Three clerks move, one after another, for the first time in nine billion years: a receipt, a countersignature, a stamp, passed down the line like a bucket at a fire. A pass slides off the last desk and lands at Sirius\'s feet.' },
+    { s: 'n', t: 'Across the hall, the doors of the Afternoon Court open with the sound of a very old building clearing its throat.' },
+    { fx: [['flag', 'st_pass'], ['flag', 'sector_still_city_court_door'], ['call', 'revealCourt'], ['quest', 'main9', 1], ['obj', 'The Afternoon Court is open, beyond the arch to the north.']] },
+  ],
+  st_wrong: [
+    { s: 'n', t: 'A clerk lurches a minute forwards, finds nothing in front of him to sign, and does what clerks do when the paperwork is out of order: starts the afternoon again. Every pen in the hall lifts back to where it was. Something in the rafters rustles.' },
+    { s: 'algol', t: 'Order of business. Receipt, countersignature, stamp. We\'ve upset the moths.' },
+    { fx: [['call', 'stillReset'], ['combat', 'st_reset']] },
+  ],
+  st_achernar_pre: [
+    { s: 'n', t: 'At the far end of the Court sits a clerk twice the height of a man, in a coat the colour of old tea, with a stamp in one hand and a ruler in the other. On the desk in front of him is a single form, half filled in. It has been half filled in for nine billion years.' },
+    { s: 'achernar', t: 'You have a pass. How irregular. Nobody has had a pass since the Index opened. I issued the first one to myself.' },
+    { s: 'sirius', t: 'We need entry 1,204. Saltmarch.' },
+    { s: 'achernar', t: 'Every entry is needed by somebody. That is why there are so many. The Commissioner was very particular about 1,204. He asked me to keep it at the bottom of the afternoon.' },
+    { s: 'algol', t: 'You knew it was back-dated.' },
+    { s: 'achernar', t: 'Young man, everything here is back-dated. It is always 3:47. I could not put a date in the future if I tried. That is rather the point of a still city.' },
+    { if: 'party:antares', s: 'antares', t: 'Sir. I\'m going to have to ask you to let time move.' },
+    { s: 'achernar', t: 'And I shall have to decline, in writing.' },
+    { fx: [['flag', 'st_achernar_on'], ['combat', 'achernar']] },
+  ],
+  st_achernar_after: [
+    { s: 'n', t: 'Achernar sits down, slowly, the way the very old sit down, and looks at the hourglasses. Sand is running in all four. For the first time in nine billion years, it is 3:48.' },
+    { s: 'achernar', t: 'Oh. Oh, that\'s rather nice. I had forgotten what a minute feels like. It goes, doesn\'t it? It just goes.' },
+    { s: 'achernar', t: 'Take your entry. Take the minutes too, the Peerage\'s own, from the night after the borough. They filed them here because nobody comes here. They will be sitting now, in the Compiling Hall below. The financial year ends at midnight and the timeline compiles. Whatever is on the record then is true forever.' },
+    { s: 'sirius', t: 'Then we\'d better get it on the record.' },
+    { s: 'achernar', t: 'Leave the door open on your way out. I should like to hear the clock.' },
+    { fx: [['flag', 'st_achernar_done'], ['evidence', 'ev_minutes'], ['quest', 'main9', 2], ['obj', 'Take the Index lift at the back of the Court, down to the Compiling Hall.']] },
+  ],
+};

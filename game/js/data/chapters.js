@@ -10,6 +10,8 @@ import { AREAS5, PLACES5, DLG5, ENEMIES5, ENCOUNTERS5, ITEMS5, EVIDENCE5, RADIO5
 import { AREAS6, PLACES6, DLG6, ENEMIES6, ENCOUNTERS6, EVIDENCE6, CONTRADICTIONS6, RADIO6 } from './ch6.js';
 import { AREAS7, PLACES7, DLG7, ENEMIES7, ENCOUNTERS7, EVIDENCE7, RADIO7 } from './ch7.js';
 import { AREAS8, PLACES8, DLG8, ENEMIES8, ENCOUNTERS8, RADIO8 } from './ch8.js';
+import { AREAS9, PLACES9, DLG9, ENEMIES9, ENCOUNTERS9, EVIDENCE9 } from './ch9.js';
+import { AREAS10, PLACES10, DLG10, ENEMIES10, ENCOUNTERS10, DUELS10 } from './ch10.js';
 
 for (const a of Object.values(AREAS)) a.chapter = a.chapter || 1, a.district = a.district || (a.name.startsWith('Platform') ? 'Deneb Terminal' : 'Deneb Terminal');
 Object.assign(AREAS, AREAS2, AREAS3); Object.assign(PLACES, PLACES2, PLACES3);
@@ -18,8 +20,10 @@ Object.assign(ENEMIES, ENEMIES2, ENEMIES3); Object.assign(ENCOUNTERS, ENCOUNTERS
 Object.assign(ITEMS, ITEMS2, ITEMS3); Object.assign(EVIDENCE, EVIDENCE2, EVIDENCE3); Object.assign(CONTRADICTIONS, CONTRADICTIONS2); Object.assign(GEMS, GEMS3);
 Object.assign(AREAS, AREAS4, AREAS5, AREAS6, AREAS7, AREAS8); Object.assign(PLACES, PLACES4, PLACES5, PLACES6, PLACES7, PLACES8);
 Object.assign(DLG, DLG4, DLG5, DLG6, DLG7, DLG8); Object.assign(ENEMIES, ENEMIES4, ENEMIES5, ENEMIES6, ENEMIES7, ENEMIES8); Object.assign(ENCOUNTERS, ENCOUNTERS4, ENCOUNTERS5, ENCOUNTERS6, ENCOUNTERS7, ENCOUNTERS8);
-Object.assign(ITEMS, ITEMS5); Object.assign(EVIDENCE, EVIDENCE4, EVIDENCE5, EVIDENCE6, EVIDENCE7); Object.assign(CONTRADICTIONS, CONTRADICTIONS4, CONTRADICTIONS6);
+Object.assign(AREAS, AREAS9, AREAS10); Object.assign(PLACES, PLACES9, PLACES10); Object.assign(DLG, DLG9, DLG10); Object.assign(ENEMIES, ENEMIES9, ENEMIES10); Object.assign(ENCOUNTERS, ENCOUNTERS9, ENCOUNTERS10); Object.assign(DUELS, DUELS10);
+Object.assign(ITEMS, ITEMS5); Object.assign(EVIDENCE, EVIDENCE4, EVIDENCE5, EVIDENCE6, EVIDENCE7, EVIDENCE9); Object.assign(CONTRADICTIONS, CONTRADICTIONS4, CONTRADICTIONS6);
 Object.assign(SPEAKERS, {
+  first_clerk: 'First Clerk', achernar: 'First Clerk Achernar', mizar_s: 'Archivist Mizar', dubhe: 'Dubhe, Speaker of the Peerage', peer: 'A Peer',
   eta: 'Eta Carinae', eta_y: 'Eta Carinae (younger)', clerk_o: 'Night clerk Achird', achird_y: 'Night clerk Achird (young)', sadachbia: 'Clerk of Works Sadachbia', antares_l: 'Antares',
   shade1: 'A life that didn\'t happen', shade2: 'A life that didn\'t happen', shade3: 'A life that didn\'t happen', pruner_chief: 'Head Pruner Wasat', zaniah: 'Librarian Zaniah',
   polaris: 'Commissioner Polaris', polaris_y: 'A man in a naval greatcoat', keeper: 'Alphard, the Lighthouse Keeper', keeper_npc: 'The Lighthouse Keeper', lt1: 'Lighterman', lt2: 'Lighterman',
@@ -38,10 +42,12 @@ Object.assign(DEFEAT, {
   deleted_library: { title: 'Returned to the shelf', text: 'Librarian Zaniah finds you face down in the Reading Room and files you under PENDING. It takes a while to get un-filed. Bureaucracy Heat rises.', heat: 1 },
   library_drafting: { title: 'Out of order', text: 'Old light spits you back into the present, bruised and three hundred years late for something. Bureaucracy Heat rises.', heat: 1 },
   retrograde_saltmarch: { title: 'Goodbye, hello', text: 'You wake on the dock before you fall down. A lighterman says goodbye and helps you up. Bureaucracy Heat rises.', heat: 1 },
+  still_city: { title: 'Filed for later', text: 'You come round at a desk with a pen in your hand and three minutes missing. A First Clerk has filed you under "pending". Bureaucracy Heat rises.', heat: 1 },
+  compiling_hall: { title: 'Held in contempt', text: 'The bailiffs drag you back to the lift and a clerk reads out the charge, slowly, with pauses. Nobody\'s record has changed yet. Try again.', heat: 1 },
   pleiades_resort: { title: 'A lovely rest', text: 'You wake on a sun lounger with a drink you don\'t remember ordering. You fight the urge to stay. Bureaucracy Heat rises.', heat: 1 },
   kiln_depot: { title: 'Incident logged', text: 'Head Auditor Rigel files an incident report about you, in full, aloud, while you lie on the platform. You may try again when he has finished. He has not finished. Bureaucracy Heat rises.', heat: 1 },
 });
-export const CHAPTERS = { 1: 'Chapter 1: The Redacted Briefcase', 2: 'Chapter 2: Penumbra', 3: 'Chapter 3: Kiln', 4: 'Chapter 4: The Meridian Observatory', 5: 'Chapter 5: The Coalsack Wood', 6: 'Chapter 6: The Deleted Library', 7: 'Chapter 7: Retrograde', 8: 'Chapter 8: The Pleiades Resort' };
+export const CHAPTERS = { 1: 'Chapter 1: The Redacted Briefcase', 2: 'Chapter 2: Penumbra', 3: 'Chapter 3: Kiln', 4: 'Chapter 4: The Meridian Observatory', 5: 'Chapter 5: The Coalsack Wood', 6: 'Chapter 6: The Deleted Library', 7: 'Chapter 7: Retrograde', 8: 'Chapter 8: The Pleiades Resort', 9: 'Chapter 9: The Still City', 10: 'Chapter 10: The Consolidation' };
 export const SHOPS = {
   hamal: { name: 'Mr Hamal\'s trolley', blurb: 'The brown is extra.', stock: [['tea', 'scrip', 6]] },
   gacrux: { name: 'Mrs Gacrux\'s trolley', blurb: 'Mrs Gacrux has stock Mr Hamal never had. Somebody\'s grandad kept the recipes.', stock: [['tea', 'scrip', 4], ['salts', 'scrip', 10], ['oil', 'scrip', 5]] },

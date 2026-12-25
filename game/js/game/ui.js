@@ -18,7 +18,7 @@ const portraits = {};
 // Painted portraits from the concept art; everyone else gets a lit render of their model.
 const PAINTED = new Set(['sirius', 'capella', 'algol']);
 let CHAPTER_ART = {};
-queueMicrotask(() => { CHAPTER_ART = { [CHAPTERS[1]]: 'desk', [CHAPTERS[3]]: 'arena', [CHAPTERS[5]]: 'forest', [CHAPTERS[6]]: 'library', 'Act II: The Redacted Borough': 'library' }; });
+queueMicrotask(() => { CHAPTER_ART = { [CHAPTERS[1]]: 'desk', [CHAPTERS[3]]: 'arena', [CHAPTERS[5]]: 'forest', [CHAPTERS[6]]: 'library', 'Act II: The Redacted Borough': 'library', [CHAPTERS[9]]: 'yard', [CHAPTERS[10]]: 'library', 'Act III: The Back-Dated Verdict': 'desk', 'The Back-Dated Verdict': 'desk', 'Starbound Misfits': 'forest' }; });
 
 export const QUESTS = {
   main: { name: 'The Redacted Briefcase', stages: [
@@ -44,6 +44,8 @@ export const QUESTS = {
   main6: { name: 'Back-Dated', stages: ['Find the draft of the Unremembering Act in the Deleted Library.', 'Polaris wrote the Act the night after Saltmarch and dated it a year earlier.', 'Polaris let you go. Antares knows where Saltmarch is: Retrograde.'] },
   main7: { name: 'Goodbye, Hello', stages: ['Reach Saltmarch\'s Ledger at the lighthouse.', 'Decide what happens to Saltmarch.', 'Saltmarch is decided. The families are at the Pleiades Resort.'] },
   main8: { name: 'Clean Alibi', stages: ['Find whoever runs the Pleiades Resort.', 'Maia is beaten. You have a case against the Peerage.'] },
+  main9: { name: 'The Still City', stages: ['Get a pass to the Afternoon Court: receipt, countersignature, stamp.', 'The Afternoon Court is open. First Clerk Achernar is waiting.', 'Achernar let time move. Take the Index lift down to the Compiling Hall.'] },
+  main10: { name: 'The Consolidation', stages: ['Take the dock and put the case to the Peerage.', 'The year has compiled as far as it can. Polaris is at the engine.', 'Write the last entry.'] },
 };
 const ROOMS = { hall: 'Lost Luggage Hall', moths: 'Moth Archive', office: 'Old Ticket Office' };
 
@@ -209,18 +211,19 @@ export const UI = {
     return new Promise(res => {
       let sel = 0; const btns = [...host.querySelectorAll('button')]; btns[0]?.focus(); const t0 = performance.now();
       const pick = i => { clearInterval(iv); host.innerHTML = ''; sfx('ui'); res(i); };
-      btns.forEach(b => b.onclick = e => { e.stopPropagation(); pick(+b.dataset.i); });
+      btns.forEach(b => b.onclick = e => { e.stopPropagation(); if (e.detail === 0 && performance.now() - t0 < 600) return; pick(+b.dataset.i); });
       const onKey = e => { const n = parseInt(e.key); if (n >= 1 && n <= opts.length) { removeEventListener('keydown', onKey); pick(n - 1); } };
       addEventListener('keydown', onKey);
       const iv = setInterval(() => {
         if (I.pressed('up')) { sel = (sel + btns.length - 1) % btns.length; btns[sel].focus(); }
         if (I.pressed('down')) { sel = (sel + 1) % btns.length; btns[sel].focus(); }
-        if ((I.pressed('confirm') || I.pressed('interact')) && performance.now() - t0 > 350) { removeEventListener('keydown', onKey); const f = btns.indexOf(document.activeElement); pick(f >= 0 ? f : sel); }
+        if (performance.now() - t0 <= 600) { I.edge.delete('confirm'); I.edge.delete('interact'); }
+        else if (I.pressed('confirm') || I.pressed('interact')) { removeEventListener('keydown', onKey); const f = btns.indexOf(document.activeElement); pick(f >= 0 ? f : sel); }
       }, 16);
     });
   },
   closeDialogue() { $('dialogue').classList.add('hidden'); $('dlg-choices').innerHTML = ''; },
-  letterbox(on, caption = '', sub = '') { this.show('letterbox', on); const art = on && CHAPTER_ART[caption]; $('letterbox').classList.toggle('art', !!art); $('letterbox').style.backgroundImage = art ? `linear-gradient(180deg,#000c 0%,#0003 30%,#0003 70%,#000d 100%),url(assets/art/${art}.jpg)` : ''; $('caption').innerHTML = caption ? `${esc(caption)}${sub ? `<small>${esc(sub)}</small>` : ''}` : ''; },
+  letterbox(on, caption = '', sub = '') { this.show('letterbox', on); const art = on && (CHAPTER_ART[caption] || (/^Dossier/.test(caption) ? 'desk' : null)); $('letterbox').classList.toggle('art', !!art); $('letterbox').style.backgroundImage = art ? `linear-gradient(180deg,#000c 0%,#0007 30%,#0009 50%,#0007 70%,#000d 100%),url(assets/art/${art}.jpg)` : ''; $('caption').innerHTML = caption ? `${esc(caption)}${sub ? `<small>${esc(sub)}</small>` : ''}` : ''; },
   fade(on) { $('fade').classList.toggle('on', on); return new Promise(r => setTimeout(r, 520)); },
 
   // ---------------- menus ----------------

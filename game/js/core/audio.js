@@ -85,7 +85,7 @@ export function sfx(name, v = 1) {
 export function music(mode) { if (state.mode === mode) return; state.mode = mode; state.step = 0; if (ctx) { state.next = ctx.currentTime + 0.1; startPad(mode); } }
 export function intensity(v) { state.intensity = v; }
 
-const KEYS = { observatory: 49, wood: 44, library: 47, retro: 42, resort: 51, penumbra: 46, hospice: 48, kiln: 40, title: 50, concourse: 50, winter: 45, depot: 43, undercroft: 41, combat: 45, boss: 41, train: 45, quiet: 50, omega: 43 };
+const KEYS = { still: 44, tribunal: 46, finale: 48, observatory: 49, wood: 44, library: 47, retro: 42, resort: 51, penumbra: 46, hospice: 48, kiln: 40, title: 50, concourse: 50, winter: 45, depot: 43, undercroft: 41, combat: 45, boss: 41, train: 45, quiet: 50, omega: 43 };
 function startPad(mode) {
   if (state.layer.pad) { const p = state.layer.pad; p.g.gain.setTargetAtTime(0, ctx.currentTime, 0.8); setTimeout(() => p.oscs.forEach(o => o.stop()), 4000); state.layer.pad = null; }
   if (mode === 'quiet') return;
@@ -103,13 +103,13 @@ function schedule() {
   while (state.mode && state.next < ctx.currentTime + ahead) { playStep(state.next, state.step); const beat = 60 / currentTempo(); state.next += beat / 2; state.step++; }
   setTimeout(schedule, 60);
 }
-function currentTempo() { return { observatory: 58, wood: 54, library: 62, retro: 70, resort: 88, penumbra: 66, hospice: 52, kiln: 96, combat: 112, boss: 124, train: 132, depot: 80, winter: 60, undercroft: 70 }[state.mode] || state.tempo; }
+function currentTempo() { return { still: 30, tribunal: 76, finale: 64, observatory: 58, wood: 54, library: 62, retro: 70, resort: 88, penumbra: 66, hospice: 52, kiln: 96, combat: 112, boss: 124, train: 132, depot: 80, winter: 60, undercroft: 70 }[state.mode] || state.tempo; }
 
 function playStep(t, step) {
   const m = state.mode; if (!m || m === 'quiet') return;
   const root = KEYS[m] ?? 50; const bar = Math.floor(step / 8), s = step % 8;
   // the theme: four rising notes, every other bar, voiced per location
-  const themeVoice = { observatory: ['sine', 3000], wood: ['triangle', 1600], library: ['square', 900], retro: ['sawtooth', 1200], resort: ['sine', 2400], penumbra: ['sine', 900], hospice: ['sine', 2600], kiln: ['square', 700], concourse: ['square', 1400], title: ['square', 1100], winter: ['sine', 4000], depot: ['sawtooth', 900], undercroft: ['triangle', 1200], combat: ['sawtooth', 1800], boss: ['sawtooth', 2200], train: ['square', 1600], omega: ['sawtooth', 1200] }[m] || ['square', 1200];
+  const themeVoice = { still: ['sine', 2200], tribunal: ['square', 1000], finale: ['triangle', 2600], observatory: ['sine', 3000], wood: ['triangle', 1600], library: ['square', 900], retro: ['sawtooth', 1200], resort: ['sine', 2400], penumbra: ['sine', 900], hospice: ['sine', 2600], kiln: ['square', 700], concourse: ['square', 1400], title: ['square', 1100], winter: ['sine', 4000], depot: ['sawtooth', 900], undercroft: ['triangle', 1200], combat: ['sawtooth', 1800], boss: ['sawtooth', 2200], train: ['square', 1600], omega: ['sawtooth', 1200] }[m] || ['square', 1200];
   if ((m === 'combat' || m === 'boss' || m === 'train') ? true : bar % 2 === 0) {
     if (s % 2 === 0 && s < 8) { const n = MOTIF[(s / 2 + (bar % 4 === 3 ? 1 : 0)) % 4]; const oct = m === 'winter' ? 24 : 12;
       if (m === 'combat' || m === 'boss' || m === 'train' || bar % 4 !== 1) tone({ t, f: mtof(root + oct + n), dur: (m === 'winter' ? 0.25 : 0.35), type: themeVoice[0], vol: m === 'winter' ? 0.06 : 0.045, filter: themeVoice[1], vib: m === 'concourse' || m === 'title' ? 3 : 0, a: 0.03, r: m === 'winter' ? 1.2 : 0.4, bus: musicBus }); }
@@ -132,6 +132,10 @@ function playStep(t, step) {
   if (m === 'resort' && (s === 2 || s === 6)) tone({ t, f: mtof(root + 16 + (bar % 2 ? 3 : 0)), dur: 0.2, type: 'triangle', vol: 0.035, bus: musicBus });
   if (m === 'wood' && s === 5 && bar % 3 === 0) tone({ t, f: mtof(root + 31), dur: 0.12, type: 'sine', vol: 0.025, r: 2, bus: musicBus });
   if (m === 'library' && s % 4 === 1) noise({ t, dur: 0.015, vol: 0.02, filter: 5000, q: 6, bus: musicBus });
+  // Act III: the Still City ticks once a bar, very slowly; the tribunal has a gavel on the one
+  if (m === 'still' && s === 0) { tone({ t, f: mtof(root + 36), dur: 0.04, type: 'sine', vol: 0.03, r: 3, bus: musicBus }); if (bar % 4 === 2) tone({ t, f: mtof(root + 7), dur: 2.5, type: 'sine', vol: 0.04, a: 1.2, r: 2, filter: 900, bus: musicBus }); }
+  if (m === 'tribunal' && s === 0 && bar % 2 === 0) { tone({ t, f: 70, glide: 40, dur: 0.12, type: 'sine', vol: 0.2, bus: musicBus }); noise({ t, dur: 0.04, vol: 0.06, filter: 900, q: 2, bus: musicBus }); }
+  if (m === 'finale' && (s === 3 || s === 7)) tone({ t, f: mtof(root + 19 + (bar % 4)), dur: 0.5, type: 'sine', vol: 0.03, a: 0.2, r: 1.2, bus: musicBus });
   if (m === 'undercroft' && s === 3 && bar % 2) tone({ t, f: mtof(root + 25), dur: 0.05, type: 'sine', vol: 0.03, r: 1.5, bus: musicBus });
 }
 

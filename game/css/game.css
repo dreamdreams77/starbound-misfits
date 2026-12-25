@@ -278,3 +278,4 @@ button:hover{border-color:#f3d58f;box-shadow:inset 0 1px 0 #f3d58f88,0 0 10px #f
 #letterbox.art{background-position:center;background-size:cover;background-repeat:no-repeat;background-color:#000}
 #letterbox.art #caption{text-shadow:0 2px 0 #000,0 0 30px #000}
 @media (max-width:700px){ #dialogue{bottom:96px} #dialogue.has-port{padding-left:96px;min-height:96px} #dlg-port{width:76px;height:76px;left:8px;bottom:8px} .pcard .port{display:block;height:44px} }
+#letterbox.art #caption *{text-shadow:0 2px 4px #000,0 0 14px #000,0 0 28px #000}

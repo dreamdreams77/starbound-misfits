@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { CHAPTERS } from './data/chapters.js';
 import './render/props2.js';
 import './render/props3.js';
+import './render/props4.js';
 import { E, initEngine, updateCamera, render, shake, qualityFor } from './render/engine.js';
 import { World } from './render/world.js';
 import { Actor, NPC, portraitFor } from './game/actors.js';
@@ -58,6 +59,12 @@ async function boot() {
   bus.on('radio', i => tuneRadio(i));
   bus.on('state', d => { if (d.t === 'party' && G.leader && G.world) syncParty(); });
   bus.on('chronoUsed', ({ o, mode }) => {
+    if (o.type === 'deskclock' && mode === 'age' && !S.flag('st_pass')) {
+      const order = ['dc_r', 'dc_c', 'dc_s'], i = order.indexOf(o.id), done = order.filter(k => S.flag('st_' + k.slice(3)));
+      if (i === done.length) { S.setFlag('st_' + o.id.slice(3), true, 'clerk'); UI.toast(['The Clerk of Receipts writes one line and slides a receipt along the desk.', 'The Clerk of Countersignatures signs, blots, and passes it on.', 'The Clerk of Stamps brings her stamp down with nine billion years behind it.'][i], 'cyan'); if (i === 2) play('st_pass'); }
+      else play('st_wrong');
+      return;
+    }
     if (o.id !== 'refractor_p') return;
     if (!S.flag('mp_fight_done')) { CB.applyChrono(o, 'rewind', false); S.era(G.areaId, 'o:' + o.id, o.state, 'chrono'); UI.toast('A Redactor glances up, tuts, and winds the refractor straight back. Deal with the Registry first.', 'red'); return; }
     if (mode === 'age' && o.state === 'aged' && !S.flag('scope_aimed')) { S.setFlag('scope_aimed', true, 'chrono'); UI.toast('The refractor seizes, aimed straight through the Issuing Office window. Its light will still be arriving in three hundred years.', 'cyan'); }
@@ -193,6 +200,13 @@ const CALLS = {
   async saltmarch() { G.busy = true; await UI.fade(true); await sleep(400); await UI.fade(false); G.busy = false; await play('k_saltmarch'); },
   async actEnd() { await actEnd(); },
   async act2End() { await act2End(); },
+  stillReset() { for (const k of ['r', 'c', 's']) S.setFlag('st_' + k, false, 'reset'); for (const id of ['dc_r', 'dc_c', 'dc_s']) { const o = G.world.objects.get(id); if (o && o.state === 'aged') { CB.applyChrono(o, 'rewind', false); S.era(G.areaId, 'o:' + id, 'now', 'reset'); } } },
+  revealCourt() { G.world.revealSector('court_door'); },
+  antaresGoes() {
+    if (S.d.party.includes('antares') || (S.d.reserve || []).includes('antares')) { S.do({ t: 'party', remove: 'antares' }, 'compile'); const fill = (S.d.reserve || [])[0]; if (fill && S.d.party.length < 4) S.do({ t: 'party', field: fill }, 'compile'); syncParty(); }
+    S.setFlag('antares_gone', true, 'compile'); UI.toast('Antares has gone into the light.', 'cyan');
+  },
+  async finale() { await finale(); },
   fracture(who) {
     if (!S.d.party.includes(who) && !(S.d.reserve || []).includes(who)) return;
     S.do({ t: 'party', remove: who }, 'fracture'); S.setFlag('left_' + who, true, 'fracture');
@@ -322,6 +336,7 @@ async function doDuel(id) {
   const r = await UI.duel(id, rollDie); const D = DUELS[id];
   if (r === 'win') { UI.toast('Duel won.', 'good'); if (id === 'd_gienah') { S.setFlag('gienah_collateral_broken', true, 'duel'); UI.toast('Gienah\'s Collateral rule is struck out before the fight.', 'cyan'); } else if (D.win) await play(D.win); }
   else if (r === 'lose') UI.toast(`${D.name} holds firm. Find more on him and try again.`, 'red');
+  if (D.after && r !== 'quit') await play(D.after);
   if (D.fight) await startEncounter(D.fight);
 }
 
@@ -450,7 +465,8 @@ async function act(t) {
 }
 function nextStop(a) {
   return (a === 'coalsack_wood' && S.d.evidence.includes('ev_preamble')) || (a === 'deleted_library' && S.flag('w_pruners_done')) ||
-    (a === 'retrograde_saltmarch' && S.flag('l_polaris_done')) || (a === 'pleiades_resort' && S.flag('r_chosen'));
+    (a === 'retrograde_saltmarch' && S.flag('l_polaris_done')) || (a === 'pleiades_resort' && S.flag('r_chosen')) ||
+    (a === 'still_city' && S.flag('pl_maia_done')) || (a === 'compiling_hall' && S.flag('st_achernar_done'));
 }
 async function rideTo(area, spawn, caption = '') {
   G.busy = true; const ch = AREAS[area].chapter || 1; const first = ch > (S.meta.chapterSeen || 0) && !S.flag('visited_' + area);
@@ -474,9 +490,46 @@ async function act2End() {
     ['Dossier: Antares', restored ? 'Heard somebody call his initial across the water at Saltmarch. Lays the second place at every meal, and now he waits a moment before he sits down.' : 'Lays a second place at every meal. Has stopped apologising for it.'],
     ['Dossier: Eta Carinae', S.flag('eta_joined') ? 'Vindicated. Insufferable about it. Has recalculated the eastern sky and put Saltmarch\'s star back on the chart, in red ink.' : 'Vindicated, in a caravan, at a ruined observatory, to anyone who will listen. Nobody does. She is fine with that.'],
     ['Audit residue', restored ? 'Saltmarch is coming back, a night at a time, forwards. At the Pleiades, two thousand people are remembering. In the Office of the Commissioner, Polaris has cancelled his holiday.' : 'Saltmarch goes on un-erasing, slowly, towards before. At the Pleiades, the forgetting is fading. Polaris has sent a note of thanks. Nobody opens it.'],
-    ['Next: Act III, The Back-Dated Verdict', 'The financial year ends, and the timeline compiles. Designed in full in the design document; not built yet.'],
   ];
   for (const [a, b] of lines) { UI.letterbox(true, a, b); await sleep(4000); }
+  UI.letterbox(true, 'Act III: The Back-Dated Verdict', 'The financial year ends at midnight, and the timeline compiles.'); await sleep(4200);
+  for (const id of S.d.party) S.d.chars[id].hp = CB.statsFor(id).maxHp;
+  S.setFlag('act3', true, 'act'); S.meta.objective = ''; UI.letterbox(false); UI.show('hud');
+  G.mode = 'explore'; await rideTo('still_city', 'start');
+}
+
+// The last entry: Publish, Settle or Back-date, then the case dossiers and the credits.
+async function finale() {
+  G.busy = true;
+  const opts = [{ t: 'Publish. Release the whole Index. Everything comes back, and the Margins go cold for a while.', k: 'publish' }];
+  if (S.flag('met_mizar_still')) opts.push({ t: 'Settle. Restore what can be restored with Mizar, keep the heating on, and keep a list of what was left out.', k: 'settle' });
+  opts.push({ t: 'Back-date. Write a verdict against the Peerage into the past, the same way they wrote the Act.', k: 'backdate' });
+  await UI.say('', 'The last entry. Sirius holds the pen.'); const i = await UI.choose(opts, 'The last entry'); UI.closeDialogue();
+  const end = opts[i].k; S.setFlag('ending_' + end, true, 'finale');
+  const lines = {
+    publish: [['Algol', 'Typed it all up and sent it everywhere. Every alibi undone, every correction reversed. It took the Margins three winters to warm up again. Nobody who lived through them complains. Several people complain constantly.'], ['Sirius', 'It\'s all theirs now. The good bits and the night. They get to decide what to carry.']],
+    settle: [['Mizar', 'Restored what could be restored without bringing the roof in. Two thousand and six names came back. The list of what we left out is four pages long. I read it every year, on the last night of the financial year. Somebody has to.'], ['Sirius', 'It isn\'t justice. It\'s the bit of justice we could afford. Somebody keep a receipt.']],
+    backdate: [['Algol', 'We wrote the verdict a year before the crime. It\'s airtight. It\'s legal. It\'s exactly what they did. I have never been so ashamed of a piece of paperwork in my life.'], ['Sirius', 'They\'ll never get out of it. Neither will we.']],
+  }[end];
+  for (const [a, b] of lines) await UI.say(a, b);
+  UI.closeDialogue();
+  S.writeNgReceipt({ ...(S.ngReceipt() || {}), kept: S.flag('lost_itch') ? 'none' : 'itch', heat: S.d.heat, saltmarch: S.flag('saltmarch_restored') ? 'restored' : 'sealed', ending: end, when: Date.now() });
+  S.meta.objective = 'The end. The Second Audit (New Game+) is open on the title screen.'; S.writeSlot('s3', 'The End');
+  G.mode = 'end'; await UI.fade(true); UI.show('hud', false);
+  const left = w => S.flag('left_' + w) && !S.flag('back_' + w);
+  const dossiers = [
+    ['The Back-Dated Verdict', { publish: 'Published.', settle: 'Settled.', backdate: 'Back-dated.' }[end]],
+    ['Dossier: Mira', { publish: 'Got her fare back, with three hundred and forty years of interest. Spent it on a train set. Runs it backwards, to annoy Sirius.', settle: 'Is on the list of what was left out, at her own request. "I like being the one nobody can find," she says, and leaves a stamped ticket on Sirius\'s bench every Thursday.', backdate: 'Was never on that train at all, according to the record. She is in a dossier in the Still City, between two minutes. Sirius visits. It is always 3:48.' }[end]],
+    ['Dossier: Sirius', S.flag('lost_itch') ? 'Retired again. Properly, this time. Sits on the Waiting Bench at Deneb Terminal and tells the newly dead which queue is shortest. He is usually wrong. They like him anyway.' : 'Retired again. Still has the itch, the one that says someone is missing. These days it\'s usually right, and he goes and finds them.'],
+    ['Dossier: Capella', left('capella') ? 'Never came back from the picket line. The strike at Kiln won. There\'s a song about it now, and it\'s her dad\'s tune.' : 'Fixed the Long Exposure for good and drives it on the slow line through the Margins, picking up anyone who missed the last train.'],
+    ['Dossier: Algol', end === 'backdate' ? 'Resigned from the Audit Division. Keeps the verdict in a drawer and takes it out on bad nights to read the date.' : 'Promoted, against his will, to Head of Audit. His first act was to audit himself. He found three discrepancies and a receipt for an hour he had forgotten losing.'],
+    ['Dossier: Mirfak', left('mirfak') ? 'Still on the slow line. Writes a report every Sunday, addressed to nobody, and posts it anyway.' : 'Writes no reports. Has taken up the cello, badly, and keeps a target for nothing at all.'],
+    ['Dossier: Antares', S.flag('antares_gone') ? 'His star went out in the compiling engine. The record shows one unfired shot, and then a second, which slowed the year by eleven minutes. Every table on the Long Exposure lays a place for him.' : 'Lays a second place at every meal.'],
+    ['Dossier: Polaris', { publish: 'Moved. For the first time in the history of the sky, sailors cannot find north. They are managing.', settle: 'Moved, slightly. Sailors have to allow a degree. Mizar keeps a note of it on the list.', backdate: 'Has always been guilty, according to the record. He reads the verdict every morning, dated the year before he did it, and says it is a very good pen.' }[end]],
+    ['Audit residue', S.flag('saltmarch_restored') ? 'Saltmarch is running forwards. The barges are back on the water, and the lighthouse turns the right way round.' : 'Saltmarch is still asleep under its lighthouse. One day somebody will wake it, and it will be theirs to do.'],
+    ['Starbound Misfits', 'Thank you for travelling with us. Mind the gap. The Second Audit (New Game+) is open on the title screen.'],
+  ];
+  for (const [a, b] of dossiers) { UI.letterbox(true, a, b); await sleep(4200); }
   UI.letterbox(false); await UI.fade(false); location.reload();
 }
 async function chooseLine(text, opts) { G.busy = true; await UI.say('', text); const c = await UI.choose(opts, ''); UI.closeDialogue(); G.busy = false; return c; }
@@ -499,7 +552,8 @@ const ACTIONS = {
   },
   async longExposure() {
     const D = [['concourse', 'start', 'Deneb Terminal'], ['penumbra_market', 'start', 'Penumbra'], ['kiln_yard', 'start', 'Kiln'], ['meridian_observatory', 'start', 'The Meridian Observatory'],
-      ['coalsack_wood', 'start', 'The Coalsack Wood'], ['deleted_library', 'start', 'The Deleted Library'], ['retrograde_saltmarch', 'start', 'Retrograde: Saltmarch'], ['pleiades_resort', 'start', 'The Pleiades Resort']];
+      ['coalsack_wood', 'start', 'The Coalsack Wood'], ['deleted_library', 'start', 'The Deleted Library'], ['retrograde_saltmarch', 'start', 'Retrograde: Saltmarch'], ['pleiades_resort', 'start', 'The Pleiades Resort'],
+      ['still_city', 'start', 'Cygnus X-1: The Still City'], ['compiling_hall', 'start', 'The Compiling Hall']];
     const opts = D.filter(([a]) => a !== G.areaId && (S.flag('visited_' + a) || nextStop(a))).map(([a, sp, name]) => ({ t: nextStop(a) && !S.flag('visited_' + a) ? `${name} (new: Fomalhaut has a timetable)` : name, a, sp }));
     if (!opts.length) return say([['fomalhaut', 'She won\'t go anywhere new without a timetable, and I haven\'t got one yet. Neither of us is happy about it.']]);
     G.busy = true; await UI.say('', 'The Long Exposure. Where to?');
@@ -507,6 +561,7 @@ const ACTIONS = {
     const o = opts[i]; if (!o) { G.busy = false; return; }
     await rideTo(o.a, o.sp);
   },
+  async toCompiling() { await rideTo('compiling_hall', 'start', 'The financial year ends at midnight.'); },
   async toLibrary() { await rideTo('deleted_library', 'start', 'You follow the path of old light out of the wood, and the trees thin into shelves.'); },
 
   async lightwell() {
@@ -719,5 +774,5 @@ async function tuneRadio(i) {
 
 // fixed-step logic tick for automated playtests: no rendering, no wall clock
 function simTick(dt) { G.t += dt; if (G.mode === 'combat') combat(dt); for (const n of G.npcs) n.actor.update(dt, G.world, G.leader?.pos); G.world.update(dt, G.t); I.endFrame(); }
-G.dbg = { rideTo: (a, s) => rideTo(a, s), simTick, render: () => { render(G.t); UI.update(0.016); }, chrono: (o, m = 'age') => CB.applyChrono(o, m, true), CB, S, enter: (a, sp) => { UI.show('title', false); UI.show('hud'); loadArea(a, sp); G.mode = 'explore'; G.busy = false; }, hurt: e => CB.hurtEnemy(e, 9999, { noBreak: true }), PLACES, UI, cond, loadArea, play, startEncounter, travel, act, ACTIONS, CALLS, moveParty, refreshNpcs, tuneRadio };
+G.dbg = { bus, rideTo: (a, s) => rideTo(a, s), simTick, render: () => { render(G.t); UI.update(0.016); }, chrono: (o, m = 'age') => CB.applyChrono(o, m, true), CB, S, enter: (a, sp) => { UI.show('title', false); UI.show('hud'); loadArea(a, sp); G.mode = 'explore'; G.busy = false; }, hurt: e => CB.hurtEnemy(e, 9999, { noBreak: true }), PLACES, UI, cond, loadArea, play, startEncounter, travel, act, ACTIONS, CALLS, moveParty, refreshNpcs, tuneRadio };
 boot();

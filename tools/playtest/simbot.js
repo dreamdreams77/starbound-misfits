@@ -121,6 +121,11 @@ function makeBot(profile) {
         if (b && b.state === 'now' && C.charges > 0 && L.ap >= 2 && (skilled ? boss.hp / boss.maxHp > 0.15 : R() < 0.004)) { if (dist(b.x, b.z, L.pos.x, L.pos.z) < 9 && T.chronoTarget(L) === b) press.push('age'); else goal = { x: b.x - 6, z: b.z + 3 }; }
       }
     }
+    if (boss.type === 'achernar' && boss.ruleActive && C.charges > 0 && L.ap >= 2 && (skilled || C.t % 30 > 18)) {
+      const hgs = [...C.world.objects.values()].filter(o => o.type === 'hourglass' && o.state === 'now').sort((a, b) => dist(a.x, a.z, L.pos.x, L.pos.z) - dist(b.x, b.z, L.pos.x, L.pos.z));
+      if (hgs.length && (!danger || danger.n.left > 0.8)) { const hg = hgs[0]; if (dist(hg.x, hg.z, L.pos.x, L.pos.z) < 6 && T.chronoTarget(L) === hg) press.push('age'); else goal = { x: hg.x + 1.5, z: hg.z + 1.5, run: true }; }
+    }
+    if (boss.ruleActive && boss.def.rule?.counter && boss.type !== 'rigel' && boss.type !== 'gienah' && (skilled || R() < 0.01)) press.push('contradict');
     if (boss.type === 'maia') { const mm = T.memory(); if (mm && (skilled || C.t % 20 > 12)) goal = { x: mm.x, z: mm.z, run: true }; }
     // stay off live tracks
     if (C.world.hazards && T.onHazard(L) && (skilled || R() < 0.5)) { goal = { x: L.pos.x, z: L.pos.z + (L.pos.z > 0 ? (L.pos.z < 6 ? -3 : 3) : (L.pos.z > -6 ? 3 : -3)) }; }

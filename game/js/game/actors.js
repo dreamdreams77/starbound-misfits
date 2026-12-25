@@ -108,9 +108,9 @@ export function portraitFor(key, renderer) {
   animate(rig, 0.016, 'idle');
   const h = (LOOKS[key]?.height || 1.8);
   const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 10); cam.position.set(0.28, h * 1.0, 1.0); cam.lookAt(0, h * 0.985, 0);
-  scene.add(new THREE.HemisphereLight(0x8aa8c0, 0x2a1a10, 1.1));
-  const key1 = new THREE.DirectionalLight(0xffc890, 3.4); key1.position.set(1.4, 2.2, 1.6); scene.add(key1);
-  const rim = new THREE.DirectionalLight(0x6ff3ff, 2.6); rim.position.set(-1.6, 1.4, -1.2); scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0x8aa8c0, 0x2a1a10, 0.8));
+  const key1 = new THREE.DirectionalLight(0xffe0c0, 2.1); key1.position.set(1.4, 2.2, 1.6); scene.add(key1);
+  const rim = new THREE.DirectionalLight(0x6ff3ff, 1.8); rim.position.set(-1.6, 1.4, -1.2); scene.add(rim);
   portraitR.render(scene, cam);
   return portraitR.domElement.toDataURL('image/jpeg', 0.88);
 }

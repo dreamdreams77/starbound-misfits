@@ -1,5 +1,5 @@
 import { loadState, waitFor } from './lib.mjs';
-const S3 = ['sirius', 'capella', 'algol'], S4 = [...S3, 'mirfak'];
+const S3 = ['sirius', 'capella', 'algol'], S4 = [...S3, 'mirfak'], SA = [...S3, 'antares'];
 // where each fight happens, who is there, and the level the XP curve gives at that point (every fight on the main path taken once)
 const E = {
   depot_yard: { xp: 28, state: 'pre_under', area: ['depot', 'start'], at: [6, 2], party: ['sirius', 'capella'], level: 1, items: { tea: 2, salts: 0 } },
@@ -20,6 +20,11 @@ const E = {
   mp_redactors: { xp: 2090, state: 'ch4_done', area: ['meridian_past', 'start'], at: null, party: S4, level: 13, items: { tea: 5, salts: 2 } },
   w_shades: { xp: 2274, state: 'ch4_done', area: ['coalsack_wood', 'start'], at: [10, 10], party: S4, level: 14, items: { tea: 5, salts: 2 } },
   w_pruners: { xp: 2364, state: 'ch4_done', area: ['coalsack_wood', 'start'], at: null, party: S4, level: 14, items: { tea: 5, salts: 2 } },
+  st_square: { xp: 4400, state: 'ch9_done', area: ['still_city', 'start'], at: [0, 8], party: SA, level: 21, items: { tea: 6, salts: 2 } },
+  st_index: { xp: 4576, state: 'ch9_done', area: ['still_city', 'start'], at: [18, -6], party: SA, level: 21, items: { tea: 6, salts: 2 } },
+  st_reset: { xp: 4774, state: 'ch9_done', area: ['still_city', 'start'], at: [-14, 0], party: SA, level: 22, items: { tea: 6, salts: 2 } },
+  achernar: { xp: 4774, state: 'ch9_done', area: ['still_city', 'court'], at: [0, -29], party: SA, level: 22, items: { tea: 6, salts: 2 } },
+  cm_guard: { xp: 5574, state: 'ch10_pre_tribunal', area: ['compiling_hall', 'start'], at: [0, 14], party: SA, level: 25, items: { tea: 6, salts: 2 } },
 };
 export default async function (h) {
   const runs = (process.env.ENC || 'under_hall').split(';').map(r => r.split(',')); // ';' separates runs, ',' chains fights with no rest
