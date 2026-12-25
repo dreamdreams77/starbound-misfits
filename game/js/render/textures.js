@@ -92,7 +92,7 @@ const KINDS = {
     for (let i = 0; i < N * N; i++) {
       const x = i % N / N, y = ((i / N) | 0) / N; const row = (y * 8) | 0, ry = (y * 8) % 1;
       const off = (row * 0.37) % 1, seam = ((x + off) * 2) % 1 < 0.006;
-      const grain = Math.sin((x * 40 + fbm(x * 4, y * 30 + row, 4, 4) * 6) * 3) * 0.5 + 0.5;
+      const grain = fbm(x * 5 + row * 1.7, y * 64, 3, 64) * 0.75 + vnoise(x * 9, y * 120, 120) * 0.25;
       const nail = (Math.abs(((x + off) * 2) % 1 - 0.03) < 0.006 && Math.abs(ry - 0.5) < 0.05);
       const gap = ry < 0.04 || seam;
       let c = mix3(hex(0x74502f), hex(0x4a3220), grain * 0.6 + vnoise(row * 3, 0.5) * 0.4);

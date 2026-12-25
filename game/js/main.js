@@ -6,6 +6,7 @@ import './render/props1.js';
 import './render/props2.js';
 import './render/props3.js';
 import './render/props4.js';
+import { icon } from './game/icons.js';
 import { E, initEngine, updateCamera, render, shake, qualityFor } from './render/engine.js';
 import { preloadFaces } from './render/figure.js';
 import { World } from './render/world.js';
@@ -39,6 +40,7 @@ const ROOMS = ['hall', 'moths', 'office'];
 
 // ---------------------------------------------------------------- boot
 async function boot() {
+  for (const b of document.querySelectorAll('[data-icon]')) b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon));
   initEngine($('view'), qualityFor(S.options));
   initInput($('view'));
   UI.bind(G, CB.C, { statsFor: CB.statsFor, synergyOf: CB.synergyOf, currentTarget: CB.currentTarget, skillFx: CB.skillFx, nearCover: CB.nearCover, portrait: id => portraitFor(id, E.renderer) });

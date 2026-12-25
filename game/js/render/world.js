@@ -6,7 +6,7 @@ import { E, setMood } from './engine.js';
 import { matFor } from './textures.js';
 import { groundFog, dress } from './atmos.js';
 import { buildModel } from './models.js';
-import { Kit, LightPool, facade, skyDome, skyline, tickScenery } from './scenery.js';
+import { Kit, LightPool, facade, landmark, skyDome, skyline, tickScenery } from './scenery.js';
 
 export class World {
   constructor(def, ctx) {
@@ -113,6 +113,7 @@ export class World {
     if (!bright && !wood) for (const p of d.props || []) if (p.t === 'wall' && !p.fade && !p.sector && (p.hgt || 6) > 2.4) facade(this, p, R, { open, lit: d.epoch === 'winter' ? 0.2 : 0.6, windows: d.stars !== false || (p.hgt || 6) > 8, stone: p.mat !== 'planks' && p.mat !== 'rust' });
     if (d.stars === false || bright) return;
     const b = { x0: Math.min(...F.map(f => f.minX)), x1: Math.max(...F.map(f => f.maxX)), z0: Math.min(...F.map(f => f.minZ)), z1: Math.max(...F.map(f => f.maxZ)) };
+    landmark(this, id, b);
     skyline(this, /observatory|wood/.test(id) ? 'cliffs' : /kiln|retro|salt/.test(id) ? 'works' : 'towers', this.haze.clone().multiplyScalar(1.15), R, b);
   }
   buildSky(d) {
@@ -233,7 +234,7 @@ export function inZone(w, p, obj) { if (p.fade) { const z = w.fadeZones.find(f =
 export const PROPS = {
   floor(w, p) {
     const th = p.th ?? 1.0;
-    const m = matFor(p.mat || 'concrete', p.w / (p.tile || 4), p.d / (p.tile || 4));
+    const m = matFor(p.mat === 'deco' ? 'marble' : p.mat || 'concrete', p.w / (p.tile || 4), p.d / (p.tile || 4));
     const mesh = shadowy(new THREE.Mesh(new THREE.BoxGeometry(p.w, th, p.d), m), false, true);
     mesh.position.set(p.x, (p.h || 0) - th / 2, p.z); w.add(mesh); inZone(w, p, mesh);
     if (p.walk !== false) w.floor(p.x, p.z, p.w, p.d, p.h || 0);

@@ -28,16 +28,6 @@ Object.assign(PROPS, {
     o.paint(); w.objects.set(p.id, o);
   },
   // A tree in the Coalsack Wood: a life that never happened, with a brass plaque.
-  tree(w, p) {
-    const g = new THREE.Group(); const h = p.h || 7;
-    const bark = plain(p.dead ? 0x2a2a2e : 0x3a2e28);
-    const trunk = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.25 * (p.s || 1), 0.45 * (p.s || 1), h, 8), bark)); trunk.position.y = h / 2; g.add(trunk);
-    const leafC = p.leaf ?? 0x9fd8ff;
-    for (let i = 0; i < 5; i++) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2 + Math.random() * 1.2, 0), new THREE.MeshStandardMaterial({ color: leafC, roughness: 0.6, emissive: leafC, emissiveIntensity: p.dead ? 0.05 : 0.35, transparent: true, opacity: p.dead ? 0.5 : 0.85, flatShading: true }));
-      c.position.set((Math.random() - .5) * 2.4, h - 0.6 + Math.random() * 1.6, (Math.random() - .5) * 2.4); g.add(c); }
-    if (p.plaque) { const pl = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.04), brass()); pl.position.set(0, 1.4, 0.42 * (p.s || 1)); g.add(pl); }
-    g.position.set(p.x, p.y || 0, p.z); g.rotation.y = p.rot || 0; w.add(g); w.circle(p.x, p.z, 0.5 * (p.s || 1), (p.y || 0) - 1, (p.y || 0) + h);
-  },
   // Rows of trees for a forest floor (scenery only).
   grove(w, p) {
     for (let i = 0; i < (p.n || 20); i++) {
@@ -47,18 +37,6 @@ Object.assign(PROPS, {
     }
   },
   // Library shelves: tall, full, solid.
-  bookshelf(w, p) {
-    const g = new THREE.Group(); const W = p.w || 4, H = p.h || 5;
-    const frame = sh(new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.8), matFor('planks', W / 2, H / 2))); frame.position.y = H / 2; g.add(frame);
-    const cols = [0x6a2a22, 0x2a3a5a, 0x3a5a2a, 0x8a6a2e, 0x4a2a4a, 0xd8c8a0];
-    for (let r = 0; r < Math.floor(H / 0.9); r++) for (let i = 0; i < Math.floor(W / 0.18); i++) {
-      if (Math.random() < (p.gaps || 0.12)) continue;
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.55 + Math.random() * 0.2, 0.5), plain(cols[(i * 7 + r * 3) % cols.length], 0.9));
-      b.position.set(-W / 2 + 0.12 + i * 0.18, 0.4 + r * 0.9 + 0.3, 0.2); g.add(b);
-    }
-    g.position.set(p.x, p.y || 0, p.z); g.rotation.y = p.rot || 0; w.add(g);
-    const horiz = Math.abs(Math.cos(p.rot || 0)) > 0.5; w.wallAbs(p.x, p.z, horiz ? W : 0.8, horiz ? 0.8 : W, (p.y || 0) - 0.1, (p.y || 0) + H);
-  },
   // A warm resort pool. Walkable around, not into.
   pool(w, p) {
     const W = p.w || 8, D = p.d || 5;

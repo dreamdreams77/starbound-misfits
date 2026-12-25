@@ -181,11 +181,13 @@ export function updateCamera(dt, focus, collide) {
   } else if (c.mode === 'arena' && c.arena) {
     // high-angle isometric framing: centre between the arena centre and the active character
     const a = c.arena;
-    tmp.set((a.x * 0.55 + focus.x * 0.45), 0, (a.z * 0.55 + focus.z * 0.45));
-    const span = a.size;
-    const d = clamp(span * 0.66, 9, 18);
+    const cs = Math.cos(c.arenaYaw), sn = Math.sin(c.arenaYaw); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+    for (const p of a.actors ? a.actors() : [focus]) { const u = p.x * cs - p.z * sn, v = p.x * sn + p.z * cs; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+    const fu = focus.x * cs - focus.z * sn, fv = focus.x * sn + focus.z * cs, U = ((u0 + u1) / 2) * 0.6 + fu * 0.4, k = E.camera.aspect < 1 ? 0.35 : 0.6, W = ((v0 + v1) / 2) * k + fv * (1 - k) + 0.8; // keep every fighter in frame, leaning towards yours
+    tmp.set(U * cs + W * sn, 0, -U * sn + W * cs);
+    const asp = E.camera.aspect, d = clamp(Math.max((u1 - u0 + 5) * 0.95 / Math.min(asp, 1.7), (v1 - v0 + 4.5) * 0.95), 10, a.size * 0.8) * (asp < 1 ? 1.12 : 1);
     const yaw = c.arenaYaw;
-    const want = new THREE.Vector3(tmp.x + Math.sin(yaw) * d * 0.84, focus.y + d * 0.8, tmp.z + Math.cos(yaw) * d * 0.84);
+    const want = new THREE.Vector3(tmp.x + Math.sin(yaw) * d * 0.9, focus.y + d * 0.7, tmp.z + Math.cos(yaw) * d * 0.9);
     E.camera.position.lerp(want, 1 - Math.exp(-3 * dt));
     c.look.lerp(tmp.setY(focus.y), 1 - Math.exp(-4 * dt));
     E.camera.lookAt(c.look);

@@ -92,12 +92,13 @@ export function startCombat(encId, world, leader, followers, center) {
     spawnEnemy(type, ex, ez);
   });
   if (S.d.heat >= 3 && !enc.boss) spawnEnemy('enforcer', cx + 4, cz - 6);
+  C.arena.actors = () => [...C.party, ...C.enemies].filter(a => !a.dead).map(a => a.pos);
   E.cam.mode = 'arena'; E.cam.arena = C.arena; E.cam.arenaYaw = toward;
   music(enc.music || 'combat'); intensity(1);
   UI.combatOn(true); UI.banner(enc.banner, enc.boss ? 'Boss' : 'Timeline Ribbon engaged');
   showGrid(true);
-  if (!C.light) { C.light = new THREE.PointLight(0xcfe6ff, 0, 46, 1.2); E.scene.add(C.light); }
-  C.light.position.set(cx, (C.party[0]?.pos.y || 0) + 11, cz); C.light.intensity = 140; if (C.light.parent !== E.scene) E.scene.add(C.light);
+  if (!C.light) { C.light = new THREE.PointLight(0xe8e0c8, 0, 46, 1.2); E.scene.add(C.light); }
+  C.light.position.set(cx, (C.party[0]?.pos.y || 0) + 11, cz); C.light.intensity = 22; if (C.light.parent !== E.scene) E.scene.add(C.light);
   if (enc.tutorial && !S.flag('tut_combat')) UI.tutorial();
   bus.emit('combat-start', encId);
 }
@@ -141,20 +142,25 @@ export function endCombat(victory) {
   UI.combatOn(false);
 }
 
+let covTex = null;
+function coverTex() {
+  if (covTex) return covTex; const c = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'); k.strokeStyle = k.fillStyle = '#fff'; k.lineWidth = 5; k.globalAlpha = 0.18; k.beginPath(); k.roundRect(8, 8, 112, 112, 14); k.fill(); k.globalAlpha = 1;
+  for (const [x, y, sx, sy] of [[10, 10, 1, 1], [118, 10, -1, 1], [10, 118, 1, -1], [118, 118, -1, -1]]) { k.beginPath(); k.moveTo(x + sx * 26, y); k.lineTo(x, y); k.lineTo(x, y + sy * 26); k.stroke(); }
+  k.beginPath(); k.moveTo(64, 34); k.lineTo(88, 43); k.lineTo(88, 62); k.quadraticCurveTo(86, 84, 64, 95); k.quadraticCurveTo(42, 84, 40, 62); k.lineTo(40, 43); k.closePath(); k.stroke(); covTex = new THREE.CanvasTexture(c); return covTex;
+}
 function showGrid(on) {
   if (gridMesh) { E.scene.remove(gridMesh); gridMesh = null; }
   if (!on) return;
-  const a = C.arena, n = Math.ceil(a.size / 2) * 2, step = 2;
-  const g = new THREE.Group();
-  const lineM = new THREE.LineBasicMaterial({ color: 0x6ff3ff, transparent: true, opacity: 0.12 });
-  const pts = [];
-  for (let i = -n / 2; i <= n / 2; i += step) { pts.push(new THREE.Vector3(a.x + i, 0, a.z - n / 2), new THREE.Vector3(a.x + i, 0, a.z + n / 2)); pts.push(new THREE.Vector3(a.x - n / 2, 0, a.z + i), new THREE.Vector3(a.x + n / 2, 0, a.z + i)); }
-  const lines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), lineM);
-  lines.position.y = gY(C.world.groundAt(a.x, a.z, 20)) + 0.04; g.add(lines);
-  // cover tiles beside cover objects
-  const coverM = new THREE.MeshBasicMaterial({ color: 0x8ac8ff, transparent: true, opacity: 0.14, depthWrite: false });
+  const a = C.arena, g = new THREE.Group(), y = gY(C.world.groundAt(a.x, a.z, 20)), R0 = a.size * 0.62;
+  // tactical tiles: chalk-thin rounded squares that fade out towards the edge of the fight
+  const tiles = new THREE.Mesh(new THREE.PlaneGeometry(R0 * 2, R0 * 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, uniforms: { r: { value: R0 } },
+    vertexShader: 'varying vec2 p; void main(){ p=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: 'uniform float r; varying vec2 p; void main(){ vec2 c=abs(fract(p/2.)-.5)*2.; vec2 q=max(c-.80,0.); float d=length(q)-.12+min(max(c.x,c.y)-.80,0.); float w=fwidth(d)*1.3+.008; float l=smoothstep(w,0.,abs(d)); float in_=smoothstep(0.,-.02,d); float f=smoothstep(r,r*.45,length(p)); gl_FragColor=vec4(mix(vec3(.55,.8,.8),vec3(.95,.8,.5),step(.9,fract(sin(dot(floor(p/2.),vec2(12.9,78.2)))*43758.5))),(l*.2+in_*.03)*f); }' }));
+  tiles.rotation.x = -Math.PI / 2; tiles.position.set(a.x, y + 0.03, a.z); tiles.renderOrder = 3; g.add(tiles);
+  // shields painted beside anything that gives cover
+  const coverM = new THREE.MeshBasicMaterial({ map: coverTex(), color: 0xbfe6f0, transparent: true, opacity: 0.38, depthWrite: false });
   for (const o of C.world.objects.values()) if (o.cover && o.state !== 'aged') {
-    for (const [dx, dz] of [[1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]]) { const t = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), coverM); t.rotation.x = -Math.PI / 2; t.position.set(o.x + dx, gY(C.world.groundAt(o.x + dx, o.z + dz, 20)) + 0.05, o.z + dz); g.add(t); }
+    for (const [dx, dz] of [[1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]]) { const t = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), coverM); t.rotation.set(-Math.PI / 2, 0, E.cam.arenaYaw || 0); t.position.set(o.x + dx, gY(C.world.groundAt(o.x + dx, o.z + dz, 20)) + 0.05, o.z + dz); t.renderOrder = 4; g.add(t); }
   }
   E.scene.add(g); gridMesh = g;
 }

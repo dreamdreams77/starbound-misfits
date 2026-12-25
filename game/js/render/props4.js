@@ -37,20 +37,6 @@ Object.assign(PROPS, {
     g.position.set(p.x ?? 0, p.y ?? 60, p.z ?? -220); w.add(g);
   },
   // A clerk's desk in the Still City: green lamp, ledgers, a stamp held over a page that never lands.
-  clerkdesk(w, p) {
-    const g = new THREE.Group(); const W = p.w || 2.0;
-    const top = sh(new THREE.Mesh(new THREE.BoxGeometry(W, 0.1, 1.1), wood())); top.position.y = 0.95; g.add(top);
-    for (const sx of [-1, 1]) { const ped = sh(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 1.0), wood())); ped.position.set(sx * (W / 2 - 0.3), 0.45, 0); g.add(ped); }
-    const lampB = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 0.4, 8), brass()); lampB.position.set(W * 0.32, 1.2, -0.3); g.add(lampB);
-    const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.22, 0.14, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0x1e5a3a, roughness: 0.3, side: THREE.DoubleSide, emissive: 0x0a3a1e, emissiveIntensity: 0.6 })); shade.position.set(W * 0.32, 1.42, -0.2); shade.rotation.x = 0.3; g.add(shade);
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), glowMat(0xffe0a0, 2)); bulb.position.set(W * 0.32, 1.36, -0.18); g.add(bulb);
-    for (let i = 0; i < 4; i++) { const b = sh(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06 + i * 0.01, 0.3), matFor('paper', 1, 1))); b.position.set(-W * 0.3 + (i % 2) * 0.1, 1.03 + i * 0.065, -0.2 + (i % 2) * 0.05); b.rotation.y = i * 0.2; g.add(b); }
-    const page = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.42), matFor('paper', 1, 1)); page.rotation.x = -Math.PI / 2; page.position.set(0, 1.01, 0.1); g.add(page);
-    if (p.stamp !== false) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 10), brass()); st.position.set(0.05, 1.35, 0.1); g.add(st); const hdl = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), wood()); hdl.position.set(0.05, 1.45, 0.1); g.add(hdl); }
-    g.position.set(p.x, p.y || 0, p.z); g.rotation.y = p.rot || 0; w.add(g);
-    if (p.solid !== false) w.circle(p.x, p.z, W * 0.45, (p.y || 0) - 1, (p.y || 0) + 1.2);
-    if (p.light) lampVolume(w, p.x, (p.y || 0) + 1.4, p.z, 0xffe0a0, { h: 1.4, r: 0.9, strength: 0.25 });
-  },
   // Paper held in the air by stopped time.
   floatpaper(w, p) {
     const n = p.n || 30; const m = matFor('paper', 1, 1); m.side = THREE.DoubleSide;

@@ -11,6 +11,7 @@ import { sfx } from '../core/audio.js';
 import { SHOPS, CHAPTERS } from '../data/chapters.js';
 import { I } from '../core/input.js';
 import { LOOKS } from '../render/models.js';
+import { icon } from './icons.js';
 
 let G = null, C = null, combatApi = null;
 const floats = [];
@@ -122,15 +123,15 @@ export const UI = {
   },
   ribbon() {
     const track = $('ribbon-track'); const want = [];
-    for (const e of C.enemies) if (!e.dead && e.next) want.push({ k: e.id, label: e.next.def.name, x: e.next.left / 6, red: e.next.left <= 0.6, cls: 'enemy', icon: e.def.boss ? '◆' : '!' });
-    for (const e of C.enemies) if (!e.dead && e.staggered > 0) want.push({ k: e.id + 's', label: 'AUDITED', x: e.staggered / 6, cls: 'ally', icon: '✎' });
-    for (const ec of C.echoes) want.push({ k: 'echo' + ec.owner.id, label: 'Echo: ' + CHARS[ec.owner.id].name, x: ec.t / 6, cls: 'ally', icon: '◌' });
+    for (const e of C.enemies) if (!e.dead && e.next) want.push({ k: e.id, label: e.next.def.name, x: e.next.left / 6, red: e.next.left <= 0.6, cls: 'enemy', icon: e.def.boss ? 'skull' : 'warn' });
+    for (const e of C.enemies) if (!e.dead && e.staggered > 0) want.push({ k: e.id + 's', label: 'AUDITED', x: e.staggered / 6, cls: 'ally', icon: 'stamp' });
+    for (const ec of C.echoes) want.push({ k: 'echo' + ec.owner.id, label: 'Echo: ' + CHARS[ec.owner.id].name, x: ec.t / 6, cls: 'ally', icon: 'echo' });
     const have = new Map([...track.querySelectorAll('.rcard')].map(n => [n.dataset.k, n]));
     for (const w of want) {
-      let n = have.get(w.k); if (!n) { n = document.createElement('div'); n.dataset.k = w.k; n.innerHTML = '<i></i><span></span>'; track.appendChild(n); }
+      let n = have.get(w.k); if (!n) { n = document.createElement('div'); n.dataset.k = w.k; n.innerHTML = `<i>${icon(w.icon)}</i><span></span>`; track.appendChild(n); }
       have.delete(w.k);
       n.className = `rcard ${w.cls}${w.red ? ' red' : ''}`; n.style.left = (clamp(w.x, 0, 1) * 100) + '%';
-      n.querySelector('i').textContent = w.icon; n.querySelector('span').textContent = w.label;
+      n.querySelector('span').textContent = w.label;
     }
     for (const n of have.values()) n.remove();
   },
@@ -138,11 +139,11 @@ export const UI = {
     const L = G.leader; if (!L) return;
     const arts = CHARS[L.id].arts;
     const acts = [
-      ['attack', 'Attack', 1, 'J', '⚔'], ['heavy', 'Heavy', 2, 'K', '✹'], ['art1', ARTS[arts[0]].name, ARTS[arts[0]].ap, '1', ARTS[arts[0]].icon], ['art2', ARTS[arts[1]].name, ARTS[arts[1]].ap, '2', ARTS[arts[1]].icon],
-      ['burst', 'Stellar Burst', 3, '3', '✦'], ['rewind', 'Chrono-Rewind', 2, 'R', '⟲'], ['age', 'Fast-Forward', 2, 'F', '⟳'], ['contradict', 'Contradiction', 0, 'C', '§'], ['item', 'Item', 1, '4', '☕'], ['dodge', 'Dodge', 1, 'Space', '↯'],
+      ['attack', 'Attack', 1, 'J', 'attack'], ['heavy', 'Heavy', 2, 'K', 'heavy'], ['art1', ARTS[arts[0]].name, ARTS[arts[0]].ap, '1', arts[0]], ['art2', ARTS[arts[1]].name, ARTS[arts[1]].ap, '2', arts[1]],
+      ['burst', 'Stellar Burst', 3, '3', 'burst'], ['rewind', 'Chrono-Rewind', 2, 'R', 'rewind'], ['age', 'Fast-Forward', 2, 'F', 'age'], ['contradict', 'Contradiction', 0, 'C', 'contradict'], ['item', 'Item', 1, '4', 'item'], ['dodge', 'Dodge', 1, 'Space', 'dodge'],
     ];
     const bar = $('actionbar'); bar.dataset.leader = L.id;
-    bar.innerHTML = acts.map(([a, n, c, k, g]) => `<button class="ab" data-a="${a}" data-c="${c}"><span class="g">${g}</span>${esc(n)}<span class="c">${c ? c + ' AP' : 'evidence'}</span><span class="k">${k}</span></button>`).join('');
+    bar.innerHTML = acts.map(([a, n, c, k, g]) => `<button class="ab" data-a="${a}" data-c="${c}"><span class="g">${icon(g, ARTS[g]?.icon || '')}</span><span class="n">${esc(n)}</span><span class="c">${c ? c + ' AP' : 'evidence'}</span><span class="k">${k}</span></button>`).join('');
     for (const b of bar.querySelectorAll('.ab')) { b.style.pointerEvents = 'auto'; b.onclick = () => I.fire(b.dataset.a); }
   },
   actionState() {
@@ -165,7 +166,7 @@ export const UI = {
     const rev = (k) => t.revealed[k] ? k : null;
     const weak = t.def.weak.map(k => t.revealed[k] ? cap(k) : '?').join(', '), res = t.def.resist.map(k => t.revealed[k] ? cap(k) : '?').join(', ');
     const nx = t.next ? `${t.next.def.name} in ${Math.max(0, t.next.left).toFixed(1)} s` : (t.staggered > 0 ? 'Audited' : '—');
-    el.innerHTML = `<b>${esc(t.def.name)}</b><div class="bar"><i style="width:${100 * clamp(t.hp / t.maxHp, 0, 1)}%"></i></div>
+    const face = this.portrait(t.def.model); const html = `<div class="tface"></div><b>${esc(t.def.name)}</b><div class="bar"><i style="width:${100 * clamp(t.hp / t.maxHp, 0, 1)}%"></i></div>
       <div class="rw">HP ${Math.max(0, Math.ceil(t.hp))}/${t.maxHp}</div>
       <div class="rw">Weak: ${weak || 'none'} · Resist: ${res || 'none'}</div>
       <div class="rw">Stagger <span class="st">${Math.round(t.staggered > 0 ? 100 : t.stagger)}%</span>${t.armor ? ` · Armour ${t.armor}/3` : ''}</div>
@@ -173,14 +174,15 @@ export const UI = {
       ${t.def.rule ? `<div class="rw" style="color:${t.ruleActive ? '#ffd36b' : '#7a9'}">${t.ruleActive ? 'Rule' : 'Struck out'}: ${esc(t.def.rule.name)}. ${esc(t.def.rule.desc)}</div>` : ''}
       ${t.type === 'gienah' ? `<div class="rw" style="color:#ff8a70">Invoice: ${C.invoice}/5 lines</div>` : ''}
       ${t.type === 'reconciler' ? `<div class="rw">The books: ${t.rig.balance > 0.3 ? 'in your favour. He will Reconcile.' : t.rig.balance < -0.3 ? 'in his favour.' : 'balanced.'}</div>` : ''}`;
+    if (el._h !== html) { el.innerHTML = html; el._h = html; el.firstChild.style.backgroundImage = face ? `url(${face})` : 'none'; }
   },
   gearline() {
     const L = G?.leader; const el = $('gearline'); if (!L) { el.textContent = ''; return; }
     const c = S.d.chars[L.id]; const g = c.gems.filter(Boolean).map(id => `${GEMS[id].name.replace(' gem', '')} (${cap(GEMS[id].elem)})`);
     const syn = combatApi.synergyOf(L.id);
-    let s = g.length ? `${g.join(' + ')}${syn ? ` <b>Linked: ${esc(syn.name)} unlocked</b>` : ''}` : 'No gems socketed';
+    let s = '<i>Star-slot gear</i>'; s += g.length ? `${g.join(' + ')}${syn ? ` <b>Linked: ${esc(syn.name)} unlocked</b>` : ''}` : 'No gems socketed';
     if (C?.active) { s += ` · Rewinds ${C.charges}/${C.chargesMax} · Focus ${Math.round(C.focus * 100)}%`; if (combatApi.nearCover(L)) s += ' · <b>Cover 40%</b>'; }
-    el.innerHTML = s;
+    if (el._h !== s) { el.innerHTML = s; el._h = s; }
   },
   prompt(text, key = 'E') {
     const p = $('prompt'); if (!text) { p.classList.add('hidden'); return; }

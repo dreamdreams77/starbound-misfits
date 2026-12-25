@@ -3,7 +3,7 @@
 // fight can change keeps its own group. Colliders and object records are what the game logic relies on.
 import * as THREE from 'three';
 import { E } from './engine.js';
-import { PROPS, inZone } from './world.js';
+import { PROPS, inZone, textSprite } from './world.js';
 import { matFor } from './textures.js';
 import { lampVolume, steam } from './atmos.js';
 import { glowMat } from './models.js';
@@ -238,5 +238,65 @@ Object.assign(PROPS, {
     cage.position.y = 0; g.add(cage); g.userData.cage = cage;
     const cw = group(q => { q.box('plate', DARK, 0, 0, 0, 0.6, 1.2, 0.4); for (const y of [-0.4, 0, 0.4]) q.box('plate', RUST, 0, y, 0, 0.64, 0.1, 0.44); }); cw.position.set(1.0, p.counterweight === 'down' ? 0.7 : H + 1.5, -1.0); g.add(cw); g.userData.cw = cw;
     g.position.set(p.x, p.y || 0, p.z); w.add(g); w.lift = { g, cage, H, x: p.x, z: p.z };
+  },
+
+  // ---------- market, library and wood ----------
+  stall(w, p) { // market stall: patched canvas awning, stocked counter, back shelf, hanging lantern
+    const W = p.w || 3, D = p.d || 1.6, y = p.y || 0, R = rng(p.x + 3, p.z), col = new THREE.Color(p.color ?? 0x7a3a2a).lerp(new THREE.Color(0x9a7048), 0.35), F = D / 2;
+    w.kit.prop(p, inZone, q => {
+      q.box('wood', 0xc0a080, 0, 0.94, F - 0.35, W, 0.08, 0.82); q.box('wood', WOOD, 0, 0.46, F - 0.32, W * 0.96, 0.9, 0.62); for (let i = 0; i <= 4; i++) q.box('wood', 0x907058, (i / 4 - 0.5) * W * 0.94, 0.46, F + 0.01, 0.09, 0.9, 0.06);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) q.cyl('wood', 0x907058, sx * W / 2, 1.3, sz * F, 0.06, 2.6, { seg: 6 });
+      const n = Math.round(W * 2.2); for (let i = 0; i < n; i++) { const x = (i + 0.5 - n / 2) * (W + 0.5) / n, c = col.clone().multiplyScalar(i % 2 ? 1 : 0.62); q.box('flat', c, x, 2.78, 0, (W + 0.5) / n, 0.035, D + 0.9, 0, 0.26); q.box('flat', c, x, 2.42 - (i % 2) * 0.05, F + 0.42, (W + 0.5) / n, 0.26 + (i % 2) * 0.1, 0.025); }
+      q.rod('plate', DARK, V(-W / 2 - 0.2, 2.52, F + 0.4), V(W / 2 + 0.2, 2.52, F + 0.4), 0.025, 6); q.box('wood', 0x80604a, 0, 1.55, -F + 0.05, W * 0.94, 1.5, 0.05); for (const h of [1.1, 1.6, 2.05]) { q.box('wood', WOOD, 0, h, -F + 0.2, W * 0.92, 0.04, 0.3); for (let x = -W * 0.42; x < W * 0.42; x += 0.17 + R() * 0.16) { const k = R(), c = [0x8a6a3e, 0x5a7a88, 0x8a4a34, 0xb8a880, 0x5a7a58][R() * 5 | 0]; k < 0.5 ? q.cyl('flat', c, x, h + 0.12, -F + 0.2, 0.05, 0.2, { seg: 7, top: 0.7 }) : k < 0.8 ? q.box('flat', c, x, h + 0.1, -F + 0.2, 0.1, 0.18, 0.16) : q.cyl('plasma', p.glow ?? CYAN, x, h + 0.11, -F + 0.2, 0.045, 0.18, { seg: 7 }); } }
+      for (let x = -W / 2 + 0.3; x < W / 2 - 0.2; x += 0.42 + R() * 0.2) { const k = R(); if (k < 0.3) suitcase(q.at(x, 0.98, F - 0.38, R() - 0.5), 0.34, 0.2, 0.24, CASES[R() * 5 | 0]); else if (k < 0.55) { q.box('wood', 0xb09070, x, 1.05, F - 0.35, 0.34, 0.14, 0.42); for (let i = 0; i < 5; i++) q.ball('flat', [0xb86a3a, 0x7a8a4a][i % 2], x - 0.1 + (i % 3) * 0.1, 1.15, F - 0.45 + (i > 2 ? 0.16 : 0), 0.06); } else if (k < 0.8) { q.cyl('brass', BRASS, x, 1.08, F - 0.35, 0.09, 0.2, { seg: 10, top: 0.6 }); } else gearDraw(q.at(x, 1.12, F - 0.3, 0, -0.3), 0.14, 14); }
+      if (p.glow) { q.ball('lit', new THREE.Color(p.glow).multiplyScalar(1.8), 0, 1.16, F - 0.35, 0.12); q.halo(p.glow, 0, 1.2, F - 0.18, 1.5, 0.5); }
+      cagedLamp(q.at(W * 0.3, 2.5, F * 0.4), WARM, 0.55); q.ball('lit', new THREE.Color(WARM).multiplyScalar(2.6), W * 0.3, 2.3, F * 0.4, 0.07); q.halo(WARM, W * 0.3, 2.25, F * 0.4 + 0.1, 2.6, 0.45); q.halo(WARM, 0, 1.6, -F + 0.4, W * 1.3, 0.2, { sy: 2.4 });
+    });
+    if (p.text) { const t = textSprite(p.text, '#f1dcaa', 44, true); t.position.set(p.x + Math.sin(p.rot || 0) * (F + 0.5), y + 3.3, p.z + Math.cos(p.rot || 0) * (F + 0.5)); t.scale.multiplyScalar(0.5); w.add(t); }
+    pointLight(w, p.x + Math.sin(p.rot || 0) * F, y + 2.2, p.z + Math.cos(p.rot || 0) * F, WARM, 9, 7);
+    const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0), cz = F - 0.35; w.wallAbs(p.x + s * cz, p.z + c * cz, Math.abs(c) > 0.5 ? W : 0.7, Math.abs(c) > 0.5 ? 0.7 : W, y - 0.1, y + 1.0);
+  },
+  chains(w, p) { // the chains the market hangs on, with great wheels turning in the dark above
+    const R = rng(p.x, p.z + 9); for (let i = 0; i < (p.n || 6); i++) { const x = p.x + (R() - .5) * (p.spread || 20), z = p.z + (R() - .5) * (p.spread || 20), h = 16 + R() * 10, q = w.kit.pen(x, p.y || 0, z, R() * 3); const step = 0.62; for (let y = 0.3; y < h; y += step) q.ring('plate', RUST, 0, y, 0, 0.26, 0.07, { ry: Math.round(y / step) % 2 ? PI / 2 : 0, seg: 8, ts: 4 }); q.box('plate', DARK, 0, 0.1, 0, 0.9, 0.2, 0.9); if (i % 2 === 0) { const g = group(k => gearDraw(k, 1.8 + R() * 1.6, 28)); g.position.set(x, 11 + R() * 4, z); g.rotation.y = R() * 3; w.add(g); const s = i % 4 ? 1 : -1; w.updaters.push((dt, t) => { g.rotation.z = t * 0.15 * s; }); } }
+  },
+  lanterns(w, p) { // paper lanterns on a sagging line
+    const a = V(p.x1, p.y ?? 4, p.z1), b = V(p.x2, p.y ?? 4, p.z2), n = p.n || 6, col = new THREE.Color(p.color ?? 0xffa040), at = t => { const v = a.clone().lerp(b, t); v.y -= Math.sin(t * PI) * 0.9; return v; };
+    for (let i = 0; i < 16; i++) { const u = at(i / 16), v = at((i + 1) / 16); w.kit.pen(u.x, u.y, u.z).rod('plate', DARK, V(0, 0, 0), v.sub(u), 0.02, 4); }
+    for (let i = 1; i < n; i++) { const v = at(i / n), q = w.kit.pen(v.x, v.y, v.z, i); q.cyl('plate', DARK, 0, -0.14, 0, 0.09, 0.05, { seg: 8 }); q.cyl('lit', col.clone().multiplyScalar(1.5), 0, -0.24, 0, 0.18, 0.16, { seg: 10, top: 0.6 }); q.cyl('lit', col.clone().multiplyScalar(1.1), 0, -0.4, 0, 0.12, 0.16, { seg: 10, top: 1.5 }); q.cyl('plate', DARK, 0, -0.5, 0, 0.07, 0.04, { seg: 8 }); for (const r of [0, PI / 2, PI, -PI / 2]) q.halo(col, Math.sin(r) * 0.2, -0.32, Math.cos(r) * 0.2, 1.5, 0.25, { ry: r }); if (!E.lowfx && i % 2 === 0) pointLight(w, v.x, v.y - 0.4, v.z, p.color ?? 0xffa040, (p.i ?? 5) * 1.8, 9); }
+  },
+  jars(w, p) { // shelves of bottled light
+    const n = p.n || 12, cols = [0xd8c8ff, 0xffe0a0, 0x9fe8ff]; w.kit.prop(p, inZone, q => { q.box('wood', 0x80604a, 0, 0.9, -0.28, 2.7, 1.9, 0.05); for (const s of [-1.33, 1.33]) q.box('wood', WOOD, s, 0.9, -0.08, 0.07, 1.9, 0.44); for (let r = 0; r <= n / 6; r++) q.box('wood', WOOD, 0, 0.4 + r * 0.6, -0.08, 2.7, 0.06, 0.44); for (let i = 0; i < n; i++) { const x = (i % 6) * 0.42 - 1.05, y = 0.44 + Math.floor(i / 6) * 0.6; q.cyl('plasma', cols[i % 3], x, y + 0.16, 0, 0.12, 0.3, { seg: 10 }); q.cyl('brass', BRASS, x, y + 0.34, 0, 0.1, 0.06, { seg: 10 }); q.cyl('brass', BRASS, x, y + 0.015, 0, 0.135, 0.03, { seg: 10 }); } q.halo(0xe8e0ff, 0, 0.95, 0.25, 4, 0.3, { sy: 2.6 }); });
+    w.circle(p.x, p.z, 1.1, (p.y || 0) - 1, (p.y || 0) + 2);
+  },
+  tree(w, p) { // an ancient Coalsack tree: buttress roots, heavy boughs, starlight winding up the bark
+    const h = p.h || 7, s = (p.s || 1) * 1.15, R = rng(p.x * 3, p.z * 7), bark = p.dead ? 0x9c9a94 : 0xc8a888, y = p.y || 0, leaf = new THREE.Color(p.leaf ?? 0x9fd8ff); const lean = (R() - .5) * 0.5, seg = E.quality === 'high' ? 10 : 7;
+    const limb = (q, a, b, r0, r1) => { const m = a.clone().lerp(b, 0.5).add(V((R() - .5) * 0.5, 0.15, (R() - .5) * 0.5)); const c = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a, m, b]), 5, 1, seg > 8 ? 6 : 5); const P = c.attributes.position, cv = new THREE.CatmullRomCurve3([a, m, b]); const nr = seg > 8 ? 7 : 6; for (let i = 0; i < P.count; i++) { const k = Math.floor(i / nr) / 5, o = cv.getPointAt(k), r = r0 + (r1 - r0) * k; P.setXYZ(i, o.x + (P.getX(i) - o.x) * r, o.y + (P.getY(i) - o.y) * r, o.z + (P.getZ(i) - o.z) * r); } q.geo('wood', c, bark); };
+    w.kit.prop({ ...p, rot: p.rot ?? R() * 6 }, inZone, q => {
+      limb(q, V(0, 0, 0), V(lean, h * 0.62, 0), 0.62 * s, 0.4 * s); for (let i = 0; i < 6; i++) { const a = i * 1.05 + R() * 0.5, d = (1.1 + R() * 0.7) * s; limb(q, V(Math.cos(a) * 0.3 * s, 0.9 * s, Math.sin(a) * 0.3 * s), V(Math.cos(a) * d, -0.08, Math.sin(a) * d), 0.24 * s, 0.07 * s); }
+      const top = V(lean, h * 0.6, 0); for (let i = 0; i < 6; i++) { const a = i * 1.05 + R(), l = (1.6 + R() * 1.6) * s, e = top.clone().add(V(Math.cos(a) * l, h * (0.16 + R() * 0.3), Math.sin(a) * l)); limb(q, top.clone().add(V(0, -R() * h * 0.16, 0)), e, 0.24 * s, 0.05 * s); limb(q, e.clone().lerp(top, 0.35), e.clone().add(V((R() - .5) * 2, 0.4 + R() * 0.8, (R() - .5) * 2)), 0.1 * s, 0.025); if (!p.dead) for (let k = 0; k < (seg > 8 ? 9 : 5); k++) q.geo('flat', new THREE.OctahedronGeometry(1, 0), leaf.clone().multiplyScalar(0.25 + R() * 0.55), e.x + (R() - .5) * 2.4 * s, e.y + (R() - .3) * 1.4 * s, e.z + (R() - .5) * 2.4 * s, R() * 3, R() * 3, 0, 0.5 * s * (0.5 + R()), 0.12, 0.34 * s * (0.5 + R())); }
+      if (!p.dead && (p.plaque || R() < 0.4)) { const pts = []; for (let i = 0; i <= 26; i++) { const k = i / 26, a = k * 9 + p.x, r = (1.5 - k * 0.75 + Math.sin(k * 14) * 0.1) * s * 0.75; pts.push(V(Math.cos(a) * r + lean * k, 0.12 + k * h * 0.72, Math.sin(a) * r)); } const cv = new THREE.CatmullRomCurve3(pts); q.geo('plasma', new THREE.TubeGeometry(cv, 60, 0.028, 4), CYAN); q.geo('plasma', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((v, i) => v.clone().add(V(Math.sin(i) * 0.12, 0.12, Math.cos(i) * 0.12)))), 60, 0.014, 3), CYAN); }
+      if (p.plaque) { q.box('brass', BRASS, 0, 1.45, 0.66 * s, 0.56, 0.34, 0.05); gearDraw(q.at(0.1, 2.3, 0.56 * s), 0.3, 16); }
+    });
+    w.circle(p.x, p.z, 0.62 * s, y - 1, y + h);
+  },
+  bookshelf(w, p) { // library stack with cornice, ladder rail and reading lights
+    const W = p.w || 4, H = p.h || 5, R = rng(p.x, p.z), cols = [0x8a4034, 0x40587c, 0x54704a, 0xa07c40, 0x6c4a66, 0xc8b88c, 0x5c4030];
+    w.kit.prop(p, inZone, q => {
+      q.box('wood', 0x7a5c48, 0, H / 2, -0.32, W, H, 0.16); const n = Math.max(1, Math.round(W / 2)); for (let i = 0; i <= n; i++) { q.box('wood', 0xa88464, -W / 2 + i * W / n, H / 2, 0, 0.12, H, 0.84); q.box('brass', BRASS, -W / 2 + i * W / n, H - 0.3, 0.44, 0.16, 0.3, 0.05); }
+      q.box('wood', 0xa88464, 0, H, 0, W + 0.2, 0.2, 1.0); q.box('wood', 0xa88464, 0, 0.12, 0, W + 0.1, 0.24, 0.92); q.rod('brass', BRASS, V(-W / 2, H * 0.72, 0.5), V(W / 2, H * 0.72, 0.5), 0.025, 6);
+      for (let r = 0; r < Math.floor(H / 0.9); r++) { const y = 0.3 + r * 0.9; q.box('wood', 0x98765a, 0, y, 0, W, 0.05, 0.8); let x = -W / 2 + 0.12; while (x < W / 2 - 0.2) { if (R() < (p.gaps || 0.12)) { x += 0.2 + R() * 0.3; continue; } const bw = (E.quality === 'high' ? 0.09 : 0.14) + R() * 0.09, bh = 0.5 + R() * 0.24, c = new THREE.Color(cols[R() * 7 | 0]).multiplyScalar(0.7 + R() * 0.5); q.box('flat', c, x + bw / 2, y + 0.025 + bh / 2, 0.08, bw, bh, 0.5, 0, 0, R() < 0.06 ? 0.14 : 0); if (R() < 0.5) q.box('brass', BRASS, x + bw / 2, y + bh * 0.8, 0.332, bw * 0.94, 0.03, 0.006); x += bw + 0.008; } }
+      for (let i = 0; i < n; i++) { const x = -W / 2 + (i + 0.5) * W / n; q.rod('brass', BRASS, V(x, H + 0.1, 0.4), V(x, H + 0.05, 0.85), 0.02, 5); q.cyl('lit', new THREE.Color(WARM).multiplyScalar(2), x, H, 0.85, 0.05, 0.1, { seg: 8 }); q.halo(WARM, x, H - 0.8, 0.47, 2.2, 0.4, { sy: 3 }); }
+      const lx = (R() - .5) * (W - 1.4); for (const s of [-0.24, 0.24]) q.rod('wood', 0xc0a080, V(lx + s, 0, 1.15), V(lx + s, H * 0.74, 0.52), 0.035, 6); for (let k = 0.08; k < 0.96; k += 0.35 / (H * 0.74)) q.box('wood', 0xc0a080, lx, k * H * 0.74, 1.15 - 0.63 * k, 0.48, 0.03, 0.06);
+    });
+    const horiz = !turned(p); w.wallAbs(p.x, p.z, horiz ? W : 0.8, horiz ? 0.8 : W, (p.y || 0) - 0.1, (p.y || 0) + H);
+  },
+  clerkdesk(w, p) { // the endless desks of the Still City
+    const W = p.w || 2.0, y = p.y || 0, R = rng(p.x, p.z);
+    w.kit.prop(p, inZone, q => {
+      q.box('wood', 0xd0a884, 0, 0.94, 0, W, 0.08, 1.1); q.box('flat', 0x2c4034, 0, 0.984, 0.08, W * 0.6, 0.01, 0.7); q.box('brass', BRASS, 0, 0.89, 0, W * 1.005, 0.02, 1.108); for (const s of [-1, 1]) { q.box('wood', 0xa07c60, s * (W / 2 - 0.3), 0.45, 0, 0.5, 0.88, 1.0); for (const e of [-1, 1]) for (const h of [0.2, 0.46, 0.72]) { q.box('wood', 0xc49c78, s * (W / 2 - 0.3), h, e * 0.51, 0.42, 0.22, 0.03); q.ball('brass', BRASS, s * (W / 2 - 0.3), h, e * 0.54, 0.022); } } q.box('wood', 0x907058, 0, 0.55, -0.4, W - 1, 0.6, 0.04);
+      const n = 5 + (R() * 8 | 0); for (let i = 0; i < n; i++) q.box('flat', [0xd2c4a0, 0xc4b490, 0xe0d4b4][i % 3], -W * 0.3 + (R() - .5) * 0.06, 1.01 + i * 0.045, -0.2, 0.42, 0.04, 0.3, (R() - .5) * 0.4); q.box('flat', 0xe6dcc0, 0.04, 0.995, 0.12, 0.3, 0.006, 0.42, 0.1); if (p.stamp !== false) { q.cyl('brass', BRASS, 0.3, 1.03, 0.16, 0.06, 0.08); q.ball('wood', 0xc08060, 0.3, 1.12, 0.16, 0.045, 0.06); }
+      const l = q.at(W * 0.34, 0.98, -0.28); l.cyl('brass', BRASS, 0, 0.02, 0, 0.1, 0.04); l.cyl('brass', BRASS, 0, 0.2, 0, 0.018, 0.36, { seg: 6 }); l.geo('flat', new THREE.CylinderGeometry(0.1, 0.1, 0.34, 12, 1, true, 0, PI), 0x2c7a54, 0, 0.36, 0, 0, 0, PI / 2); l.cyl('lit', new THREE.Color(0xffd890).multiplyScalar(1.8), 0, 0.34, 0, 0.03, 0.28, { rz: PI / 2, seg: 6 }); l.halo(0xffd890, 0, 0.012, 0.1, 1.2, 0.5, { rx: -PI / 2 }); l.halo(0xffd890, 0, 0.28, 0.13, 0.9, 0.3); l.halo(0xffd890, 0, 0.28, -0.13, 0.9, 0.3, { ry: PI });
+    });
+    if (p.solid !== false) w.circle(p.x, p.z, W * 0.45, y - 1, y + 1.2);
   },
 });

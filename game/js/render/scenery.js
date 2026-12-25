@@ -184,7 +184,7 @@ const SKY = {
   uniforms: { hor: { value: new THREE.Color() }, top: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, t: clock, clouds: { value: 1 } },
   vertexShader: 'varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
   fragmentShader: `uniform vec3 hor, top, glow; uniform float t, clouds; varying vec3 vD; float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
-  void main(){ vec3 d=normalize(vD); float y=max(d.y,0.); vec3 c=mix(hor,top,pow(smoothstep(0.,.75,y),.6)); vec2 q=d.xz/(y+.18)*1.3+t*.006; float f=n(q)*.5+n(q*2.1+3.)*.28+n(q*4.3)*.15+n(q*9.1)*.07; float e=n(q+.18)*.5+n((q+.18)*2.1+3.)*.28+n((q+.18)*4.3)*.15; c+=clouds*(smoothstep(.4,.75,f)*mix(hor,glow,.35)*.75*(1.-y*.55)+max(0.,f-e-.02)*glow*1.2*(1.-y*.6)); gl_FragColor=vec4(c,1.);
+  void main(){ vec3 d=normalize(vD); float y=max(d.y,0.); vec3 c=mix(hor,top,pow(smoothstep(0.,.75,y),.6)); if(d.y<0.){ gl_FragColor=vec4(mix(hor,top*.35,smoothstep(0.,-.16,d.y)),1.); return; } vec2 q=d.xz/(y+.18)*1.3+t*.006; float f=n(q)*.5+n(q*2.1+3.)*.28+n(q*4.3)*.15+n(q*9.1)*.07; float e=n(q+.18)*.5+n((q+.18)*2.1+3.)*.28+n((q+.18)*4.3)*.15; c+=clouds*(smoothstep(.4,.75,f)*mix(hor,glow,.35)*.75*(1.-y*.55)+max(0.,f-e-.02)*glow*1.2*(1.-y*.6)); gl_FragColor=vec4(c,1.);
   }`,
 };
 export function skyDome(w, hor, top, glow, clouds = 1) { const m = new THREE.ShaderMaterial({ ...SKY, uniforms: { hor: { value: new THREE.Color(hor) }, top: { value: new THREE.Color(top) }, glow: { value: new THREE.Color(glow) }, t: clock, clouds: { value: clouds } }, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false }); const s = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 20), m); s.frustumCulled = false; s.renderOrder = -10; w.add(s); return s; }
@@ -215,6 +215,24 @@ export function skyline(w, kind, hor, R, b) {
     fragmentShader: `uniform sampler2D map; uniform vec3 hor; uniform float win; varying vec2 vUv; varying vec3 vC, vN; varying float vY; void main(){ vec4 s=texture2D(map,vUv+vC.g*7.); float l=.45+.4*max(0.,dot(vN,normalize(vec3(-.5,.5,.4))))+.12*vN.y; vec3 base=mix(vec3(.030,.028,.024),hor*.5,.45)*mix(.75+.25*s.r,s.r*2.2,win)*l*1.5; float top=step(.6,abs(vN.y)); base+=vec3(1.,.52,.16)*s.g*s.g*win*(1.-top)*.75; float f=clamp(vC.r*mix(1.12,.8,smoothstep(0.,46.,vY)),0.,.96); gl_FragColor=vec4(mix(base,hor*1.05,f),1.);
     }` });
   const o = new THREE.Mesh(g, m); w.add(o);
+}
+
+// The one big thing on the horizon that says where you are.
+export function landmark(w, id, b) {
+  const cx = (b.x0 + b.x1) / 2; let zc = b.z0;
+  if (/observatory/.test(id)) { // the great dome with its telescope and two rings of written starlight
+    const z = zc - 19, g = group(p => {
+      for (const [y, r, h] of [[-6, 17, 8], [2, 15.5, 6], [8, 14.5, 3.5]]) { p.cyl('stone', STONE, 0, y + h / 2, 0, r, h, { seg: 40 }); p.cyl('stone', STONE, 0, y + h, 0, r + 0.5, 0.5, { seg: 40 }); }
+      for (let i = 0; i < 22; i++) { const a = i / 22 * TAU, q = p.at(Math.sin(a) * 15.5, 3, Math.cos(a) * 15.5, a); archWindow(q, 1.7, 3.6, i % 3 ? 0.95 : 0.3); pilaster(p.at(Math.sin(a + 0.143) * 15.45, 2, Math.cos(a + 0.143) * 15.45, a + 0.143), 6, 0.6); const c = p.at(Math.sin(a) * 14.5, 8.6, Math.cos(a) * 14.5, a); c.box('brass', BRASS, 0, 1.3, 0.1, 2.6, 0.3, 0.2, 0, 0, i % 2 ? 0.7 : -0.7); }
+      p.geo('plate', new THREE.SphereGeometry(13.6, 40, 16, 0, TAU, 0, Math.PI / 2), 0x7a9a86, 0, 11.6, 0); for (let i = 0; i < 16; i++) { if (i === 2) continue; p.geo('plate', new THREE.TorusGeometry(13.65, 0.16, 5, 20, Math.PI / 2), RUST, 0, 11.6, 0, 0, i / 16 * TAU, 0); }
+      const t = p.at(2.5, 18.5, 5, 0.5, -0.62); t.cyl('brass', 0xd0b088, 0, 0, 7, 1.7, 9, { rx: Math.PI / 2, seg: 24, top: 1.2 }); t.cyl('brass', 0xb89468, 0, 0, 13, 2.35, 4, { rx: Math.PI / 2, seg: 24 }); for (const q of [3, 7, 11, 14.8]) t.cyl('plate', DARK, 0, 0, q, q > 10 ? 2.55 : 2.0, 0.5, { rx: Math.PI / 2, seg: 24 }); t.cyl('lit', new THREE.Color(0xa8e8f0).multiplyScalar(0.9), 0, 0, 15.1, 2.0, 0.1, { rx: Math.PI / 2, seg: 24 }); t.cyl('brass', BRASS, 1.9, 1.6, 8, 0.45, 7, { rx: Math.PI / 2 }); gearDraw(t.at(2.1, 0, 4, Math.PI / 2), 1.7, 28);
+    }); g.position.set(cx, 0, z); w.add(g);
+    const rings = [[19, 0.24, 0.1], [16.5, 1.15, -0.13]].map(([r, tilt, sp]) => { const o = group(p => { for (const k of [-0.5, 0.5]) p.ring('plasma', CYAN, 0, 0, k, r, 0.07, { seg: 90, ts: 4 }); for (let i = 0; i < 60; i++) { const a = i / 60 * TAU; p.box('lit', new THREE.Color(CYAN).multiplyScalar(0.9), Math.cos(a) * r, Math.sin(a) * r, 0, 0.08, 0.06 + (i * 7 % 5) * 0.12, 0.5 - (i % 3) * 0.12, 0, 0, a); } }); o.position.set(cx, 17, z); o.rotation.set(Math.PI / 2 + tilt, 0, 0); w.add(o); return [o, sp]; });
+    w.updaters.push(dt => { for (const [o, sp] of rings) o.rotateZ(dt * sp); });
+  } else if (/library/.test(id) && b.x1 - b.x0 > 30) { // round stacks rising out of the mist
+    for (const [x, z, r, h] of [[cx - 24, zc - 14, 8, 30], [cx + 25, zc - 12, 8.5, 27], [cx + 3, zc - 22, 10, 38], [b.x0 - 13, 0, 8, 28], [b.x1 + 13, 6, 8, 32]]) { const q = w.kit.pen(x, -6, z); q.cyl('wood', 0x6a5040, 0, h / 2, 0, r - 0.5, h, { seg: 28 });
+      for (let y = 5; y < h; y += 5.2) { q.cyl('plate', DARK, 0, y, 0, r + 1.1, 0.3, { seg: 32 }); q.ring('plate', IRON, 0, y + 1.2, 0, r + 1.05, 0.05, { rx: Math.PI / 2, seg: 40, ts: 4 }); for (let i = 0; i < 22; i++) { const a = i / 22 * TAU, k = q.at(Math.sin(a) * r, y, Math.cos(a) * r, a); k.box('plate', IRON, 0, 2.6, -0.25, 0.28, 5, 0.5); k.box('plate', DARK, 0, 0.6, 1.05, 0.05, 1.2, 0.05); for (let s = 0; s < 4; s++) k.box('flat', [0x7c4a34, 0x5c5238, 0x6a3830, 0x4c4a40][(i * 3 + s) % 4], r * 0.143, 0.75 + s * 1.05, -0.38, r * 0.22, 0.75, 0.3); if (i % 2) k.halo(WARM, 0.8, 3, 0.1, 3.4, 0.35, { sy: 5 }); } } }
+  }
 }
 
 // ---------- light budget ----------

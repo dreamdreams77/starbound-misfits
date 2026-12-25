@@ -12,26 +12,7 @@ const sh = (m, c = true, r = true) => { m.castShadow = c; m.receiveShadow = r; r
 
 Object.assign(PROPS, {
   // A market stall: counter, posts and a canvas awning. Blocks movement at the counter.
-  stall(w, p) {
-    const g = new THREE.Group(); const W = p.w || 3, D = p.d || 1.6;
-    const counter = sh(new THREE.Mesh(new THREE.BoxGeometry(W, 1.0, 0.7), matFor('planks', 1, 1))); counter.position.set(0, 0.5, D / 2 - 0.35); g.add(counter);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const post = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 6), iron())); post.position.set(sx * W / 2, 1.3, sz * D / 2); g.add(post); }
-    const aw = sh(new THREE.Mesh(new THREE.PlaneGeometry(W + 0.4, D + 0.6), cloth(p.color ?? 0x6a1e22))); aw.rotation.x = -Math.PI / 2 + 0.25; aw.position.set(0, 2.7, 0); g.add(aw);
-    for (let i = 0; i < 4; i++) { const it = sh(new THREE.Mesh(new THREE.BoxGeometry(0.2 + Math.random() * 0.2, 0.2 + Math.random() * 0.3, 0.2), new THREE.MeshStandardMaterial({ color: [0x8a6a2e, 0x4a5a6a, 0x6a3a2a, 0xc9c0a8][i] }))); it.position.set(-W / 2 + 0.4 + i * (W - 0.8) / 3, 1.15, D / 2 - 0.35); g.add(it); }
-    if (p.glow) { const j = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), glowMat(p.glow, 2.4)); j.position.set(0, 1.25, D / 2 - 0.35); g.add(j); }
-    if (p.text) { const t = textSprite(p.text, '#f1dcaa', 40); t.position.set(0, 3.2, D / 2); t.scale.multiplyScalar(0.55); g.add(t); }
-    g.position.set(p.x, p.y || 0, p.z); g.rotation.y = p.rot || 0; w.add(g);
-    const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0); const cz = D / 2 - 0.35;
-    w.wallAbs(p.x + s * cz, p.z + c * cz, Math.abs(c) > 0.5 ? W : 0.7, Math.abs(c) > 0.5 ? 0.7 : W, (p.y || 0) - 0.1, (p.y || 0) + 1.0);
-  },
   // Hanging chains from the dark above: Penumbra hangs on these.
-  chains(w, p) {
-    const m = iron();
-    for (let i = 0; i < (p.n || 6); i++) {
-      const x = p.x + (Math.random() - .5) * (p.spread || 20), z = p.z + (Math.random() - .5) * (p.spread || 20);
-      const h = 14 + Math.random() * 10; const c = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, h, 5), m); c.position.set(x, (p.y || 0) + h / 2, z); w.add(c);
-    }
-  },
   // A bell on a frame. The Pocket Chronometer can rewind it to the moment it last rang.
   bell(w, p) {
     const g = new THREE.Group(); const fm = iron();
@@ -81,14 +62,6 @@ Object.assign(PROPS, {
     const L = new THREE.DirectionalLight(0xfff0e0, p.i ?? 0.9); L.position.copy(d.clone().multiplyScalar(60)); w.add(L);
   },
   // Lanterns strung between two points, each one a small amber light.
-  lanterns(w, p) {
-    const a = new THREE.Vector3(p.x1, p.y ?? 4, p.z1), b = new THREE.Vector3(p.x2, p.y ?? 4, p.z2); const n = p.n || 6;
-    const pts = []; for (let i = 0; i <= 20; i++) { const t = i / 20; const v = a.clone().lerp(b, t); v.y -= Math.sin(t * Math.PI) * 0.9; pts.push(v); }
-    w.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x1a1410 })));
-    for (let i = 1; i < n; i++) { const t = i / n; const v = a.clone().lerp(b, t); v.y -= Math.sin(t * Math.PI) * 0.9 + 0.3;
-      const l = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.11, 0.32, 8), glowMat(p.color ?? 0xffa040, 1.35)); l.position.copy(v); w.add(l);
-      if (!E.lowfx && i % 2 === 0) { const L = new THREE.PointLight(p.color ?? 0xffa040, p.i ?? 5, 7, 1.8); L.position.copy(v); w.add(L); } }
-  },
   // A conveyor line of buckets carrying captured starlight. Decorative motion.
   buckets(w, p) {
     const a = new THREE.Vector3(p.x1, p.y ?? 5, p.z1), b = new THREE.Vector3(p.x2, p.y2 ?? p.y ?? 5, p.z2); const n = p.n || 10;
@@ -135,11 +108,4 @@ Object.assign(PROPS, {
     const c = Math.abs(Math.cos(p.rot || 0)) > 0.5; w.wallAbs(p.x, p.z, c ? L : 0.7, c ? 0.7 : L, (p.y || 0) - 0.1, (p.y || 0) + 1.3);
   },
   // Rows of shelved memory jars glowing faintly.
-  jars(w, p) {
-    const g = new THREE.Group(); const n = p.n || 12;
-    for (let i = 0; i < n; i++) { const j = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 8), glowMat([0xd8c8ff, 0xffe0a0, 0x9fe8ff][i % 3], 1.2 + Math.random())); j.position.set((i % 6) * 0.4 - 1, 0.6 + Math.floor(i / 6) * 0.6, 0); g.add(j); }
-    const shelf = sh(new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.6, 0.4), matFor('planks', 1, 1))); shelf.position.set(0, 0.8, -0.25); g.add(shelf);
-    g.position.set(p.x, p.y || 0, p.z); g.rotation.y = p.rot || 0; w.add(g);
-    w.circle(p.x, p.z, 1.1, (p.y || 0) - 1, (p.y || 0) + 2);
-  },
 });
