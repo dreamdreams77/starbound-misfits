@@ -17,18 +17,30 @@ export const SPEAKERS = {
 export const DLG = {
   // ---------------- PROLOGUE ----------------
   pro_intro: [
-    { s: 'n', t: 'The night freight. Somewhere past the edge of the timetable.' },
+    { s: 'n', t: 'When you die there is a light, and then there is a railway station. Most people are more upset about the station.' },
+    { s: 'n', t: 'The night freight. Somewhere past the edge of the timetable. Two men from the Audit Division have come to see a retired transit clerk about a briefcase.' },
     { s: 'enforcer', t: 'Mr Sirius. You are in possession of an item not on the Registry.' },
     { s: 'sirius', t: 'I\'m in possession of a knee that isn\'t on the Registry either. Nobody\'s come for that.' },
     { s: 'enforcer', t: 'Surrender the case.' },
     { s: 'sirius', t: 'It\'s chained to me.' },
     { s: 'enforcer', t: 'Then surrender the arm.' },
-    { s: 'sirius', t: '...No.' },
+    { s: 'sirius', t: 'I use it for tea.' },
+    { s: 'enforcer', t: 'We have a form for the arm.' },
+    { s: 'n', t: 'One of them is holding the form. The other one is holding a saw. He has the decency to look away.' },
+    { s: 'sirius', t: 'What happened to the last man who had this case?' },
+    { s: 'enforcer', t: 'He was found folded in a luggage cage. It was very neatly done.' },
+    { s: 'sirius', t: 'And if I say no?' },
+    { s: 'enforcer', t: 'Then we skip the form.' },
+    { s: 'sirius', t: '...Well, I do hate forms.' },
   ],
   pro_after: [
+    { s: 'n', t: 'It goes quiet. One of them is still holding the form.' },
     { s: 'n', t: 'Something heavy lands on the carriage roof. It has a beak.' },
-    { s: 'gienah', t: 'Item. One clerk, retired. Item. One briefcase, chained. Item. One knee, poor condition.' },
+    { s: 'gienah', t: 'Item. One clerk, retired. Item. One briefcase, chained. Item. Two enforcers, broken.' },
+    { s: 'sirius', t: 'They were like that when I got here.' },
+    { s: 'gienah', t: 'Item. One knee, poor condition.' },
     { s: 'sirius', t: 'Everyone\'s a critic.' },
+    { s: 'n', t: 'To explain any of this, it helps to go back eleven hours, to when it was only a bad Tuesday.' },
   ],
   // ---------------- CONCOURSE: arrival ----------------
   con_start: [
@@ -62,6 +74,7 @@ export const DLG = {
   van_body: [
     { s: 'sirius', t: 'Evening.' },
     { s: 'n', t: 'A man in an Errata uniform is folded into a luggage cage. A brown tag on his wrist reads UNCLAIMED. His other wrist is chained to a briefcase.' },
+    { s: 'n', t: 'He has been folded with real care. Somebody, at some point, has worked in linens.' },
     { s: 'sirius', t: 'Ah.' },
     { s: 'sirius', t: 'Nobody dies twice. That\'s the one rule everybody agrees on.' },
     { s: 'sirius', t: '...You\'ve let the side down, mate.' },
@@ -97,6 +110,7 @@ export const DLG = {
       { t: 'You\'re going to write that the knee was the problem.', go: '@receipt', if: 'ng', tag: '[Receipt]' },
     ] },
     { label: 'complain', s: 'mirfak', t: 'Oh, good. That\'s Form 12. In triplicate. They\'ll get back to you in, ooh, a century? A century and a bit.' },
+    { s: 'mirfak', t: 'If you pass away in the meantime, don\'t worry. It stays valid.' },
     { s: 'sirius', t: 'Lovely. I\'ll wait somewhere else.', go: '@out' },
     { label: 'badge', s: 'mirfak', t: 'It\'s, yes, it\'s very real. It came in a box.', go: '@out' },
     { label: 'receipt', s: 'mirfak', t: 'I... how did you... I hadn\'t written that yet.' },
@@ -217,11 +231,13 @@ export const DLG = {
     { if: 'item:lost_ticket', s: 'fomalhaut', t: '...Never used the return half. Didn\'t think I\'d want to go back.' },
     { if: 'item:lost_ticket', s: 'fomalhaut', t: 'Don\'t, actually. But it\'s nice to have it.', fx: [['take', 'lost_ticket', 1], ['money', 'favor', 1], ['flag', 'ret_ticket']] },
     { if: '!item:lost_ticket', s: 'fomalhaut', t: 'If the world ends I\'m not doing a double shift. Put that in your receipts.' },
+    { if: '!item:lost_ticket', s: 'fomalhaut', t: 'Bloke asked me earlier if the train was safe. I said, mate, what\'s the worst that could happen.' },
   ],
   menkar_talk: [
     { s: 'menkar', t: 'The 11:52 is late.' },
     { s: 'sirius', t: 'It\'s always late.' },
     { s: 'menkar', t: 'And every day I am surprised. That is what professionalism is, Sirius. Being surprised, on schedule.' },
+    { s: 'menkar', t: 'And not one person has ever died on my platforms. They arrive that way. The figures are excellent.' },
     { if: '!era:concourse.counterweight', s: 'menkar', t: 'And no, you can\'t use the lift. It\'s been out since the Cold Winter. The counterweight seized and nobody living knows how it was set.' },
     { if: 'era:concourse.counterweight', s: 'menkar', t: 'The lift is working. It has never worked. I find that I don\'t like it.' },
     { if: 'flag:hamal_crisis & !flag:hamal_fixed', s: 'sirius', t: 'Mr Hamal\'s lost the tea concession. He needs a job.' },
@@ -238,6 +254,7 @@ export const DLG = {
   ],
   hamal_talk: [
     { if: '!era:concourse.tarazed', s: 'hamal', t: 'Tea, soup or something brown. Don\'t ask what the brown is. It\'s brown.' },
+    { if: '!era:concourse.tarazed', s: 'hamal', t: 'Had a complaint once. Gentleman said the soup had killed him. I said, sir, look around you.' },
     { if: '!era:concourse.tarazed', fx: [['shop', 'hamal']] },
     { if: 'era:concourse.tarazed & !flag:hamal_fixed', s: 'hamal', t: 'Thirty-one years I had that trolley. Then this morning I wake up and I never had it. Apparently somebody\'s grandad didn\'t die.' },
     { if: 'era:concourse.tarazed & !flag:hamal_fixed', s: 'capella', t: 'He\'s got a case, you know. You can\'t rewrite a man\'s job out of history and not pay him for it. That\'s union rules.' },
@@ -249,6 +266,9 @@ export const DLG = {
     { s: 'sirius', t: 'Sirius. You know me, Zaurak. We had lunch in 1790.' },
     { s: 'zaurak', t: 'I have lunch with everyone eventually. Name?' },
     { s: 'sirius', t: '...Sirius.' },
+    { s: 'zaurak', t: 'Cause of arrival?' },
+    { s: 'sirius', t: 'I work here.' },
+    { s: 'zaurak', t: 'I\'ll put natural causes.' },
     { if: '!flag:got_anchor', s: 'zaurak', t: 'Registry says the Undercroft\'s fading. You\'re entitled to one Anchor Beacon. Sign here. And here. Not there.', fx: [['give', 'anchor', 1], ['flag', 'got_anchor']] },
     { choices: [
       { t: 'Who was the last clerk on duty who never signed off?', go: '@reg', if: 'ev:ev_roster & !ev:ev_register' },
@@ -296,10 +316,10 @@ export const DLG = {
     { if: '!flag:mira_talk2', s: 'mira', t: 'A house with a lighthouse out the window. The light went round the wrong way. Mum said that was normal.' },
     { if: '!flag:mira_talk2', s: 'n', t: 'The itch on the back of Sirius\'s hand gets worse.', fx: [['flag', 'mira_talk2']] },
   ],
-  passenger1: [{ s: 'passenger', t: 'I was told there\'d be a light at the end of a tunnel. There was. It was a vending machine.' }],
-  passenger2: [{ s: 'passenger', t: 'We\'ve been in this queue since the Napoleonic Wars. Well. One of them. There were a few.' }],
-  passenger3: [{ s: 'ventriloquist', t: 'He\'s not dead, he\'s wood. I keep telling them.' }, { s: 'n', t: 'The dummy says nothing, in a way that feels pointed.' }],
-  passenger4: [{ s: 'passenger', t: 'I asked if I could go back for my reading glasses. They said I could put in a request. I put it in in 1922.' }],
+  passenger1: [{ s: 'passenger', t: 'I was told there\'d be a light at the end of a tunnel. There was. It was a vending machine.' }, { s: 'passenger', t: 'It was out of order.' }],
+  passenger2: [{ s: 'passenger', t: 'We\'ve been in this queue since the Napoleonic Wars. Well. One of them. There were a few.' }, { s: 'passenger', t: 'The chap in front popped out for a moment in 1840. We don\'t talk about him. We did all move up one.' }],
+  passenger3: [{ s: 'ventriloquist', t: 'He\'s not dead, he\'s wood. I keep telling them. Outlived me by four years. Toured and everything.' }, { s: 'n', t: 'The dummy says nothing, in a way that feels pointed.' }],
+  passenger4: [{ s: 'passenger', t: 'I asked if I could go back for my reading glasses. They said I could put in a request. I put it in in 1922.' }, { s: 'passenger', t: 'They wrote back last week. Apparently I was buried in them.' }],
   // ---------------- LIGHTWELL / WINTER ----------------
   lightwell_first: [
     { s: 'n', t: 'The pool of starlight under the clock is older than the floor it lies on. Thuban\'s light reaches into it like a hand into cold water.' },
@@ -453,9 +473,11 @@ export const RADIO = [
     'And now the Shipping and Soul Forecast, issued by the Registry at ten to twelve. Cassiopeia, Perseus, Lyra: westerly, four or five, occasionally six. Ursa Major: good, becoming poor later.',
     'Thuban: no data. Thuban has not been issued a forecast for three hundred years, and the Registry would like to keep it that way.',
     'The Undercroft: fading. Lost Luggage Hall, Moth Archive, Old Ticket Office: losing definition, becoming outline later. Listeners are advised to anchor what they love and accept the rest.',
+    'And the obituaries. Everyone. Thank you for listening.',
     'Saltmarch: not in service. Saltmarch has never been in service. That concludes the forecast.',
   ] },
   { id: 'union', name: 'Union Overtime FM', voice: 'en-AU', rate: 1.0, pitch: 1.0, lines: [
+    'Condolences to the family of Big Alcor, who fell in the coal hopper Friday. He is survived by a wife, two boys and, technically, the 9:14 to Kiln, which ran beautifully.',
     'So I says to him, mate, that is not a ghost in the pneumatic tube, that is Kevin. Kevin has been in there since Thursday. He likes it.',
     'Reminder to all lightermen: the crane on Platform Omega has a chain held together with rust and optimism. If anyone ever needs to drop something heavy on someone, that is your crane.',
     'Lost and found. Somebody has left a ticket puncher in the Old Ticket Office. Jammed. Capella reckons it has potential. Capella reckons everything has potential.',

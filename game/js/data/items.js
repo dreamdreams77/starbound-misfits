@@ -3,7 +3,7 @@
 export const WEAPONS = {
   w_hook: { name: 'Signal Lamp on a Hook', who: 'sirius', elem: 'kinetic', atk: 0, reach: 2.6, sockets: 2, links: [[0, 1]], desc: 'A transit signal lamp on a hooked iron pole. Holds Thuban\'s light.' },
   w_lamp_jolt: { name: 'Live-Rail Lamp', who: 'sirius', elem: 'shock', atk: 3, reach: 2.6, sockets: 2, links: [[0, 1]], desc: 'Capella wired a Rigel gem into the lamp housing. Every third hit Jolts.', every3: 'jolt' },
-  w_persuader: { name: 'The Persuader', who: 'capella', elem: 'kinetic', atk: 0, reach: 2.2, sockets: 3, links: [[0, 1]], desc: 'A heavy rivet-driver. Slow, enormous hits, rivets at range.' },
+  w_persuader: { name: 'The Persuader', who: 'capella', elem: 'kinetic', atk: 0, reach: 2.2, sockets: 3, links: [[0, 1]], desc: 'A heavy rivet-driver. Slow, enormous hits, rivets at range. Has never lost an argument.' },
   w_frostpunch: { name: 'Pneumatic Ticket Puncher', who: 'capella', elem: 'frost', atk: 2, reach: 2.0, sockets: 2, links: [[0, 1]], desc: 'A ticket puncher with a Vega gem welded on. Every melee hit freezes the target\'s next action for a beat.', freezeHit: 1 },
   w_gauntlet: { name: 'Dented Bureau Gauntlet', who: 'antares', elem: 'kinetic', atk: 3, reach: 2.0, sockets: 2, links: [[0, 1]], desc: 'Issued to Erasers. His has a dent the shape of a door he did not go through.' },
   w_orrery: { name: 'Pocket Orrery', who: 'eta', elem: 'shock', atk: 1, reach: 2.2, sockets: 2, links: [[0, 1]], desc: 'A brass orrery on a walking stick. Two of the planets are wrong on purpose.', ranged: true },
@@ -28,19 +28,19 @@ export const SYNERGY = {
 
 export const ITEMS = {
   // consumables
-  tea: { name: 'Healing tea', kind: 'use', price: 6, desc: 'Mrs Gacrux\'s. Restores 45% health. Tastes of the urn.' },
-  salts: { name: 'Smelling salts', kind: 'use', price: 10, desc: 'Gets someone back on their feet with 40% health.' },
-  firebomb: { name: 'Lamp-oil firebomb', kind: 'use', desc: 'Thrown. Ember damage and spills burning oil.' },
+  tea: { name: 'Healing tea', kind: 'use', price: 6, desc: 'Mrs Gacrux\'s. Restores 45% health. Tastes of the urn. Not the tea urn.' },
+  salts: { name: 'Smelling salts', kind: 'use', price: 10, desc: 'Gets someone back on their feet with 40% health and a list of complaints.' },
+  firebomb: { name: 'Lamp-oil firebomb', kind: 'use', desc: 'Thrown. Ember damage and spills burning oil. Strictly forbidden on trains, which is where everyone needs one.' },
   skeleton_key: { name: 'Skeleton key (temporary)', kind: 'key', desc: 'Forged from Redacted Dust. Opens one lock, then forgets how.' },
   star_shard: { name: 'Star-Shard', kind: 'rare', desc: 'A splinter of a real star. Keeps a memory intact, or pays for rewriting a record.' },
   anchor: { name: 'Anchor Beacon', kind: 'key', desc: 'Holds a fading room in place. You have fewer than you need.' },
   // materials
-  brass: { name: 'Brass fittings', kind: 'mat', desc: 'Off a dead Automaton.' },
+  brass: { name: 'Brass fittings', kind: 'mat', desc: 'Off a dead Automaton. It had been promised a chair.' },
   paper: { name: 'Ledger paper', kind: 'mat', desc: 'Good for forging. Moths like it.' },
-  silk: { name: 'Moth silk', kind: 'mat', desc: 'Flammable. Very.' },
-  oil: { name: 'Lamp oil', kind: 'mat', desc: 'From the depot. Don\'t smoke.' },
+  silk: { name: 'Moth silk', kind: 'mat', desc: 'Flammable. Very. Nobody has told the moths.' },
+  oil: { name: 'Lamp oil', kind: 'mat', desc: 'From the depot. The last man to smoke near it is also in the depot, broadly speaking.' },
   // junk for jury-rigging
-  j_puncher: { name: 'Pneumatic ticket puncher', kind: 'junk', desc: 'Jammed. Capella says it has potential.' },
+  j_puncher: { name: 'Pneumatic ticket puncher', kind: 'junk', desc: 'Jammed. Nobody has asked with what. Capella says it has potential.' },
   j_lamp: { name: 'Spare lamp housing', kind: 'junk', desc: 'Fits Sirius\'s pole.' },
   // lost property (side quest)
   lost_glove: { name: 'One kid glove', kind: 'lost', owner: 'gacrux', desc: 'Left hand. Embroidered "G".' },

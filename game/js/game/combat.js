@@ -16,6 +16,7 @@ import { sfx, music, intensity } from '../core/audio.js';
 import { I } from '../core/input.js';
 import { clamp, dist, angTo, wrapAng, rng, bus } from '../core/util.js';
 import { UI } from './ui.js';
+import { QUIPS, STRAIGHT } from '../data/wit.js';
 import { sparks, tickSparks, clearSparks } from '../render/sparks.js';
 
 export const BOSS = { hp: 4.2, dmg: 1.55 };
@@ -158,6 +159,7 @@ export function spawnEnemy(type, x, z) {
 }
 
 export function endCombat(victory) {
+  C.wasStraight = C.enemies.some(e => STRAIGHT.has(e.type));
   C.lesson = null; UI.lesson(null); clearSparks();
   clearMemory(); C.forgotten = new Set();
   C.active = false; while (timers.length) { const t = timers.shift(); try { t.fn(); } catch {} }
@@ -272,6 +274,7 @@ function impact(e, o, el, broke) {
   hold(big ? 0.085 : 0.035); shake(big ? 0.22 : 0.08);
   if (!e.def.boss) { const k = big ? 3.2 : 1.4; e.vel.x += dx / d * k; e.vel.z += dz / d * k; }
 }
+const downLine = id => { const d = QUIPS[id]?.down; return d && !C.enemies.some(e => STRAIGHT.has(e.type)) ? d[Math.floor(Math.random() * d.length)] : null; };
 function hold(t) { C.stopT = Math.max(C.stopT || 0, t); }
 function killEnemy(e) {
   e.dead = true; e.state = 'down'; e.next = null; removeTele(e);
@@ -281,7 +284,7 @@ function killEnemy(e) {
   for (const id of S.d.reserve || []) S.do({ t: 'xp', char: id, n: def.xp }, 'combat');
   if (def.scrip) S.earn('scrip', def.scrip, 'combat');
   for (const [id, ch] of def.drops || []) if (R() < ch) dropLoot(id);
-  bus.emit('enemy-down', e.type);
+  bus.emit('enemy-down', e.type); bus.emit('quip', { kind: 'kill', who: C.leader?.id, foe: e.type });
 }
 function dropLoot(id) {
   if (id === 'lost_any') { const pool = ['lost_glove', 'lost_photo'].filter(i => !S.item(i) && !S.flag('got_' + i.slice(5))); if (!pool.length) return; id = pool[0]; S.setFlag('got_' + id.slice(5)); }
@@ -303,8 +306,8 @@ export function hurtParty(p, base, o = {}) {
   p.hp -= dmg; tally('partyHit'); C.tookWindow.push([C.t, dmg]); hitFlash(p.rig); sfx('hurt'); float(p, String(dmg), 'ally');
   if (o.stagger && !p.guarding) { p.lock = Math.max(p.lock, 0.35); p.state = 'hit'; }
   if (o.status) applyStatus(p, o.status, 6);
-  if (p === C.leader) shake(0.35);
-  if (p.hp <= 0) { p.hp = 0; p.dead = true; p.state = 'down'; p.lock = 99; UI.toast(`${CHARS[p.id].name} is down.`, 'red'); if (p.id === 'capella') swapFade(p, true); }
+  if (p === C.leader) { shake(0.35); if (p.hp > 0) bus.emit('quip', { kind: 'hurt', who: p.id }); }
+  if (p.hp <= 0) { p.hp = 0; p.dead = true; p.state = 'down'; p.lock = 99; UI.toast(downLine(p.id) || `${CHARS[p.id].name} is down.`, 'red'); if (p.id === 'capella') swapFade(p, true); }
   else if (p.id === 'capella' && p.hp < p.maxHp * 0.3) swapFade(p, true);
 }
 function swapFade(p, on) { /* Capella's face thins to bone when her star fades */ if (p._faded === on) return; p._faded = on; setSkullFace(p.rig, on); }
@@ -467,7 +470,7 @@ function defendOrHit(p, e, a) {
   const parried = (C.t - p.guardT) < win + 0.06 || (S.options.autoparry && p === C.leader && R() < 0.75);
   if (parried && a.kind !== 'circle') {
     const fx = p.stats.fx; p.ap = Math.min(6, p.ap + 1 + (fx.parryAp || 0)); sfx('parry'); float(p, 'PARRY', 'perfect'); UI.flash(0.35);
-    sparks((p.pos.x + e.pos.x) / 2, p.pos.y + 1.3, (p.pos.z + e.pos.z) / 2, 0xfff0c0, 26, 0, 0, 1.4); if (p === C.leader) { hold(0.1); shake(0.25); learned('guard'); }
+    sparks((p.pos.x + e.pos.x) / 2, p.pos.y + 1.3, (p.pos.z + e.pos.z) / 2, 0xfff0c0, 26, 0, 0, 1.4); if (p === C.leader) { hold(0.1); shake(0.25); learned('guard'); bus.emit('quip', { kind: 'parry', who: p.id }); }
     e.stagger += 22; const d = dist(e.pos.x, e.pos.z, p.pos.x, p.pos.z) || 1;
     e.vel.x += (e.pos.x - p.pos.x) / d * 9; e.vel.z += (e.pos.z - p.pos.z) / d * 9;
     checkShoveHazard(e); return;

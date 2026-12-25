@@ -94,6 +94,12 @@ export const UI = {
   },
   lessonDone() { this.lessonNow(false); $('lesson').classList.add('done'); },
   lessonNow(on) { if (this._now !== on) { this._now = on; document.body.classList.toggle('teach-now', on); } },
+  // a caption nobody asked for: the tannoy, or somebody muttering mid-fight
+  aside(name, text) {
+    const el = $('aside'); el.innerHTML = `<b>${esc(name)}</b> ${esc(text)}`; el.classList.remove('hidden'); clearTimeout(this._at);
+    this._at = setTimeout(() => el.classList.add('hidden'), 2200 + text.length * 55);
+  },
+  hush() { clearTimeout(this._at); $('aside').classList.add('hidden'); },
   saved() { const el = $('saved'); el.classList.remove('hidden', 'go'); void el.offsetWidth; el.classList.add('go'); },
   hudArea(name, ch = 1) { $('area-name').textContent = name; $('chap-name').textContent = CHAPTERS[ch] || CHAPTERS[1]; },
 
@@ -241,7 +247,7 @@ export const UI = {
     });
   },
   closeDialogue() { $('dialogue').classList.add('hidden'); $('dlg-choices').innerHTML = ''; },
-  letterbox(on, caption = '', sub = '') { this.show('letterbox', on); const art = on && (CHAPTER_ART[caption] || (/^Dossier/.test(caption) ? 'desk' : null)); $('letterbox').classList.toggle('art', !!art); $('letterbox').style.backgroundImage = art ? `linear-gradient(180deg,#0009 0%,#0002 30%,#0006 50%,#0003 70%,#000b 100%),url(assets/art/${art}.jpg)` : ''; $('caption').innerHTML = caption ? `${esc(caption)}${sub ? `<small>${esc(sub)}</small>` : ''}` : ''; },
+  letterbox(on, caption = '', sub = '') { if (on) this.hush(); this.show('letterbox', on); const art = on && (CHAPTER_ART[caption] || (/^Dossier/.test(caption) ? 'desk' : null)); $('letterbox').classList.toggle('art', !!art); $('letterbox').style.backgroundImage = art ? `linear-gradient(180deg,#0009 0%,#0002 30%,#0006 50%,#0003 70%,#000b 100%),url(assets/art/${art}.jpg)` : ''; $('caption').innerHTML = caption ? `${esc(caption)}${sub ? `<small>${esc(sub)}</small>` : ''}` : ''; },
   fade(on) { $('fade').classList.toggle('on', on); return new Promise(r => setTimeout(r, 520)); },
 
   // ---------------- menus ----------------

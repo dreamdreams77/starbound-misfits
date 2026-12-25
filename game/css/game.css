@@ -451,3 +451,9 @@ body.lesson-on #target{display:none}
 #lesson h4 i{margin-left:10px}
 @media (max-width:640px) and (orientation:portrait){body.touch #lesson{top:54px}body.touch.in-combat.lesson-on #party{top:172px}}
 @media (max-height:480px){body.lesson-on:has(#lesson-skip) #ribbon{visibility:hidden}body.lesson-on #lesson:has(#lesson-skip){top:8px}}
+/* tannoy and muttering */
+#aside{position:absolute;left:50%;top:128px;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100vw - 28px));box-sizing:border-box;background:#0b0d10e0;color:#efe9da;font:500 16px/1.35 var(--ui);padding:7px 12px;border-radius:4px;pointer-events:none;z-index:5}
+#aside b{color:#e3c27c;font-weight:600;margin-right:5px}#aside b:empty{display:none}
+body:has(#radio-sub:not(.hidden)) #aside,body:has(#dialogue:not(.hidden)) #aside,body:has(#menu:not(.hidden)) #aside{visibility:hidden}
+@media (max-width:640px) and (orientation:portrait){body.touch.in-combat #aside{top:158px}}
+@media (max-height:480px){#aside{top:88px;font-size:14px}}

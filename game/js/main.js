@@ -25,6 +25,7 @@ import * as CB from './game/combat.js';
 import { UI } from './game/ui.js';
 import { runScene, cond, applyFx } from './game/scenes.js';
 import { rollDie } from './game/die.js';
+import { TANNOY, QUIPS, STRAIGHT, CERTIFICATE } from './data/wit.js';
 
 const G = {
   mode: 'title', world: null, areaId: null, party: {}, leader: null, npcs: [], temps: [], paused: false, busy: false, t: 0,
@@ -169,7 +170,7 @@ function clearTemps() { for (const t of G.temps) t.dispose(); G.temps = []; }
 
 // ---------------------------------------------------------------- scenes and the deferred queue
 async function play(sceneId) {
-  G.busy = true; UI.prompt(null);
+  G.busy = true; UI.prompt(null); UI.hush();
   const speakers = new Set();
   const q = await runScene(sceneId, { onLine: s => { const n = G.npcs.find(n => n.def.dlg === sceneId || n.def.model === s); if (n) n.actor.talking = 3; } });
   clearTemps(); syncParty(); refreshNpcs();
@@ -321,7 +322,8 @@ async function finishCombat(win) {
 async function defeat(done) {
   const d = DEFEAT[G.areaId] || DEFEAT.concourse;
   G.busy = true; await UI.fade(true);
-  UI.letterbox(true, d.title, d.text);
+  const straight = CB.C.wasStraight, cert = CERTIFICATE[Math.floor(Math.random() * CERTIFICATE.length)];
+  UI.letterbox(true, d.title, straight ? d.text : `${d.text} ${cert}`);
   if (d.scrip) S.pay('scrip', Math.min(d.scrip, S.d.money.scrip), 'defeat'); if (d.heat) S.heat(d.heat, 'defeat');
   for (const id of S.d.party) S.d.chars[id].hp = Math.round(CB.statsFor(id).maxHp * 0.6);
   // let the fight happen again
@@ -331,7 +333,7 @@ async function defeat(done) {
   if (done.encId === 'reconciler') S.setFlag('trig_t_zuben', false, 'defeat');
   if (done.encId === 'depot_yard') S.setFlag('met_capella', false, 'defeat');
   if (done.encId === 'rigel') { S.setFlag('trig_k_rigel_t', false, 'defeat'); S.setFlag('rigel_fight_on', false, 'defeat'); }
-  await sleep(3800); UI.letterbox(false);
+  await sleep(straight ? 3800 : 6200); UI.letterbox(false);
   if (done.encId === 'pro_train') { loadArea('freight_prologue', 'start'); await UI.fade(false); G.busy = false; return startEncounter('pro_train'); }
   const spawn = AREAS[G.areaId].spawns.bench ? 'bench' : AREAS[G.areaId].spawns.fromConcourse ? 'fromConcourse' : 'start';
   loadArea(G.areaId, spawn); await UI.fade(false); G.busy = false;
@@ -356,7 +358,7 @@ function loop(now) {
   if (G.mode !== 'title' && !G.paused) S.meta.playtime += dt;
   if (I.pressed('menu') && (G.mode === 'explore') && !G.busy) { if (!$('menu').classList.contains('hidden')) UI.closeMenu(); else if (!G.paused) UI.openMenu('items'); }
   if (!G.paused && G.world) {
-    if (G.mode === 'explore') { explore(dt); autoKeep(dt); }
+    if (G.mode === 'explore') { explore(dt); autoKeep(dt); tannoy(dt); }
     else if (G.mode === 'combat') combat(dt);
     else if (G.mode === 'title') { E.cam.yaw += dt * 0.04; }
     for (const n of G.npcs) n.actor.update(dt, G.world, G.leader?.pos);
@@ -744,6 +746,23 @@ function combat(dt) {
 function thumb() {
   try { render(G.t); const c = document.createElement('canvas'); c.width = 160; c.height = 90; c.getContext('2d').drawImage(E.renderer.domElement, 0, 0, 160, 90); return c.toDataURL('image/jpeg', 0.6); } catch { return null; }
 }
+// ---------------------------------------------------------------- the dry end: announcements and muttering
+const said = new Set(); let tannoyT = 14, quipAt = -99;
+function fresh(list) { const l = (list || []).filter(t => !said.has(t)); if (!l.length) return null; const t = l[Math.floor(Math.random() * l.length)]; said.add(t); return t; }
+function tannoy(dt) { // only while the player is wandering with nothing else on screen, and never the same line twice in a sitting
+  const set = TANNOY[G.areaId] || (G.areaId?.startsWith('kiln') ? TANNOY.kiln : null);
+  if (!set || G.busy || G.radio < RADIO.length && !$('radio-sub').classList.contains('hidden') || !$('menu').classList.contains('hidden')) return;
+  if ((tannoyT -= dt) > 0) return; tannoyT = 38 + Math.random() * 22;
+  const t = fresh(set[1]); if (t) { sfx('static'); UI.aside(set[0], t); }
+}
+bus.on('quip', ({ kind, who, foe }) => {
+  const C = CB.C; if (G.simulating || C.lesson || !$('lesson').classList.contains('hidden') || C.enemies.some(e => STRAIGHT.has(e.type))) return;
+  if (kind !== 'start' && (G.t - quipAt < 10 || Math.random() < 0.45)) return;
+  const foeTalks = foe === 'enforcer' && Math.random() < 0.5, id = foeTalks ? 'enforcer' : who, t = fresh(QUIPS[id]?.[kind]); if (!t) return;
+  quipAt = G.t; UI.aside(foeTalks ? 'Audit Enforcer' : id === 'gomeisa' ? '' : CHARS[id].name, t);
+});
+bus.on('combat-start', () => { UI.hush(); const foe = CB.C.enemies[0]?.type; setTimeout(() => { if (G.mode === 'combat') bus.emit('quip', { kind: 'start', who: G.leader?.id, foe }); }, 2400); });
+
 // Progress inside an area is kept too: once the player has control again after a fight, scene or pick-up, and when the page is put away.
 let settled = 0, savedLog = -1, savedAt = 0;
 const canKeep = () => G.mode === 'explore' && !G.busy && !G.paused && !combatDone && G.leader && !G.leader.air && G.areaId !== 'freight_prologue' && $('menu').classList.contains('hidden') && $('dialogue').classList.contains('hidden') && $('title').classList.contains('hidden');
