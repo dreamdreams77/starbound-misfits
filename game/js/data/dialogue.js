@@ -228,7 +228,9 @@ export const DLG = {
     { s: 'mira', t: 'You\'re not my mum.' },
     { s: 'sirius', t: 'No. I\'d be a lot worse at it.' },
     { s: 'mira', t: 'I\'ll wait in Lost Property, then. It\'s where lost things go.' },
-    { fx: [['flag', 'mira_safe'], ['quest', 'mira', 1], ['obj', 'Find out how long Inspector Zubeneschamali has been on shift. Try the light under the clock.']] },
+    { fx: [['flag', 'mira_safe'], ['quest', 'mira', 1]] },
+    { if: '!flag:omega_open & !ev:ev_roster', fx: [['obj', 'Find out how long Inspector Zubeneschamali has been on shift. Try the light under the clock.']] },
+    { if: 'flag:omega_open', fx: [['obj', 'Platform Omega is open. Officer Zuben is waiting.']] },
   ],
   // ---------------- CONCOURSE NPCs ----------------
   fom_talk: [
@@ -349,7 +351,9 @@ export const DLG = {
     { s: 'schamali', t: 'Morning! First day. Well. First shift. Six o\'clock sharp. They say someone will relieve me at six tonight.' },
     { s: 'n', t: 'The party exchange a look.' },
     { s: 'algol', t: '...Do they.' },
-    { s: 'schamali', t: 'Here\'s my roster, it\'s all very official. Would you like a copy? I had three made. I\'m very excited.', fx: [['evidence', 'ev_roster'], ['obj', 'Back to the present. Find out what the Standing Orders say about a shift that never ended. They\'re in the Stationmaster\'s office, if you can get up there.']] },
+    { s: 'schamali', t: 'Here\'s my roster, it\'s all very official. Would you like a copy? I had three made. I\'m very excited.', fx: [['evidence', 'ev_roster']] },
+    { if: '!ev:ev_order12 & !flag:omega_open', fx: [['obj', 'Back to the present. Find out what the Standing Orders say about a shift that never ended. They\'re in the Stationmaster\'s office, if you can get up there.']] },
+    { if: 'ev:ev_order12 & !flag:omega_open', fx: [['obj', 'Back to the present. Show Inspector Zubeneschamali her roster and the Standing Orders.']] },
     { s: 'schamali', t: 'My brother\'s in Accounts. He says gate work is beneath a Zubene. I say a gate is a scale with hinges.' },
   ],
   tarazed: [

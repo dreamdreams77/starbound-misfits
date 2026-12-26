@@ -262,7 +262,9 @@ export const DLG2 = {
     { if: '!flag:met_vela', s: 'vela', t: 'I sell maps of places that stopped. There\'s a difference. You can\'t visit either, but one of them sends a postcard.' },
     { if: '!flag:met_vela', s: 'sirius', t: 'We need the Clearing House.' },
     { if: '!flag:met_vela', s: 'vela', t: 'Everyone needs the Clearing House. It only opens for remittances. The Choir sends theirs down the bucket lift every night, from the hospice under the Under-Deck. Their key goes with it.' },
-    { if: '!flag:met_vela', s: 'vela', t: 'And if you\'re going down there, three of my pages blew off the stall in the last gale. One on the gallery, one in the bucket grease, one under the tonic stall. Bring them back and I\'ll make it worth your while. I mean that in the ordinary way.', fx: [['flag', 'met_vela'], ['quest', 'vela', 0], ['obj', 'Get to the Choir hospice: the bucket lift is on the Under-Deck. Vela wants three map pages back.']] },
+    { if: '!flag:met_vela', s: 'vela', t: 'And if you\'re going down there, three of my pages blew off the stall in the last gale. One on the gallery, one in the bucket grease, one under the tonic stall. Bring them back and I\'ll make it worth your while. I mean that in the ordinary way.', fx: [['quest', 'vela', 0]] },
+    { if: '!flag:met_vela & !flag:hosp_seen & !flag:engine_done', fx: [['obj', 'Get to the Choir hospice: the bucket lift is on the Under-Deck. Vela wants three map pages back.']] },
+    { if: '!flag:met_vela', fx: [['flag', 'met_vela']], end: true },
     { if: 'flag:met_vela & item:map_scrap & !flag:vela_done', s: 'sirius', t: 'Your pages.' },
     { if: 'flag:met_vela & item:map_scrap & !flag:vela_done', s: 'vela', t: 'Let me count. I\'m not good at counting things that are there.' },
     { label: 'chk', if: 'flag:met_vela & !flag:vela_done', choices: [
