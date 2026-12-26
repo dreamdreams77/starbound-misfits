@@ -129,14 +129,14 @@ export const PLACES2 = {
     ],
     items: [
       { id: 'signatures', x: -10, z: 12.8, r: 1.8, label: 'Signing ledger', if: '!ev:ev_signatures', evidence: 'ev_signatures' },
+      { id: 'bench', x: 14, z: 15.6, r: 1.8, label: 'Waiting Bench (save)', action: 'bench' },
       { id: 'terms', x: -12, z: 11, r: 1.8, label: 'A stack of blank Form 9-B', if: '!ev:ev_9b', evidence: 'ev_9b' },
       { id: 'h_board', x: 13, z: 6.4, r: 1.8, label: 'Activities board', scene: 'p_board' },
       { id: 'h_jars', x: 18, z: 10, r: 1.8, label: 'Shelf of jars', scene: 'p_jars' },
       { id: 'chapel_door', x: 0, z: 4.5, r: 2.2, label: 'Chapel door', action: 'chapelDoor', if: '!flag:engine_done' },
     ],
     exits: [{ x: -19.5, z: 8, w: 1.5, d: 4, to: 'penumbra_market', spawn: 'fromHospice', label: 'Bucket lift' }],
-    triggers: [{ id: 'bench', x: 14, z: 15.6, r: 1.8, label: 'Waiting Bench (save)', action: 'bench' },
-      { id: 'p_hosp_t', x: -16, z: 8, r: 6, once: true, if: '!flag:hosp_seen', scene: 'p_hospice', fx: [['flag', 'hosp_seen']] }],
+    triggers: [{ id: 'p_hosp_t', x: -16, z: 8, r: 6, once: true, if: '!flag:hosp_seen', scene: 'p_hospice', fx: [['flag', 'hosp_seen']] }],
   },
   clearing_house: {
     npcs: [{ id: 'mintaka', model: 'sadalsuud', x: 2, z: -2.4, rot: 0, dlg: 'p_mintaka', label: 'Teller Mintaka' }],

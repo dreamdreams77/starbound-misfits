@@ -191,7 +191,7 @@ export const DLG6 = {
     { s: 'n', t: 'The card for the Unremembering Act is in the wrong drawer, between TEAPOTS, CHIPPED and TEDDY BEARS, EVIDENCE. It says: "Drafting papers: Drafting Room. Epoch: three hundred and thirty-nine years ago. Not to be consulted."' },
     { s: 'algol', t: 'Three hundred and thirty-nine years. That\'s Saltmarch.' },
     { s: 'sirius', t: 'That\'s the itch.' },
-    { fx: [['flag', 'l_catalogued'], ['obj', 'Step into the old light by the west wall: the Drafting Room, 339 years ago.']] },
+    { if: '!flag:l_catalogued', fx: [['flag', 'l_catalogued'], ['obj', 'Step into the old light by the west wall: the Drafting Room, 339 years ago.']] },
   ],
   ld_polaris: [
     { s: 'n', t: 'A tall man in a naval greatcoat is writing at the desk by one candle. He doesn\'t look up. The candle flame doesn\'t move. Nothing near him moves.' },

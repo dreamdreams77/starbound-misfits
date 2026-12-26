@@ -37,11 +37,16 @@ export class Actor {
   step(dt, world, want, accel = 26) {
     this.vel.x = damp(this.vel.x, want.x, accel * 0.25, dt);
     this.vel.z = damp(this.vel.z, want.z, accel * 0.25, dt);
-    let nx = this.pos.x + this.vel.x * dt, nz = this.pos.z + this.vel.z * dt;
-    if (world) {
-      const r = world.resolve(nx, nz, this.radius, this.pos.y); nx = r.x; nz = r.z;
-      const g = world.groundAt(nx, nz, this.pos.y + 0.05, this.air ? 0.15 : 0.7);
-      if (g === -Infinity) { nx = this.pos.x; nz = this.pos.z; }
+    // short steps, so a dash on a slow phone can't jump clean over a wall
+    const mx = this.vel.x * dt, mz = this.vel.z * dt, hops = world ? Math.max(1, Math.ceil(Math.hypot(mx, mz) / 0.2)) : 1;
+    let nx = this.pos.x, nz = this.pos.z;
+    if (!world) { nx += mx; nz += mz; }
+    else {
+      for (let i = 0; i < hops; i++) {
+        const r = world.resolve(nx + mx / hops, nz + mz / hops, this.radius, this.pos.y);
+        if (world.groundAt(r.x, r.z, this.pos.y + 0.05, this.air ? 0.15 : 0.7) === -Infinity) break;
+        nx = r.x; nz = r.z;
+      }
       const ground = world.groundAt(nx, nz, this.pos.y + 0.05, this.air ? 0.15 : 0.7);
       this.groundY = ground;
       if (this.air || ground < this.pos.y - 0.08) {

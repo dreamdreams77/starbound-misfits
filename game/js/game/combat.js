@@ -102,6 +102,7 @@ export function startCombat(encId, world, leader, followers, center) {
   showGrid(true);
   if (!C.light) { C.light = new THREE.PointLight(0xe8e0c8, 0, 46, 1.2); E.scene.add(C.light); }
   C.light.position.set(cx, (C.party[0]?.pos.y || 0) + 11, cz); C.light.intensity = 22; if (C.light.parent !== E.scene) E.scene.add(C.light);
+  C.result = null; // the last fight's verdict must not settle this one
   C.stopT = 0; C.lesson = null; if (enc.tutorial && !S.flag('tut_combat')) setLesson('move');
   bus.emit('combat-start', encId);
 }
@@ -162,7 +163,7 @@ export function endCombat(victory) {
   C.wasStraight = C.enemies.some(e => STRAIGHT.has(e.type));
   C.lesson = null; UI.lesson(null); clearSparks();
   clearMemory(); C.forgotten = new Set();
-  C.active = false; while (timers.length) { const t = timers.shift(); try { t.fn(); } catch {} }
+  C.active = false; C.result = null; while (timers.length) { const t = timers.shift(); try { t.fn(); } catch {} }
   for (const e of C.enemies) e.dispose();
   for (const p of C.projectiles) E.scene.remove(p.mesh);
   for (const z of C.zones) if (z.mesh) E.scene.remove(z.mesh);

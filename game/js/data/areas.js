@@ -38,6 +38,7 @@ export const AREAS = {
       { t: 'floor', x: 12, z: 22, w: 16, d: 8, h: 5, mat: 'planks', th: 0.4 },
       { t: 'block', x: 0, z: -36.2, w: 84, d: 0.4, y0: -2, y1: 1.2 },
       { t: 'railing', x1: 4, z1: 18, x2: 20, z2: 18, y: 5 }, { t: 'railing', x1: 20, z1: 18, x2: 20, z2: 26, y: 5 },
+      { t: 'block', x: 12, z: 22.6, w: 16, d: 6.8, y0: -1, y1: 4.4 }, // boarded in under the office
       { t: 'block', x: 3.2, z: 22, w: 0.4, d: 8, y0: 4.6, y1: 7 },
       // outer walls
       box(-33, -24, -32, 26, 16), box(32, -24, 33, -21, 16), box(32, -13, 33, 2, 16), box(32, 8, 33, 26, 16), box(-33, 26, 33, 27, 16),
@@ -56,10 +57,10 @@ export const AREAS = {
       { t: 'desk', x: -12, z: -18, w: 3.4, d: 1.2 }, { t: 'sign', text: 'ARRIVALS', x: -12, z: -19, y: 3.6, s: 0.8 },
       // undercroft stair, depot arch, omega gate
       { t: 'sign', text: 'UNDERCROFT ↓', x: -31, z: 1, y: 3.4, s: 0.8 }, { t: 'ramp', x: -30, z: 1, w: 4, d: 5, h0: 0, h1: -0.6, axis: 'x', mat: 'concrete' },
-      { t: 'arch', x: 32.4, z: 5, w: 6, h: 9, rot: -Math.PI / 2, solid: false }, { t: 'sign', text: 'FREIGHT DEPOT →', x: 31, z: 5, y: 7.5, s: 0.9 },
-      { t: 'arch', x: 32.4, z: -17, w: 6, h: 9, rot: -Math.PI / 2, solid: false }, { t: 'sign', text: 'PLATFORM Ω', x: 31, z: -17, y: 7.5, s: 1 },
+      { t: 'arch', x: 32.4, z: 5, w: 6, h: 9, rot: -Math.PI / 2 }, { t: 'sign', text: 'FREIGHT DEPOT →', x: 31, z: 5, y: 7.5, s: 0.9 },
+      { t: 'arch', x: 32.4, z: -17, w: 6, h: 9, rot: -Math.PI / 2 }, { t: 'sign', text: 'PLATFORM Ω', x: 31, z: -17, y: 7.5, s: 1 },
       // big arches and columns
-      { t: 'arch', x: 0, z: -24, w: 26, h: 15, solid: false },
+      { t: 'arch', x: 0, z: -24, w: 26, h: 15 },
       ...colGrid([-24, -12, 12, 24], [-18, -4, 10]).filter(c => !(c.x === -24 && c.z === -18) && !(c.x === -24 && c.z === 10)),
       { t: 'board', x: 0, z: -23.4, y: 9.8, w: 13 },
       { t: 'clock', x: 0, z: -23.2, y: 15.5, r: 2.2 },
@@ -105,7 +106,7 @@ export const AREAS = {
       { t: 'snowdrift', x: -20, z: 18, w: 4, d: 2.5 }, { t: 'snowdrift', x: 18, z: -14, w: 5, d: 3 }, { t: 'snowdrift', x: -6, z: -28, w: 6, d: 2 }, { t: 'snowdrift', x: 24, z: 20, w: 3, d: 2 },
       { t: 'scaffold', x: -12, z: -22, w: 8, hgt: 10 }, { t: 'scaffold', x: 14, z: -22, w: 8, hgt: 12 }, { t: 'scaffold', x: 20, z: 24, w: 6, hgt: 8 },
       ...colGrid([-24, 24], [-4, 10], { h: 5 }),
-      { t: 'arch', x: 0, z: -24, w: 26, h: 15, solid: false },
+      { t: 'arch', x: 0, z: -24, w: 26, h: 15 },
       { t: 'mural', x: 0, z: 25.6, y: 8, s: 9, rx: 0, ry: Math.PI, title: 'THE PLOUGH POINTS HOME' },
       { t: 'spot', x: 0, z: 6, y: 17, tx: 0, tz: 6, color: 0xfff0d0, i: 60, angle: 0.22 },
       // Lightwell and lift shaft with seized counterweight
@@ -134,6 +135,7 @@ export const AREAS = {
       { t: 'floor', x: 0, z: 26, w: 70, d: 8, mat: 'concrete', tile: 4 },
       { t: 'floor', x: 0, z: -28, w: 40, d: 4, h: 4.5, mat: 'grate', th: 0.3 },
       { t: 'ramp', x: -24, z: -28, w: 8, d: 4, h0: 0, h1: 4.5, axis: 'x', mat: 'grate' },
+      { t: 'block', x: 0, z: -29.5, w: 40, d: 1, y0: 4.3, y1: 7 },
       { t: 'railing', x1: -20, z1: -26, x2: 20, z2: -26, y: 4.5 },
       { t: 'ramp', x: -10, z: -13, w: 3, d: 2, h0: -1.0, h1: 0, axis: 'z', mat: 'concrete' },
       { t: 'ramp', x: 10, z: 13, w: 3, d: 2, h0: 0, h1: -1.0, axis: 'z', mat: 'concrete' },
@@ -224,7 +226,7 @@ export const AREAS = {
       { t: 'lamp', id: 'lamp_omega', x: -12, z: -12, h: 4.6, i: 22, off: true, label: 'Dead gate lamp' },
       ...lampRow(-24, 24, 16, 20, { h: 4.6, i: 18, rot: Math.PI / 2 }), ...lampRow(-24, 24, 16, -20.5, { h: 4.6, i: 18, rot: -Math.PI / 2 }),
       { t: 'conduit', x1: -31, z1: 21, x2: 31, z2: 21, y: 0.3 },
-      { t: 'arch', x: -32.4, z: 0, w: 6, h: 9, rot: Math.PI / 2, solid: false }, { t: 'sign', text: 'PLATFORM Ω', x: -28, z: -21, y: 6, s: 1.2 },
+      { t: 'arch', x: -32.4, z: 0, w: 6, h: 9, rot: Math.PI / 2 }, { t: 'sign', text: 'PLATFORM Ω', x: -28, z: -21, y: 6, s: 1.2 },
       { t: 'gear', x: 30, z: 12, y: 3, r: 2.2, rot: Math.PI / 2 }, { t: 'gear', x: 30, z: -12, y: 3, r: 1.6, rot: Math.PI / 2, spin: -0.3 },
     ],
   },
@@ -339,6 +341,7 @@ export const PLACES = {
       { id: 'dust_cache', x: 4, z: -13, r: 1.6, label: 'Drawer of Redacted Dust', if: '!flag:dust_cache', money: ['dust', 4], flag: 'dust_cache', fade: 'office' },
       { id: 'ped_hall', x: -9, z: -12, r: 1.8, label: 'Anchor pedestal: Lost Luggage Hall', action: 'anchor', zone: 'hall' },
       { id: 'ped_moths', x: -9, z: 17, r: 1.8, label: 'Anchor pedestal: Moth Archive', action: 'anchor', zone: 'moths' },
+      { id: 'bench', x: 11, z: 8.4, r: 1.8, label: 'Waiting Bench (save)', action: 'bench' },
       { id: 'ped_office', x: 8, z: -7, r: 1.8, label: 'Anchor pedestal: Old Ticket Office', action: 'anchor', zone: 'office' },
     ],
     exits: [{ x: -30, z: 0, w: 1.5, d: 6, to: 'concourse', spawn: 'fromUnder', label: 'Concourse' }],
@@ -347,7 +350,6 @@ export const PLACES = {
       { id: 'e_hall', x: -9, z: -6, r: 6, once: true, if: '!flag:e_hall', encounter: 'under_hall', fade: 'hall', fx: [['flag', 'e_hall']] },
       { id: 'e_moths', x: -9, z: 9, r: 6, once: true, if: '!flag:e_moths', encounter: 'under_moths', fade: 'moths', fx: [['flag', 'e_moths']] },
       { id: 'e_auto', x: 8, z: -6, r: 5, once: true, if: '!flag:e_auto', encounter: 'under_auto', fade: 'office', fx: [['flag', 'e_auto']] },
-      { id: 'bench', x: 11, z: 8.4, r: 1.8, label: 'Waiting Bench (save)', action: 'bench' },
       { id: 't_gienah', x: 20, z: 6, r: 5, once: true, if: '!flag:gienah_done', scene: 'gienah_pre', spawnNpc: { model: 'gienah', x: 26, z: 5, temp: true } },
     ],
   },

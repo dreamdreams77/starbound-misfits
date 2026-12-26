@@ -14,7 +14,7 @@ export const AREAS9 = {
       { t: 'wall', x: 0, z: 28.3, w: 56, d: 0.6, hgt: 7, mat: 'deco' },
       { t: 'wall', x: -28.3, z: 4, w: 0.6, d: 48, hgt: 7, mat: 'deco' }, { t: 'wall', x: 28.3, z: 4, w: 0.6, d: 48, hgt: 7, mat: 'deco' },
       { t: 'wall', x: -16, z: -20.3, w: 24, d: 0.6, hgt: 9, mat: 'deco' }, { t: 'wall', x: 16, z: -20.3, w: 24, d: 0.6, hgt: 9, mat: 'deco' },
-      { t: 'arch', x: 0, z: -20, w: 8, h: 11 },
+      { t: 'arch', x: 0, z: -20, w: 8, h: 11 }, { t: 'floor', x: 0, z: -20.5, w: 8, d: 1.6, mat: 'marble', tile: 5 },
       { t: 'bench', x: -6, z: 21, rot: Math.PI, save: true },
       { t: 'rails', x1: -28, z1: 25, x2: 28, z2: 25, y: 0 }, { t: 'train', x: -16, z: 25, cars: 1, color: 0x2a2a2a, engine: true },
       // the hall of desks

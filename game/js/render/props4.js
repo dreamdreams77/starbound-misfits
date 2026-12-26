@@ -105,13 +105,15 @@ Object.assign(PROPS, {
   // The Peerage's bench: a raised curve of seven high-backed seats.
   peerbench(w, p) {
     const g = new THREE.Group(); const n = p.n || 7, R = p.r || 9;
-    const dais = sh(new THREE.Mesh(new THREE.CylinderGeometry(R + 1.5, R + 2, 1.4, 40, 1, false, Math.PI * 0.15, Math.PI * 0.7), matFor('marble', 3, 1))); dais.position.y = 0.7; g.add(dais);
+const step = matFor('marble', 1, 1), ry = p.rot || 0; // a plinth under each chair, solid to walk into
     for (let i = 0; i < n; i++) {
       const a = Math.PI * 0.2 + (i + 0.5) / n * Math.PI * 0.6; const x = Math.cos(a) * R, z = Math.sin(a) * R;
       const seat = new THREE.Group(); const back = sh(new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.4, 0.3), matFor('planks', 0.5, 1))); back.position.set(0, 3.1, -0.35); seat.add(back);
       const cushion = sh(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.25, 1.0), new THREE.MeshStandardMaterial({ color: 0x5a1a1a, roughness: 0.8 }))); cushion.position.y = 1.9; seat.add(cushion);
       const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.25), glowMat(i === 0 && !p.polarisAway ? 0xffffff : 0xffd890, i < (p.lit ?? n) ? 2 : 0.2)); star.position.set(0, 5.1, -0.35); seat.add(star);
       seat.position.set(x, 0, z); seat.lookAt(0, 0, 0); seat.position.y = 0; g.add(seat);
+      const pl = sh(new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.7, 1.7), step)); pl.position.set(0, 0.85, 0); seat.add(pl);
+      w.circle(p.x + x * Math.cos(ry) + z * Math.sin(ry), p.z - x * Math.sin(ry) + z * Math.cos(ry), 0.95, (p.y || 0) - 1, (p.y || 0) + 4.8);
     }
     g.position.set(p.x, p.y || 0, p.z); g.rotation.y = p.rot || 0; w.add(g);
   },

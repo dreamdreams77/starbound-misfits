@@ -264,7 +264,7 @@ async function chapterEnd(lost) {
     S.eraGet('concourse', 'tarazed') ? ['Audit residue', 'Tarazed lived through the Cold Winter. Mrs Gacrux has the tea trolley. Somewhere in the Registry, a clerk has noticed.'] : ['Audit residue', 'The Cold Winter took who it took. Mr Hamal still does the tea.'],
     ['Next: Chapter 2', 'Penumbra, a city in permanent dusk, built on a star nobody will admit is still burning.'],
   ];
-  for (const [a, b] of lines) { UI.letterbox(true, a, b); await sleep(3800); }
+  for (const [a, b] of lines) { UI.letterbox(true, a, b); await sleep(readTime(b)); }
   UI.letterbox(true, CHAPTERS[2], 'The night freight runs on through the dark to a market hung on chains.'); await sleep(3600);
   for (const id of S.d.party) S.d.chars[id].hp = CB.statsFor(id).maxHp;
   S.meta.objective = ''; UI.letterbox(false); UI.show('hud');
@@ -284,7 +284,7 @@ async function actEnd() {
     ['Dossier: Officer Zubenelgenubi', 'A single line in a ledger on the floor of Rigel\'s depot. Balanced, at last. Mirfak keeps the ledger in his coat.'],
     [S.flag('alcyone_done') ? 'Audit residue' : 'Audit residue', 'Alcyone sits on the Kiln siding under a burnt blanket. The Hospice of Last Light is noisy. Somewhere in the Registry, a clerk has noticed that the books balance, and is frightened.'],
   ];
-  for (const [a, b] of lines) { UI.letterbox(true, a, b); await sleep(4000); }
+  for (const [a, b] of lines) { UI.letterbox(true, a, b); await sleep(readTime(b)); }
   UI.letterbox(true, 'Act II: The Redacted Borough', 'Capella steals Head Auditor Rigel\'s locomotive. Nobody is surprised. They name her the Long Exposure.'); await sleep(4200);
   UI.letterbox(true, CHAPTERS[4], 'Old light is strongest here.'); await sleep(3400);
   for (const id of S.d.party) S.d.chars[id].hp = CB.statsFor(id).maxHp;
@@ -293,10 +293,10 @@ async function actEnd() {
 }
 
 // ---------------------------------------------------------------- combat
-let combatDone = null;
+let combatDone = null, sceneTrig = null; // sceneTrig: the trigger whose scene is playing, so a fight it starts can be lost and met again
 function startEncounter(encId, src = null) {
   return new Promise(res => {
-    combatDone = { res, encId, src };
+    combatDone = { res, encId, src, retry: src || sceneTrig, win: false };
     const c = ENCOUNTERS[encId]?.center || ARENA[encId] || (src ? { x: src.x, z: src.z } : { x: G.leader.pos.x, z: G.leader.pos.z });
     for (const p of G.partyActors()) { p.pos.x = clamp(p.pos.x, c.x - 14, c.x + 14); }
     CB.C.leader = G.leader; const dog = G.heel(); if (dog) { dog.root.visible = false; if (dog.blob) dog.blob.visible = false; dog.wasOn = false; }
@@ -320,7 +320,7 @@ async function finishCombat(win) {
     if (done.encId === 'pro_train') { await travel('concourse', 'start'); UI.letterbox(true, 'Deneb Terminal', 'Ten to twelve. It has been ten to twelve for some time.'); await sleep(2600); UI.letterbox(false); }
   } else await defeat(done);
   refreshNpcs();
-  done.res(win);
+  done.res(win); return win;
 }
 async function defeat(done) {
   const d = DEFEAT[G.areaId] || DEFEAT.concourse;
@@ -330,8 +330,8 @@ async function defeat(done) {
   if (d.scrip) S.pay('scrip', Math.min(d.scrip, S.d.money.scrip), 'defeat'); if (d.heat) S.heat(d.heat, 'defeat');
   for (const id of S.d.party) S.d.chars[id].hp = Math.round(CB.statsFor(id).maxHp * 0.6);
   // let the fight happen again
-  if (done.src?.id) S.setFlag('trig_' + done.src.id, false, 'defeat');
-  for (const f of done.src?.fx || []) if (f[0] === 'flag') S.setFlag(f[1], false, 'defeat');
+  if (done.retry?.id) S.setFlag('trig_' + done.retry.id, false, 'defeat');
+  for (const f of done.retry?.fx || []) if (f[0] === 'flag') S.setFlag(f[1], false, 'defeat');
   if (done.encId === 'gienah') S.setFlag('trig_t_gienah', false, 'defeat');
   if (done.encId === 'reconciler') S.setFlag('trig_t_zuben', false, 'defeat');
   if (done.encId === 'depot_yard') S.setFlag('met_capella', false, 'defeat');
@@ -397,6 +397,10 @@ function explore(dt) {
     if (I.pressed('dodge')) { if (run && mv.m > 0.3) { L.vel.x = want.x * 1.9; L.vel.z = want.z * 1.9; L.state = 'dodge'; L.lock = 0.35; sfx('dodge'); } else { L.jump(); sfx('step'); } }
     L.lock -= dt; if (L.lock <= 0 && L.state === 'dodge') L.state = 'idle';
     const s = L.step(dt, G.world, L.lock > 0 ? { x: L.vel.x, z: L.vel.z } : want, run ? 30 : 24);
+    for (const n of G.npcs) { // people are solid too
+      const a = n.actor.pos, d = dist(L.pos.x, L.pos.z, a.x, a.z); if (d > 0.7 || d < 0.01 || Math.abs(a.y - L.pos.y) > 1.2) continue;
+      const r = G.world.resolve(a.x + (L.pos.x - a.x) / d * 0.7, a.z + (L.pos.z - a.z) / d * 0.7, L.radius, L.pos.y); if (G.world.groundAt(r.x, r.z, L.pos.y + 0.05) !== -Infinity) { L.pos.x = r.x; L.pos.z = r.z; }
+    }
     if (L.landed) { L.landed = false; sfx('step', 0.5); }
     L.animate(dt, s);
     if (s > 1 && Math.floor(G.t * (run ? 3.4 : 2.2)) !== Math.floor((G.t - dt) * (run ? 3.4 : 2.2))) sfx('step', 0.25);
@@ -622,7 +626,7 @@ const ACTIONS = {
     return say([['', 'A brass door with a slot marked REMITTANCES. A notice: "This House opens for remittances only. Remittances arrive by bucket lift from the Hospice of Last Light."']]);
   },
   async chapelDoor() {
-    if (!S.flag('adhara_won')) { const c = await chooseLine('The chapel door is shut, and an acolyte stands in front of it.', [{ t: 'Push past (the acolytes will object).' }, { t: 'Leave it. Talk to Mother Adhara first.' }]); if (c !== 0) return; S.heat(1, 'chapel'); await startEncounter('pn_acolytes'); if (!CB.C.enemies.length) {} S.setFlag('adhara_won', true, 'forced'); }
+    if (!S.flag('adhara_won')) { const c = await chooseLine('The chapel door is shut, and an acolyte stands in front of it.', [{ t: 'Push past (the acolytes will object).' }, { t: 'Leave it. Talk to Mother Adhara first.' }]); if (c !== 0) return; S.heat(1, 'chapel'); if (!await startEncounter('pn_acolytes')) return; S.setFlag('adhara_won', true, 'forced'); }
     await travel('penumbra_hospice', 'chapel'); await play('p_engine_pre');
   },
   async toKiln() { await play('breakroom2'); G.busy = true; await UI.fade(true); UI.letterbox(true, CHAPTERS[3], 'Ash instead of rain, and a red sun nobody can look at.'); await sleep(3400); UI.letterbox(false); loadArea('kiln_yard', 'start'); await UI.fade(false); G.busy = false; },
@@ -706,7 +710,7 @@ async function fireTrigger(t) {
   if (t.spawnNpc) spawnTemp(t.spawnNpc);
   if (t.text) { UI.toast(t.text); }
   if (t.fx && !t.encounter) applyFx(t.fx, []);
-  if (t.scene) { G.busy = false; await play(t.scene); }
+  if (t.scene) { G.busy = false; sceneTrig = t; try { await play(t.scene); } finally { sceneTrig = null; } }
   if (t.encounter) { if (t.fx) applyFx(t.fx, []); G.busy = false; await startEncounter(t.encounter, t); }
   if (t.leave) refreshNpcs();
   G.busy = false;

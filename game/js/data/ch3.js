@@ -12,7 +12,7 @@ export const AREAS3 = {
       { t: 'rails', x1: -34, z1: 22, x2: 34, z2: 22, y: 0 }, { t: 'train', x: -30, z: 22, cars: 2, color: 0x22201e, engine: true, dark: true },
       { t: 'block', x: 0, z: 26.6, w: 70, d: 0.6 }, { t: 'block', x: 33.3, z: 0, w: 0.6, d: 56 }, { t: 'block', x: -33.3, z: -14, w: 0.6, d: 24 }, { t: 'block', x: -33.3, z: 15, w: 0.6, d: 22 },
       { t: 'wall', x: -14, z: -26.4, w: 26, d: 0.8, hgt: 12, mat: 'brick' }, { t: 'wall', x: 14, z: -26.4, w: 26, d: 0.8, hgt: 12, mat: 'brick' },
-      { t: 'arch', x: 0, z: -26, w: 6, h: 10, solid: false }, { t: 'sign', text: 'FURNACE FLOOR · LUMEN COMBINE · NO UNION BUSINESS', x: 0, z: -25.4, y: 10.6, s: 0.9 },
+      { t: 'arch', x: 0, z: -26, w: 6, h: 10 }, { t: 'sign', text: 'FURNACE FLOOR · LUMEN COMBINE · NO UNION BUSINESS', x: 0, z: -25.4, y: 10.6, s: 0.9 },
       // the gantry (5 m) along the north wall
       { t: 'floor', x: -12, z: -21, w: 36, d: 5, h: 5, mat: 'grate', th: 0.3 }, { t: 'ramp', x: 9, z: -21, w: 6, d: 5, h0: 5, h1: 0, axis: 'x', mat: 'grate' },
       { t: 'railing', x1: -30, z1: -18.6, x2: 6, z2: -18.6, y: 5 },

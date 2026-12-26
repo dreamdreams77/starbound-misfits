@@ -252,6 +252,9 @@ export const PROPS = {
   ramp(w, p) {
     const r = { minX: p.x - p.w / 2, maxX: p.x + p.w / 2, minZ: p.z - p.d / 2, maxZ: p.z + p.d / 2, h0: p.h0, h1: p.h1, axis: p.axis || 'z' };
     w.ramps.push(r);
+    // solid underneath: you go up a stair, not into the side of it
+    const lo = Math.min(p.h0, p.h1), ax = p.axis === 'x', run = ax ? p.w : p.d, n = Math.ceil(run / 0.4);
+    for (let i = 0; i < n; i++) { const c = (i + 0.5) / n, h = Math.min(p.h0 + (p.h1 - p.h0) * i / n, p.h0 + (p.h1 - p.h0) * (i + 1) / n) - 0.15; if (h - lo > 0.6) w.wallAbs(ax ? r.minX + run * c : p.x, ax ? p.z : r.minZ + run * c, ax ? run / n : p.w, ax ? p.d : run / n, lo - 0.1, h); }
     const len = p.axis === 'x' ? p.w : p.d, rise = p.h1 - p.h0;
     const steps = Math.max(2, Math.round(Math.abs(rise) / 0.22));
     const m = matFor(p.mat || 'concrete', 1, 1);
@@ -311,6 +314,6 @@ export const PROPS = {
     if (p.pose === 'down') { rig.root.rotation.z = Math.PI / 2; rig.root.position.y = (p.y || 0) + 0.3; }
     w.add(rig.root);
   },
-  stone(w, p) { const m = shadowy(new THREE.Mesh(new THREE.BoxGeometry(p.w, p.hgt, p.d), matFor(p.mat || 'concrete', 1, 1))); m.position.set(p.x, (p.y || 0) + p.hgt / 2, p.z); w.add(m); inZone(w, p, m); },
+  stone(w, p) { const m = shadowy(new THREE.Mesh(new THREE.BoxGeometry(p.w, p.hgt, p.d), matFor(p.mat || 'concrete', 1, 1))); m.position.set(p.x, (p.y || 0) + p.hgt / 2, p.z); w.add(m); inZone(w, p, m); if (p.solid !== false && p.hgt > 0.5) w.wallAbs(p.x, p.z, p.w, p.d, (p.y || 0) - 0.1, (p.y || 0) + p.hgt); },
   snowdrift(w, p) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), matFor('snow', 1, 1)); m.scale.set(p.w || 3, p.hgt || 0.6, p.d || 2); m.position.set(p.x, p.y || 0, p.z); m.receiveShadow = true; w.add(m); },
 };

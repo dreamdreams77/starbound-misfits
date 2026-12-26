@@ -237,7 +237,7 @@ export const UI = {
     host.innerHTML = opts.map((o, i) => `<button data-i="${i}">${o.tag ? `<span class="tagc">${esc(o.tag)}</span>` : ''}${i + 1}. ${esc(o.t)}</button>`).join('');
     return new Promise(res => {
       let sel = 0; const btns = [...host.querySelectorAll('button')]; btns[0]?.focus(); const t0 = performance.now();
-      const pick = i => { clearInterval(iv); host.innerHTML = ''; sfx('ui'); res(i); };
+      const pick = i => { clearInterval(iv); removeEventListener('keydown', onKey); host.innerHTML = ''; sfx('ui'); res(i); };
       btns.forEach(b => b.onclick = e => { e.stopPropagation(); if (e.detail === 0 && performance.now() - t0 < 600) return; pick(+b.dataset.i); });
       const onKey = e => { const n = parseInt(e.key); if (n >= 1 && n <= opts.length) { removeEventListener('keydown', onKey); pick(n - 1); } };
       addEventListener('keydown', onKey);

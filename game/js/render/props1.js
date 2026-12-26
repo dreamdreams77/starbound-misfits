@@ -39,7 +39,7 @@ Object.assign(PROPS, {
       q.cyl('brass', BRASS, 0, H - 0.9, 0.66, R * 0.22, 0.16, { rx: PI / 2, seg: 20 }); q.ring('brass', BRASS, 0, H - 0.9, 0.66, R * 1.06, 0.05, { arc: PI });
       for (const s of [-1, 1]) q.ring('plasma', CYAN, 0, H - 0.9, 0.2 * s + 0.1, W * 0.27, 0.05, { arc: PI, seg: 28 });
     });
-    if (p.solid !== false) { const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0); for (const sx of [-1, 1]) { const lx = sx * (W / 2 + 0.6); w.circle(p.x + lx * c, p.z - lx * s, 0.7); } }
+    if (p.solid !== false) { const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0); for (const sx of [-1, 1]) { const lx = sx * (W / 2 + 0.6); w.circle(p.x + lx * c, p.z - lx * s, 0.85); } }
   },
   lamp(w, p) { // gooseneck street lamp: caged bulb under an enamel shade, with a real light
     const h = p.h || 4.2, col = p.color === 'cyan' ? CYAN : 0xffa850, X = 0.95;
@@ -237,7 +237,7 @@ Object.assign(PROPS, {
     const cage = group(q => { q.box('plate', DARK, 0, 0.05, 0, 2.4, 0.1, 2.4); q.box('brass', BRASS, 0, 2.6, 0, 2.5, 0.12, 2.5); q.cyl('brass', BRASS, 0, 2.82, 0, 1.2, 0.35, { seg: 8, top: 0.4 }); for (const s of [-1, 1]) for (const t of [-1, 1]) q.box('brass', BRASS, s * 1.15, 1.3, t * 1.15, 0.09, 2.6, 0.09); for (const s of [-1, 1]) for (let i = -4; i <= 4; i++) { q.box('brass', BRASS, s * 1.17, 1.3, i * 0.24, 0.025, 2.5, 0.025); if (s < 0) q.box('brass', BRASS, i * 0.24, 1.3, -1.17, 0.025, 2.5, 0.025); } for (const y of [0.9, 1.8]) for (const s of [-1, 1]) q.box('brass', BRASS, s * 1.17, y, 0, 0.05, 0.06, 2.3); q.ball('lit', new THREE.Color(WARM).multiplyScalar(2), 0, 2.4, 0, 0.1); });
     cage.position.y = 0; g.add(cage); g.userData.cage = cage;
     const cw = group(q => { q.box('plate', DARK, 0, 0, 0, 0.6, 1.2, 0.4); for (const y of [-0.4, 0, 0.4]) q.box('plate', RUST, 0, y, 0, 0.64, 0.1, 0.44); }); cw.position.set(1.0, p.counterweight === 'down' ? 0.7 : H + 1.5, -1.0); g.add(cw); g.userData.cw = cw;
-    g.position.set(p.x, p.y || 0, p.z); w.add(g); w.lift = { g, cage, H, x: p.x, z: p.z };
+    g.position.set(p.x, p.y || 0, p.z); w.add(g); w.lift = { g, cage, H, x: p.x, z: p.z }; w.wallAbs(p.x, p.z, 2.6, 2.6, (p.y || 0) - 0.1, (p.y || 0) + 2.9);
   },
 
   // ---------- market, library and wood ----------
@@ -255,7 +255,7 @@ Object.assign(PROPS, {
     });
     if (p.text) { const t = textSprite(p.text, '#f1dcaa', 44, true); t.position.set(p.x + Math.sin(p.rot || 0) * (F + 0.5), y + 3.3, p.z + Math.cos(p.rot || 0) * (F + 0.5)); t.scale.multiplyScalar(0.5); w.add(t); }
     pointLight(w, p.x + Math.sin(p.rot || 0) * F, y + 2.2, p.z + Math.cos(p.rot || 0) * F, WARM, 9, 7);
-    const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0), cz = F - 0.35; w.wallAbs(p.x + s * cz, p.z + c * cz, Math.abs(c) > 0.5 ? W : 0.7, Math.abs(c) > 0.5 ? 0.7 : W, y - 0.1, y + 1.0);
+    const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0), dd = D + 0.75, cz = -0.375; w.wallAbs(p.x + s * cz, p.z + c * cz, Math.abs(c) > 0.5 ? W : dd, Math.abs(c) > 0.5 ? dd : W, y - 0.1, y + 1.0);
   },
   chains(w, p) { // the chains the market hangs on, with great wheels turning in the dark above
     const R = rng(p.x, p.z + 9); for (let i = 0; i < (p.n || 6); i++) { const x = p.x + (R() - .5) * (p.spread || 20), z = p.z + (R() - .5) * (p.spread || 20), h = 16 + R() * 10, q = w.kit.pen(x, p.y || 0, z, R() * 3); const step = 0.62; for (let y = 0.3; y < h; y += step) q.ring('plate', RUST, 0, y, 0, 0.26, 0.07, { ry: Math.round(y / step) % 2 ? PI / 2 : 0, seg: 8, ts: 4 }); q.box('plate', DARK, 0, 0.1, 0, 0.9, 0.2, 0.9); if (i % 2 === 0) { const g = group(k => gearDraw(k, 1.8 + R() * 1.6, 28)); g.position.set(x, 11 + R() * 4, z); g.rotation.y = R() * 3; w.add(g); const s = i % 4 ? 1 : -1; w.updaters.push((dt, t) => { g.rotation.z = t * 0.15 * s; }); } }
@@ -278,7 +278,7 @@ Object.assign(PROPS, {
       if (!p.dead && (p.plaque || R() < 0.4)) { const pts = []; for (let i = 0; i <= 26; i++) { const k = i / 26, a = k * 9 + p.x, r = (1.5 - k * 0.75 + Math.sin(k * 14) * 0.1) * s * 0.75; pts.push(V(Math.cos(a) * r + lean * k, 0.12 + k * h * 0.72, Math.sin(a) * r)); } const cv = new THREE.CatmullRomCurve3(pts); q.geo('plasma', new THREE.TubeGeometry(cv, 60, 0.028, 4), CYAN); q.geo('plasma', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((v, i) => v.clone().add(V(Math.sin(i) * 0.12, 0.12, Math.cos(i) * 0.12)))), 60, 0.014, 3), CYAN); }
       if (p.plaque) { q.box('brass', BRASS, 0, 1.45, 0.66 * s, 0.56, 0.34, 0.05); gearDraw(q.at(0.1, 2.3, 0.56 * s), 0.3, 16); }
     });
-    w.circle(p.x, p.z, 0.62 * s, y - 1, y + h);
+    w.circle(p.x, p.z, 0.92 * s, y - 1, y + h);
   },
   bookshelf(w, p) { // library stack with cornice, ladder rail and reading lights
     const W = p.w || 4, H = p.h || 5, R = rng(p.x, p.z), cols = [0x8a4034, 0x40587c, 0x54704a, 0xa07c40, 0x6c4a66, 0xc8b88c, 0x5c4030];
