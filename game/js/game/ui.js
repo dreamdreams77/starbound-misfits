@@ -223,7 +223,7 @@ export const UI = {
     return new Promise(res => {
       let i = 0, done = false; const narr = !name;
       const tick = () => { if (done) return; let wait = 16; for (let k = 0; k < 2; k++) { i++; if (beats.has(i)) { wait = beats.get(i); break; } } el.innerHTML = narr ? `<em>${esc(full.slice(0, i))}</em>` : esc(full.slice(0, i)); if (i < full.length) this._tw = setTimeout(tick, wait); else done = true; };
-      tick();
+      if (beats.has(0)) this._tw = setTimeout(tick, beats.get(0)); else tick(); // a silence before the reply
       const adv = () => { if (!done) { done = true; clearTimeout(this._tw); el.innerHTML = narr ? `<em>${esc(full)}</em>` : esc(full); return; } cleanup(); sfx('ui', 0.3); res(); };
       const key = () => { if (I.pressed('interact') || I.pressed('confirm') || I.pressed('attack') || I.pressed('click')) adv(); };
       const box = $('dialogue'); box.onclick = adv; box.style.pointerEvents = 'auto';
