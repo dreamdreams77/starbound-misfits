@@ -78,7 +78,7 @@ They run on every push. Playthroughs strike enemies down rather than out-fightin
 
 ## The Auditor's view
 
-A developer's view of the running game: press the backquote key (`` ` ``), tap the title seven times, or add `?audit` to the address. It shows the ledger as it is written and winds it back, draws the collision, triggers and reachable floor, jumps to any chapter, and lets the automated player take over at walking pace. Anything that changes the game is sandboxed and never saved. The code is in `game/js/dev/` and is only fetched when opened.
+A developer's view of the running game: press the backquote key (`` ` ``), tap the title seven times, or open [the live game with `?audit`](https://dreamdreams77.github.io/starbound-misfits/game/?audit). It shows the ledger as it is written and winds it back, draws the collision, triggers and reachable floor, jumps to any chapter, and lets the automated player take over at walking pace. Anything that changes the game is sandboxed and never saved. The code is in `game/js/dev/` and is only fetched when opened.
 
 ## Playtesting with the simulator
 
