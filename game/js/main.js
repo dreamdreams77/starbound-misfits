@@ -31,6 +31,8 @@ const G = {
   mode: 'title', world: null, areaId: null, party: {}, leader: null, npcs: [], temps: [], paused: false, busy: false, t: 0,
   exitCooldown: 0, lockedMsgT: 0, radio: -1, scroll: null,
   partyActors() { return S.d.party.map(id => this.party[id]).filter(Boolean); },
+  // when all four seats are taken the dog still walks at heel; he just sits out the fights
+  heel() { return (S.d.reserve || []).includes('gomeisa') ? this.party.gomeisa : null; },
   camYaw() { return E.cam.mode === 'arena' ? E.cam.arenaYaw : E.cam.yaw; },
 };
 window.__G = G; window.__S = S; window.__C = CB.C;
@@ -118,10 +120,10 @@ function loadArea(id, spawnKey = 'start', titleOnly = false) {
   const sp = def.spawns[spawnKey] || def.spawns.start;
   // party
   const ids = titleOnly ? ['sirius'] : S.d.party;
-  ids.forEach((pid, i) => {
+  [...ids, ...(!titleOnly && (S.d.reserve || []).includes('gomeisa') ? ['gomeisa'] : [])].forEach((pid, i) => {
     const a = new Actor({ id: pid, kind: 'party', model: pid, x: sp.x - Math.sin(sp.rot) * i * 1.4 + (i ? 0.8 : 0), z: sp.z - Math.cos(sp.rot) * i * 1.4, rot: sp.rot });
     a.pos.y = sp.y ?? Math.max(0, G.world.groundAt(a.pos.x, a.pos.z, 20)); if (a.pos.y === -Infinity) a.pos.y = 0;
-    G.party[pid] = a;
+    G.party[pid] = a; a.wasOn = true;
   });
   const active = ids.includes(S.meta.active) ? S.meta.active : ids[0];
   G.leader = G.party[active]; CB.C.leader = G.leader;
@@ -158,12 +160,13 @@ function refreshNpcs() {
   }
 }
 function syncParty() {
-  for (const pid of S.d.party) if (!G.party[pid]) {
+  const here = [...S.d.party, ...((S.d.reserve || []).includes('gomeisa') ? ['gomeisa'] : [])];
+  for (const pid of here) if (!G.party[pid]) {
     const near = G.temps.find(t => t.key === pid);
     const x = near ? near.pos.x : G.leader.pos.x + 1.2, z = near ? near.pos.z : G.leader.pos.z + 1.2;
     const a = new Actor({ id: pid, kind: 'party', model: pid, x, z, rot: G.leader.rot }); a.pos.y = G.leader.pos.y; G.party[pid] = a;
   }
-  for (const [pid, a] of Object.entries(G.party)) { const on = S.d.party.includes(pid); a.root.visible = on; if (a.blob) a.blob.visible = on; if (on && !a.wasOn) { a.pos.x = G.leader.pos.x + 1.2; a.pos.z = G.leader.pos.z + 1.2; a.pos.y = G.leader.pos.y; } a.wasOn = on; }
+  for (const [pid, a] of Object.entries(G.party)) { const on = here.includes(pid); a.root.visible = on; if (a.blob) a.blob.visible = on; if (on && !a.wasOn) { a.pos.x = G.leader.pos.x + 1.2; a.pos.z = G.leader.pos.z + 1.2; a.pos.y = G.leader.pos.y; } a.wasOn = on; }
 }
 function spawnTemp(s) { const a = new NPC({ id: 'tmp' + G.temps.length, model: s.model, x: s.x, z: s.z, rot: angTo(s.x, s.z, G.leader.pos.x, G.leader.pos.z) }); a.pos.y = Math.max(0, G.world.groundAt(s.x, s.z, 20)); a.sync(); G.temps.push(a); return a; }
 function clearTemps() { for (const t of G.temps) t.dispose(); G.temps = []; }
@@ -296,7 +299,7 @@ function startEncounter(encId, src = null) {
     combatDone = { res, encId, src };
     const c = ENCOUNTERS[encId]?.center || ARENA[encId] || (src ? { x: src.x, z: src.z } : { x: G.leader.pos.x, z: G.leader.pos.z });
     for (const p of G.partyActors()) { p.pos.x = clamp(p.pos.x, c.x - 14, c.x + 14); }
-    CB.C.leader = G.leader;
+    CB.C.leader = G.leader; const dog = G.heel(); if (dog) { dog.root.visible = false; if (dog.blob) dog.blob.visible = false; dog.wasOn = false; }
     CB.startCombat(encId, G.world, G.leader, G.partyActors().filter(p => p !== G.leader), c);
     G.mode = 'combat';
   });
@@ -306,7 +309,7 @@ async function finishCombat(win) {
   const lv0 = Object.fromEntries(S.d.party.map(id => [id, S.d.chars[id].lvl]));
   // persist the arena's map state (what you rotted stays rotted)
   for (const o of G.world.objects.values()) S.era(G.areaId, 'o:' + o.id, o.state, 'chrono');
-  CB.endCombat(win);
+  CB.endCombat(win); if (G.leader) syncParty();
   if (win) {
     for (const id of S.d.party) if (S.d.chars[id].lvl > lv0[id]) { UI.toast(`${CHARS[id].name} reached level ${S.d.chars[id].lvl}. A star point to spend.`, 'good'); sfx('level'); }
     if (done.encId === 'gienah') S.setFlag('gienah_done', true, 'combat');
@@ -408,9 +411,9 @@ function explore(dt) {
 }
 function followers(dt) {
   const L = G.leader; let i = 0;
-  for (const p of G.partyActors()) {
-    if (p === L) continue; i++;
-    const back = 1.5 * i, side = i % 2 ? 0.9 : -0.9;
+  for (const p of [...G.partyActors(), G.heel()]) {
+    if (!p || p === L) continue; i++;
+    const dog = p.id === 'gomeisa', back = dog ? 0.2 : 1.5 * i, side = dog ? 1.15 : i % 2 ? 0.9 : -0.9; // Sirius's left heel, exactly
     const tx = L.pos.x - Math.sin(L.rot) * back + Math.cos(L.rot) * side, tz = L.pos.z - Math.cos(L.rot) * back - Math.sin(L.rot) * side;
     const d = dist(p.pos.x, p.pos.z, tx, tz);
     if (d > 14 || Math.abs(p.pos.y - L.pos.y) > 2.5 && d > 4) { p.pos.set(tx, L.pos.y, tz); }

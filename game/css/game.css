@@ -463,3 +463,10 @@ body.touch:not(.in-combat) #party,body.touch:not(.in-combat) #party *{pointer-ev
 @media (max-width:640px) and (orientation:portrait){body.touch #prompt{bottom:76px}}
 /* smaller computer screens: the party sits above the action bar, not behind it */
 @media (max-width:1500px) and (min-height:521px){body.in-combat:not(.touch) #party{bottom:124px}}
+/* phone, upright, exploring: four small faces fit beside the buttons */
+@media (max-width:640px) and (orientation:portrait){
+  body.touch:not(.in-combat) .pcard{width:39px;display:block}
+  body.touch.in-combat .pcard{width:calc((100vw - 21px)/4);max-width:92px}
+  body.touch:not(.in-combat) .pcard .port{width:100%;height:32px}
+  body.touch:not(.in-combat) .pcard b,body.touch:not(.in-combat) .pcard .pips{display:none}
+}

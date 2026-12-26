@@ -24,7 +24,7 @@ function test(t) {
     case 'item': return S.item(v) > 0;
     case 'ev': return S.d.evidence.includes(v);
     case 'c': return S.d.contradictions.includes(v);
-    case 'party': return S.d.party.includes(v);
+    case 'party': return S.d.party.includes(v) || (S.d.reserve || []).includes(v); // still aboard: seats only matter in fights
     case 'reserve': return (S.d.reserve || []).includes(v);
     case 'era': { const [a, key] = v.split('.'); return !!S.eraGet(a, key); }
   }
@@ -46,7 +46,7 @@ export function applyFx(list, queue, cause = 'scene') {
       case 'party': { S.do({ t: 'party', add: a[0] }, cause);
         const others = S.d.party.filter(id => id !== a[0]), avg = Math.max(1, Math.round(others.reduce((t, id) => t + S.d.chars[id].lvl, 0) / (others.length || 1)) - 1), c = S.d.chars[a[0]];
         if (c.lvl < avg) S.do({ t: 'xp', char: a[0], n: xpFor(avg) - c.xp }, 'catch-up'); }
-        if ((S.d.reserve || []).includes(a[0])) { UI.toast(`${CHARS[a[0]].name} joins, and waits on the Long Exposure. Four can travel at once: swap people in the Party tab of the menu.`, 'good'); sfx('level'); break; }
+        if ((S.d.reserve || []).includes(a[0])) { UI.toast(a[0] === 'gomeisa' ? 'Gomeisa is coming with you. To have him in fights, swap him in on the Party tab of the menu.' : `${CHARS[a[0]].name} joins, and waits on the Long Exposure. Four can travel at once: swap people in the Party tab of the menu.`, 'good'); sfx('level'); break; }
         UI.toast(`${CHARS[a[0]].name} joins the party.`, 'good'); sfx('level'); break;
       case 'heat': S.heat(a[0], cause); UI.toast(`Bureaucracy Heat ${a[0] > 0 ? '+' : ''}${a[0]}`, 'red'); break;
       case 'money': S.earn(a[0], a[1], cause); UI.toast(`+${a[1]} ${{ scrip: 'Transit Scrip', dust: 'Redacted Dust', favor: 'Notarized Favor' }[a[0]]}`, 'good'); break;
