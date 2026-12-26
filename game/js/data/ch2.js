@@ -251,6 +251,9 @@ export const DLG2 = {
   p_fom: [
     { s: 'fomalhaut', t: 'Freight leaves for Kiln when you\'re done. Or when the coal runs out. Or when I get bored. Two of those are close.' },
     { s: 'fomalhaut', t: 'Woman asked me for a ticket to anywhere she\'d be missed. I looked it up for her. I didn\'t like to say. ~I sold her a return.' },
+    { if: '!flag:fom_pies', s: 'fomalhaut', t: 'Oh, and don\'t touch the pies up on the market, mate. Bloke who runs it used to have a business partner.' },
+    { if: '!flag:fom_pies', s: 'algol', t: 'What is in them?' },
+    { if: '!flag:fom_pies', s: 'fomalhaut', t: '~Equity.', fx: [['flag', 'fom_pies']] },
   ],
   p_mira: [
     { s: 'mira', t: 'Vela has a map of my house. With the lighthouse. She said it\'s not for sale because it isn\'t anywhere.' },

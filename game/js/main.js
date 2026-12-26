@@ -18,14 +18,14 @@ import { $, bus, clamp, dist, angTo, sleep } from './core/util.js';
 import { AREAS, PLACES } from './data/areas.js';
 import { CHARS } from './data/characters.js';
 import { ITEMS, EVIDENCE } from './data/items.js';
-import { DEFEAT, RADIO, DUELS } from './data/dialogue.js';
+import { DEFEAT, RADIO, DUELS, DLG } from './data/dialogue.js';
 import { ENCOUNTERS, ENEMIES } from './data/enemies.js';
 import { EVIDENCE as EV } from './data/items.js';
 import * as CB from './game/combat.js';
 import { UI } from './game/ui.js';
 import { runScene, cond, applyFx } from './game/scenes.js';
 import { rollDie } from './game/die.js';
-import { TANNOY, QUIPS, STRAIGHT, HUSHED, CERTIFICATE } from './data/wit.js';
+import { TANNOY, QUIPS, STRAIGHT, HUSHED, CERTIFICATE, ALL_ABOARD } from './data/wit.js';
 
 const G = {
   mode: 'title', world: null, areaId: null, party: {}, leader: null, npcs: [], temps: [], paused: false, busy: false, t: 0,
@@ -551,6 +551,8 @@ async function finale() {
     ['Dossier: Algol', end === 'backdate' ? 'Resigned from the Audit Division. Keeps the verdict in a drawer and takes it out on bad nights to read the date.' : 'Promoted, against his will, to Head of Audit. His first act was to audit himself. He found three discrepancies and a receipt for an hour he had forgotten losing.'],
     ['Dossier: Mirfak', left('mirfak') ? 'Still on the slow line. Writes a report every Sunday, addressed to nobody, and posts it anyway.' : 'Writes no reports. Has taken up the cello, badly, and keeps a target for nothing at all.'],
     ['Dossier: Mr Albireo', 'Was seen at last. Got his saw back. His relatives have been told, and are coming to terms with it.'],
+    S.flag('ret_ticket') ? ['Dossier: Fomalhaut', 'Used the return half. Got off at Flinders Street on a Tuesday, had a pie, looked both ways, and was back by ten to twelve. Says it was all right.'] : ['Dossier: Fomalhaut', 'The world ended, and he did not do a double shift. He has put in for the overtime anyway.'],
+    ['The glossary', 'Forty pages, indexed, in Algol\'s handwriting. The Registry has adopted it as the standard work. It has been filed under Botany.'],
     ['Lost property', 'One trombone, returned to its owner. ' + (end === 'publish' ? 'The neighbours have asked for a correction.' : 'The neighbours have asked about Form 9-B.')],
     ['Dossier: Polaris', { publish: 'Moved. For the first time in the history of the sky, sailors cannot find north. They are managing.', settle: 'Moved, slightly. Sailors have to allow a degree. Mizar keeps a note of it on the list.', backdate: 'Has always been guilty, according to the record. He reads the verdict every morning, dated the year before he did it, and says it is a very good pen.' }[end]],
     ['Audit residue', S.flag('saltmarch_restored') ? 'Saltmarch is running forwards. The barges are back on the water, and the lighthouse turns the right way round.' : 'Saltmarch is still asleep under its lighthouse. One day somebody will wake it, and it will be theirs to do.'],
@@ -588,6 +590,8 @@ const ACTIONS = {
     G.busy = true; await UI.say('', 'The Long Exposure. Where to?');
     const i = await UI.choose(opts.concat([{ t: 'Stay here.' }]), 'The Long Exposure'); UI.closeDialogue();
     const o = opts[i]; if (!o) { G.busy = false; return; }
+    if (!S.flag('visited_' + o.a)) { if (DLG['dep_' + o.a]) await play('dep_' + o.a); }
+    else if (G.areaId !== 'retrograde_saltmarch') { const t = fresh(ALL_ABOARD); if (t) await say([['Fomalhaut', t]]); }
     await rideTo(o.a, o.sp);
   },
   async toCompiling() { await rideTo('compiling_hall', 'start', 'The financial year ends at midnight.'); },

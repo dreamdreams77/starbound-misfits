@@ -133,6 +133,11 @@ export const DLG10 = {
   cm_case_broken: [
     { s: 'n', t: 'Dubhe looks along the bench. Nobody looks back. Somewhere in the hall a clerk writes, very quietly, the word "withdrawn".' },
     { s: 'dubhe', t: 'The Peerage... does not contest the petitioners\' evidence. The Peerage notes that it was not asked to contest it before. Nobody ever asked.' },
+    { s: 'dubhe', t: 'For the minutes. What, precisely, is now the condition of the record?' },
+    { s: 'algol', t: '~Cactus.' },
+    { s: 'dubhe', t: 'I beg your pardon?' },
+    { s: 'algol', t: 'It is a technical term. I have a glossary.' },
+    { s: 'n', t: 'He has. He puts it in front of the Speaker. ~It is forty pages, and it is indexed.' },
     { fx: [['flag', 'case_broken']] },
   ],
   cm_compile: [

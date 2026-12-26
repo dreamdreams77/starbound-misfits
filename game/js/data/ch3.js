@@ -188,6 +188,11 @@ export const DLG3 = {
   k_fom: [
     { s: 'fomalhaut', t: 'I\'m not crossing a picket line. I\'m not crossing anything. I\'m sitting here till someone tells me where we\'re going, and then I\'m going to complain about it.' },
     { s: 'fomalhaut', t: 'Bloke asked me if Kiln was the end of the line. I said, depends. ~Who do you work for?' },
+    { if: '!flag:fom_smoko', s: 'fomalhaut', t: 'They\'re on smoko, that lot. Three hundred years. That\'s not a strike, that\'s a record.' },
+    { if: '!flag:fom_smoko', s: 'algol', t: 'Smoko.' },
+    { if: '!flag:fom_smoko', s: 'fomalhaut', t: 'Tea break. With a smoke.' },
+    { if: '!flag:fom_smoko', s: 'n', t: 'Algol looks at the furnaces. He looks at what is coming down out of the sky.' },
+    { if: '!flag:fom_smoko', s: 'algol', t: '~They do seem to have the smoke.', fx: [['flag', 'fom_smoko']] },
   ],
   k_mirfak: [
     { s: 'mirfak', t: 'Oh. Hello. Hello again. I, er. I\'ve been looking for you. Not officially. Officially I don\'t exist any more.' },

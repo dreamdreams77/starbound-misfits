@@ -175,6 +175,9 @@ export const DLG6 = {
     { s: 'n', t: 'A dictionary on a stand, with the withdrawn words cut out. JUSTICE has gone. MERCY has gone. SORRY has been moved to Finance.' },
     { if: 'party:mirfak', s: 'mirfak', t: 'BISCUIT\'s still in.' },
     { s: 'algol', t: 'They are not monsters.' },
+    { s: 'n', t: 'Under C, somebody has added one by hand, in very neat fountain pen. "CACTUS, adj. ~Dead. See also: BRAKES; KNEE."' },
+    { s: 'sirius', t: 'Is that your handwriting?' },
+    { s: 'algol', t: '~The gap was bothering me.' },
   ],
   l_slot: [
     { s: 'n', t: 'A brass flap in the wall. NIGHT RETURNS. ~Somebody has added, from the inside: PLEASE.' },

@@ -166,6 +166,33 @@ export const DLG4 = {
     { s: 'fomalhaut', t: 'They\'ve given me this route as well now. I said I don\'t drive locomotives, I conduct. They said the Long Exposure doesn\'t need driving, it needs someone to look disappointed in it.' },
     { s: 'fomalhaut', t: 'Passenger complained there was no trolley service. I said, there\'s no trolley. ~He said, that\'s the complaint. We were at it for an hour. Best conversation I\'ve had since I died.' },
     { s: 'fomalhaut', t: 'She\'ll take you anywhere you\'ve already been, mind. She won\'t go anywhere new without a timetable. Neither will I. We\'re very alike.' },
+    { if: 'party:mirfak & !flag:fom_apples', s: 'mirfak', t: 'Mr Fomalhaut, I\'ve been practising. She\'ll be... oranges.' },
+    { if: 'party:mirfak & !flag:fom_apples', s: 'fomalhaut', t: 'Apples.' },
+    { if: 'party:mirfak & !flag:fom_apples', s: 'mirfak', t: 'She\'ll be apples! ~Will she?' },
+    { if: 'party:mirfak & !flag:fom_apples', s: 'fomalhaut', t: 'Nah.', fx: [['flag', 'fom_apples']] },
+  ],
+  // Fomalhaut's send-offs, said once each as the train leaves for somewhere new. Leaving Saltmarch he doesn't joke.
+  dep_coalsack_wood: [
+    { s: 'fomalhaut', t: 'The Coalsack. Bring a jumper. It\'s full of people who never happened.' },
+    { s: 'sirius', t: 'What are they like?' },
+    { s: 'fomalhaut', t: 'Good company. ~None of them\'s ever borrowed money off me.' },
+  ],
+  dep_retrograde_saltmarch: [
+    { s: 'fomalhaut', t: 'Retrograde. Runs backwards out there. You get off, then you arrive, then you buy the ticket.' },
+    { s: 'algol', t: 'And the fare?' },
+    { s: 'fomalhaut', t: 'By my sums I owe you. ~Don\'t get used to it.' },
+    { s: 'fomalhaut', t: 'I\'ll keep the engine warm, mate. Take as long as you like.' },
+  ],
+  dep_pleiades_resort: [
+    { s: 'fomalhaut', t: 'No rush. ~She\'ll go when you\'re ready.' },
+  ],
+  dep_still_city: [
+    { s: 'fomalhaut', t: 'Glad to see the back of that place. At home, everything in the water wanted you dead, and you knew where you stood. ~That lot kept offering me a robe.' },
+    { s: 'fomalhaut', t: 'Next stop, the Still City. Nobody\'s moved a finger in nine billion years. Flat out like a lizard drinking, the lot of them.' },
+    { s: 'algol', t: 'Does that mean they are busy, or that they are lying down?' },
+    { s: 'fomalhaut', t: 'Busy.' },
+    { s: 'algol', t: '~The lizard is lying down.' },
+    { s: 'fomalhaut', t: 'Mate. I didn\'t write it.' },
   ],
   o_clerk: [
     { if: '!flag:scope_aimed', s: 'clerk_o', t: 'Night clerk Achird. I issue forms. I\'ve issued them since the Eruption. Before that I issued them by daylight, but there wasn\'t enough of it afterwards.' },
