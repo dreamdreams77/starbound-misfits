@@ -28,7 +28,7 @@ Object.assign(SPEAKERS, {
   eta: 'Eta Carinae', eta_y: 'Eta Carinae (younger)', clerk_o: 'Night clerk Achird', achird_y: 'Night clerk Achird (young)', sadachbia: 'Clerk of Works Sadachbia', antares_l: 'Antares',
   shade1: 'A life that didn\'t happen', shade2: 'A life that didn\'t happen', shade3: 'A life that didn\'t happen', pruner_chief: 'Head Pruner Wasat', zaniah: 'Librarian Zaniah',
   polaris: 'Commissioner Polaris', polaris_y: 'A man in a naval greatcoat', keeper: 'Alphard, the Lighthouse Keeper', keeper_npc: 'The Lighthouse Keeper', lt1: 'Lighterman', lt2: 'Lighterman',
-  sweeper: 'Woman with a broom', striker_s: 'Picket', electra: 'Concierge Electra', guest1: 'Guest', guest2: 'Guest', guest3: 'Guest', maia: 'Maia', gomeisa: 'Gomeisa',
+  sweeper: 'Woman with a broom', striker_s: 'Picket', electra: 'Concierge Electra', taygeta: 'Taygeta', guest1: 'Guest', guest2: 'Guest', guest3: 'Guest', maia: 'Maia', gomeisa: 'Gomeisa',
 });
 for (const st of RADIO) for (const R of [RADIO2, RADIO3, RADIO4, RADIO5, RADIO6, RADIO7, RADIO8]) if (R[st.id]) st.lines.push(R[st.id]);
 Object.assign(DEFEAT, {

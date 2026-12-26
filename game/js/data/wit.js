@@ -105,6 +105,10 @@ export const TANNOY = {
     'Aqua aerobics begins at ten. It also ended at ten. Wasn\'t it lovely.',
     'Would the owner of the crying in Chalet Six please collect it. It is upsetting the brochure.',
     'Guests are reminded that checking out is not one of the activities.',
+    'Tonight\'s film is the same film. You will love it. You always gasp at the same bit.',
+    'Bingo at eight. Would the lady who shouted a man\'s name instead of "house" please not do that again.',
+    'Congratulations to the couple in Chalet Nine, who fell in love today. They do it every day. We have stopped charging for the cake.',
+    'The first aid room is now a second bar.',
     'If you feel sad, please tell a member of staff. If you feel sad twice, a member of staff will come and find you.',
   ]],
   still_city: [RG, [
