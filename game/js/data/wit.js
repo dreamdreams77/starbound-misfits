@@ -118,6 +118,8 @@ export const TANNOY = {
   ]],
   compiling_hall: [RG, [
     'You have the right to an advocate. Your advocate has been deleted. This will be noted as his absence.',
+    'Would the jury please stop asking what happened to the last jury.',
+    'Tea will be served after the verdict. The verdict was served at breakfast.',
     'The court will hear both sides. The second side has been scheduled for afterwards.',
   ]],
 };

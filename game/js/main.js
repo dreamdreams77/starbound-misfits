@@ -483,6 +483,8 @@ async function rideTo(area, spawn, caption = '') {
   if (first) { S.meta.chapterSeen = ch; UI.letterbox(true, CHAPTERS[ch], caption || ''); await sleep(3200); UI.letterbox(false); }
   loadArea(area, spawn); await UI.fade(false); G.busy = false;
 }
+// long enough to read an ending card on a phone
+const readTime = t => Math.max(4000, 1500 + t.length * 38);
 async function act2End() {
   G.busy = true; G.mode = 'end';
   S.writeNgReceipt({ kept: S.flag('lost_itch') ? 'none' : 'itch', heat: S.d.heat, tarazed: !!S.eraGet('concourse', 'tarazed'), signed: !!S.flag('signed_9b'), saltmarch: S.flag('saltmarch_restored') ? 'restored' : 'sealed', when: Date.now() });
@@ -499,7 +501,7 @@ async function act2End() {
     ['Dossier: Eta Carinae', S.flag('eta_joined') ? 'Vindicated. Insufferable about it. Has recalculated the eastern sky and put Saltmarch\'s star back on the chart, in red ink.' : 'Vindicated, in a caravan, at a ruined observatory, to anyone who will listen. Nobody does. She is fine with that.'],
     ['Audit residue', restored ? 'Saltmarch is coming back, a night at a time, forwards. At the Pleiades, two thousand people are remembering. In the Office of the Commissioner, Polaris has cancelled his holiday.' : 'Saltmarch goes on un-erasing, slowly, towards before. At the Pleiades, the forgetting is fading. Polaris has sent a note of thanks. Nobody opens it.'],
   ];
-  for (const [a, b] of lines) { UI.letterbox(true, a, b); await sleep(4000); }
+  for (const [a, b] of lines) { UI.letterbox(true, a, b); await sleep(readTime(b)); }
   UI.letterbox(true, 'Act III: The Back-Dated Verdict', 'The financial year ends at midnight, and the timeline compiles.'); await sleep(4200);
   for (const id of S.d.party) S.d.chars[id].hp = CB.statsFor(id).maxHp;
   S.setFlag('act3', true, 'act'); S.meta.objective = ''; UI.letterbox(false); UI.show('hud');
@@ -527,17 +529,19 @@ async function finale() {
   const left = w => S.flag('left_' + w) && !S.flag('back_' + w);
   const dossiers = [
     ['The Back-Dated Verdict', { publish: 'Published.', settle: 'Settled.', backdate: 'Back-dated.' }[end]],
-    ['Dossier: Mira', { publish: 'Got her fare back, with three hundred and forty years of interest. Spent it on a train set. Runs it backwards, to annoy Sirius.', settle: 'Is on the list of what was left out, at her own request. "I like being the one nobody can find," she says, and leaves a stamped ticket on Sirius\'s bench every Thursday.', backdate: 'Was never on that train at all, according to the record. She is in a dossier in the Still City, between two minutes. Sirius visits. It is always 3:48.' }[end]],
-    ['Dossier: Sirius', S.flag('saltmarch_restored') ? 'Retired again. Goes home on Sundays. There is a boy on the lighthouse steps who always sees the train first, and who can whistle now, a bit.' : S.flag('lost_itch') ? 'Retired again. Properly, this time. Sits on the Waiting Bench at Deneb Terminal and tells the newly dead which queue is shortest. He is usually wrong. They like him anyway.' : 'Retired again. Still has the itch, the one that says someone is missing. These days it\'s usually right, and he goes and finds them.'],
+    ['Dossier: Mira', S.flag('saltmarch_restored') && end !== 'backdate' ? 'Was on the platform at Deneb when the Saltmarch train came in. A woman got off it with a broom and no ticket, three hundred and thirty-nine years right behind her.' : { publish: 'Got her fare back, with three hundred and forty years of interest. Spent it on a train set. Runs it backwards, to annoy Sirius.', settle: 'Is on the list of what was left out, at her own request. "I like being the one nobody can find," she says, and leaves a stamped ticket on Sirius\'s bench every Thursday.', backdate: 'Was never on that train at all, according to the record. She is in a dossier in the Still City, between two minutes. Sirius visits. It is always 3:48.' }[end]],
     ['Dossier: Capella', left('capella') ? 'Never came back from the picket line. The strike at Kiln won. There\'s a song about it now, and it\'s her dad\'s tune.' : 'Fixed the Long Exposure for good and drives it on the slow line through the Margins, picking up anyone who missed the last train.'],
     ['Dossier: Algol', end === 'backdate' ? 'Resigned from the Audit Division. Keeps the verdict in a drawer and takes it out on bad nights to read the date.' : 'Promoted, against his will, to Head of Audit. His first act was to audit himself. He found three discrepancies and a receipt for an hour he had forgotten losing.'],
     ['Dossier: Mirfak', left('mirfak') ? 'Still on the slow line. Writes a report every Sunday, addressed to nobody, and posts it anyway.' : 'Writes no reports. Has taken up the cello, badly, and keeps a target for nothing at all.'],
-    ['Dossier: Antares', S.flag('antares_gone') ? 'His star went out in the compiling engine. The record shows one unfired shot, and then a second, which slowed the year by eleven minutes. Every table on the Long Exposure lays a place for him.' : 'Lays a second place at every meal.'],
+    ['Dossier: Mr Albireo', 'Was seen at last. Got his saw back. His relatives have been told, and are coming to terms with it.'],
+    ['Lost property', 'One trombone, returned to its owner. ' + (end === 'publish' ? 'The neighbours have asked for a correction.' : 'The neighbours have asked about Form 9-B.')],
     ['Dossier: Polaris', { publish: 'Moved. For the first time in the history of the sky, sailors cannot find north. They are managing.', settle: 'Moved, slightly. Sailors have to allow a degree. Mizar keeps a note of it on the list.', backdate: 'Has always been guilty, according to the record. He reads the verdict every morning, dated the year before he did it, and says it is a very good pen.' }[end]],
     ['Audit residue', S.flag('saltmarch_restored') ? 'Saltmarch is running forwards. The barges are back on the water, and the lighthouse turns the right way round.' : 'Saltmarch is still asleep under its lighthouse. One day somebody will wake it, and it will be theirs to do.'],
+    ['Dossier: Antares', S.flag('antares_gone') && S.flag('saltmarch_restored') ? 'His star went out in the compiling engine. Every table on the Long Exposure lays a place for him. On Sundays a lighterman comes up from Brine Street and sits in the other chair. He was told he needn\'t wait. He waits.' : S.flag('antares_gone') ? 'His star went out in the compiling engine. The record shows one unfired shot, and then a second, which slowed the year by eleven minutes. Every table on the Long Exposure lays a place for him.' : 'Lays a second place at every meal.'],
+    ['Dossier: Sirius', S.flag('saltmarch_restored') && end !== 'backdate' ? 'Retired again. Goes home on Sundays. There is a boy on the lighthouse steps who always sees the train first, and who can whistle now, a bit.' : S.flag('lost_itch') ? 'Retired again. Properly, this time. Sits on the Waiting Bench at Deneb Terminal and tells the newly dead which queue is shortest. He is usually wrong. They like him anyway.' : S.flag('r_knows') ? 'Retired again. Still has the itch, and knows who it is now. He goes and finds other people\'s. On Sundays he gets off at Saltmarch and sits on the lighthouse steps until it\'s dark.' : 'Retired again. Still has the itch, the one that says someone is missing. These days it\'s usually right, and he goes and finds them.'],
     ['Starbound Misfits', 'Thank you for travelling with us. Mind the gap. The Second Audit (New Game+) is open on the title screen.'],
   ];
-  for (const [a, b] of dossiers) { UI.letterbox(true, a, b); await sleep(4200); }
+  for (const [a, b] of dossiers) { UI.letterbox(true, a, b); await sleep(readTime(b)); }
   UI.letterbox(false); await UI.fade(false); location.reload();
 }
 async function chooseLine(text, opts) { G.busy = true; await UI.say('', text); const c = await UI.choose(opts, ''); UI.closeDialogue(); G.busy = false; return c; }

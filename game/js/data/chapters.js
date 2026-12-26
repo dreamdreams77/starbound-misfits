@@ -24,7 +24,7 @@ Object.assign(AREAS, AREAS9, AREAS10); Object.assign(PLACES, PLACES9, PLACES10);
 Object.assign(ITEMS, ITEMS5); Object.assign(EVIDENCE, EVIDENCE4, EVIDENCE5, EVIDENCE6, EVIDENCE7, EVIDENCE9); Object.assign(CONTRADICTIONS, CONTRADICTIONS4, CONTRADICTIONS6);
 Object.assign(SPEAKERS, {
   visitor: 'Visitor',
-  first_clerk: 'First Clerk', achernar: 'First Clerk Achernar', mizar_s: 'Archivist Mizar', dubhe: 'Dubhe, Speaker of the Peerage', peer: 'A Peer',
+  albireo: 'Mr Albireo', first_clerk: 'First Clerk', achernar: 'First Clerk Achernar', mizar_s: 'Archivist Mizar', dubhe: 'Dubhe, Speaker of the Peerage', peer: 'A Peer',
   eta: 'Eta Carinae', eta_y: 'Eta Carinae (younger)', clerk_o: 'Night clerk Achird', achird_y: 'Night clerk Achird (young)', sadachbia: 'Clerk of Works Sadachbia', antares_l: 'Antares',
   shade1: 'A life that didn\'t happen', shade2: 'A life that didn\'t happen', shade3: 'A life that didn\'t happen', pruner_chief: 'Head Pruner Wasat', zaniah: 'Librarian Zaniah',
   polaris: 'Commissioner Polaris', polaris_y: 'A man in a naval greatcoat', keeper: 'Alphard, the Lighthouse Keeper', keeper_npc: 'The Lighthouse Keeper', lt1: 'Lighterman', lt2: 'Lighterman',

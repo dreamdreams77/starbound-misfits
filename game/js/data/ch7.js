@@ -148,7 +148,8 @@ export const DLG7 = {
     { if: 'ev:ev_register', s: 'algol', t: 'The register at Deneb said you never signed off. It said you just left.' },
     { if: 'party:mirfak', s: 'mirfak', t: 'The knee. It was on my notice, the first day. I thought it was a template.' },
     { if: 'party:capella', s: 'capella', t: 'Sirius. Love. ~Which leg is it?' },
-    { s: 'n', t: 'Sirius looks down at his left knee for a long time, as if it had been trying to tell him something for three hundred and thirty-nine years and he had kept asking it to be quiet.' },
+    { if: '!flag:signed_9b', s: 'n', t: 'Sirius looks down at his left knee for a long time, as if it had been trying to tell him something for three hundred and thirty-nine years and he had kept asking it to be quiet.' },
+    { if: 'flag:signed_9b', s: 'n', t: 'Sirius looks down at his left knee. It doesn\'t hurt. He signed that away in Penumbra, for some peace and quiet. ~He looks as if he\'d like it back.' },
     { s: 'sirius', t: 'I had a brother.', fx: [['flag', 'r_knows'], ['residue', 'pup', 'Pup was Sirius\'s little brother. Sirius ran eleven miles to reach him. He knows that now.']] },
     { s: 'keeper', t: 'The Ledger\'s there at the foot of the light. If you let the borough run forward, it\'ll reach the night, and go through it, and come out the other side with two thousand people who remember what was done to them. And then the Peerage will come again, because they always come again.' },
     { s: 'keeper', t: 'Or you leave it. Let it keep un-erasing, slowly, towards safe. Nobody remembers. Nobody suffers. Nobody\'s anybody at all, but nobody\'s hurt. I\'m too tired to choose any more. It\'s yours.' },
@@ -169,6 +170,8 @@ export const DLG7 = {
     { s: 'n', t: 'Sirius puts his back against the frame. He doesn\'t seem to decide to. The mark is exactly level with the top of his head.' },
     { s: 'n', t: '~He has his boots on.', fx: [['flag', 'r_house']] },
     { if: 'party:gomeisa', s: 'n', t: 'Gomeisa walks past him, climbs onto the end of the small bed, turns round twice and lies down in a dent that is already his size.' },
+    { if: 'flag:signed_9b', s: 'sirius', t: 'What street is this?' },
+    { if: 'flag:signed_9b', s: 'algol', t: 'Brine Street. You signed the name of it away in Penumbra, for the knee. ~I said I\'d show you later.' },
   ],
   r_choice: [
     { s: 'n', t: 'Saltmarch\'s Ledger is a fat book in a sealskin cover, swollen with up-falling rain. Two thousand and six names, in Antares\'s handwriting, ticked off one by one.' },
