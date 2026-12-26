@@ -339,7 +339,16 @@ async function defeat(done) {
   await sleep(straight ? 3800 : 6200); UI.letterbox(false);
   if (done.encId === 'pro_train') { loadArea('freight_prologue', 'start'); await UI.fade(false); G.busy = false; return startEncounter('pro_train'); }
   const spawn = AREAS[G.areaId].spawns.bench ? 'bench' : AREAS[G.areaId].spawns.fromConcourse ? 'fromConcourse' : 'start';
-  loadArea(G.areaId, spawn); await UI.fade(false); G.busy = false;
+  // second loss to the same boss: mention, once, that there is an easier setting
+  const lost = S.meta.lost ||= {}; lost[done.encId] = (lost[done.encId] || 0) + 1;
+  const offer = ENCOUNTERS[done.encId]?.boss && lost[done.encId] === 2 && S.options.diff !== 'story';
+  loadArea(G.areaId, spawn); await UI.fade(false); G.busy = true;
+  if (offer) {
+    await UI.say('', 'That\'s twice now. There is a Story difficulty: slower attacks, softer hits, the same story. Nobody will write it down.');
+    const i = await UI.choose([{ t: 'Switch to Story difficulty.' }, { t: 'Leave it as it is.' }], 'Difficulty'); UI.closeDialogue();
+    if (i === 0) { S.options.diff = 'story'; S.saveOptions(); UI.toast('Story difficulty is on. You can change it in the menu, under Options.', 'good'); }
+  }
+  G.busy = false;
 }
 
 async function doDuel(id) {
