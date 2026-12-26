@@ -799,6 +799,12 @@ async function loadFrom(slot) {
   const pos = S.meta.pos; loadArea(S.meta.area, S.meta.spawn || 'bench');
   if (pos) moveParty(pos);
   G.mode = 'explore';
+  // a save made while an ending was still being read out: carry on to where that ending was going
+  const on = { 'Chapter 1 complete.': ['penumbra_market'], 'Act I complete. Saltmarch is next.': ['meridian_observatory', 'act2'], 'Act II complete. Act III, The Back-Dated Verdict, is next.': ['still_city', 'act3'] }[S.meta.objective];
+  if (on) {
+    for (const id of S.d.party) S.d.chars[id].hp = CB.statsFor(id).maxHp;
+    if (on[1]) S.setFlag(on[1], true, 'act'); S.meta.objective = ''; S.meta.pos = null; return rideTo(on[0], 'start');
+  }
   await UI.fade(false); G.busy = false;
   UI.toast('Ledger opened.', 'good');
 }
