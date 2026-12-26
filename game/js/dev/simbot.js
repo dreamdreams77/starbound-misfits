@@ -1,9 +1,9 @@
 // Fixed-step fight simulator with scripted players, for playtesting boss balance.
-// Injected into the game page by the test harness; never shipped.
-import { S, xpFor } from '/js/core/state.js';
-import { CHARS } from '/js/data/characters.js';
-import { I } from '/js/core/input.js';
-import { C, T, statsFor, TALLY } from '/js/game/combat.js';
+// Loaded only by the test harness and the Auditor's view (js/dev/auditor.js), never by ordinary play.
+import { S, xpFor } from '../core/state.js';
+import { CHARS } from '../data/characters.js';
+import { I } from '../core/input.js';
+import { C, T, statsFor, TALLY } from '../game/combat.js';
 
 const G = window.__G;
 const dist = (a, b, c, d) => Math.hypot(a - c, b - d);
@@ -32,7 +32,7 @@ export function prep({ party, level, items, levels = {}, xp }) {
 }
 
 // ---------------- the players ----------------
-function makeBot(profile) {
+export function makeBot(profile) {
   const skilled = profile === 'skilled';
   const memo = new Map(); // per attack instance: decided reaction
   let atkWait = 0, itemCd = 0, mechWait = 0, wanderT = 0, wander = null, lastArt = 0;

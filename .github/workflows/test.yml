@@ -1,0 +1,31 @@
+name: Tests
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "tests-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Content, run: "npm run test:content" }
+          - { name: Every place, run: "npm run test:world" }
+          - { name: "Auditor's view", run: "npm run test:auditor" }
+          - { name: "Story, Act I", run: "npm run test:story", chapters: "ch1,ch2,ch3" }
+          - { name: "Story, Act II", run: "npm run test:story", chapters: "ch4,ch5,ch6,ch7,ch8" }
+          - { name: "Story, Act III", run: "npm run test:story", chapters: "ch9,ch10" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - if: matrix.name != 'Content'
+        run: npx playwright install --with-deps chromium
+      - run: ${{ matrix.run }}
+        env: { CHAPTER: "${{ matrix.chapters }}" }

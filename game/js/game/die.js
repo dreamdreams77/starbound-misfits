@@ -175,7 +175,7 @@ export function rollDie(o) {
       if (phase === 'scout') { b.q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(dt * 0.6, dt * 0.9, 0))); }
       R.die.position.copy(b.pos); R.die.quaternion.copy(b.q);
       if (phase === 'done' && result) { const f = R.faces.find(f => f.glyph === result); }
-      R.renderer.render(R.scene, R.cam);
+      if (!window.__G?.blind) R.renderer.render(R.scene, R.cam);
       raf = requestAnimationFrame(loop);
     };
     controls(); raf = requestAnimationFrame(loop);

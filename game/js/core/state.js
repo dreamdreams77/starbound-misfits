@@ -1,6 +1,6 @@
 // Game state. Every persistent change goes through S.do(diff, cause), which applies it
 // and appends it to the diff log. A save stores the base snapshot, the diff log and a
-// little transient metadata (position, playtime). Loading replays the log on the base,
+// little transient metadata (position, playtime, health). Loading replays the log on the base,
 // so era changes, grudges, fading and New Game+ all come from one reliable path.
 import { bus } from './util.js';
 import { CHARS } from '../data/characters.js';
@@ -32,6 +32,7 @@ class State {
     this.base = baseState(ng);
     this.d = structuredClone(this.base);
     this.log = [];
+    this.sandbox ??= false; // set by the Auditor's view: nothing reaches a save slot until the page is reloaded, not even after a new game
     this.meta = { area: 'freight_prologue', epoch: 'now', spawn: 'start', pos: null, playtime: 0, active: 'sirius' };
   }
   // ---- the one way to change persistent state ----
@@ -62,7 +63,7 @@ class State {
 
   // ---- saving ----
   snapshotSave(label) {
-    return { v: SAVE_VERSION, label, when: Date.now(), base: this.base, log: this.log, meta: structuredClone(this.meta), summary: this.summary() };
+    return { v: SAVE_VERSION, label, when: Date.now(), base: this.base, log: this.log, meta: { ...structuredClone(this.meta), hp: Object.fromEntries(Object.entries(this.d.chars).map(([id, c]) => [id, c.hp])) }, summary: this.summary() };
   }
   summary() {
     const c = this.d.chars.sirius;
@@ -72,28 +73,32 @@ class State {
   restore(save) {
     const migrated = migrate(save);
     this.base = migrated.base;
-    this.d = structuredClone(this.base);
-    for (const diff of migrated.log) applyDiff(this.d, diff);
+    this.d = replay(this.base, migrated.log);
+    for (const [id, hp] of Object.entries(migrated.meta.hp || {})) if (this.d.chars[id]) this.d.chars[id].hp = hp;
     this.log = migrated.log;
     this.meta = migrated.meta;
     bus.emit('loaded');
   }
   slots() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch { return {}; } }
   writeSlot(slot, label) {
+    if (this.sandbox) return false;
     try {
       const all = this.slots(); all[slot] = this.snapshotSave(label);
       localStorage.setItem(SAVE_KEY, JSON.stringify(all)); return true;
     } catch (e) { console.warn('save failed', e); return false; }
   }
   readSlot(slot) { const s = this.slots()[slot]; if (!s) return false; this.restore(s); return true; }
-  deleteSlot(slot) { try { const all = this.slots(); delete all[slot]; localStorage.setItem(SAVE_KEY, JSON.stringify(all)); } catch {} }
+  deleteSlot(slot) { if (this.sandbox) return; try { const all = this.slots(); delete all[slot]; localStorage.setItem(SAVE_KEY, JSON.stringify(all)); } catch {} }
   autosave() { return this.writeSlot('auto', 'Autosave'); }
   ngReceipt() { try { return JSON.parse(localStorage.getItem(SAVE_KEY + '-ng') || 'null'); } catch { return null; } }
-  writeNgReceipt(r) { try { localStorage.setItem(SAVE_KEY + '-ng', JSON.stringify(r)); } catch {} }
+  writeNgReceipt(r) { if (this.sandbox) return; try { localStorage.setItem(SAVE_KEY + '-ng', JSON.stringify(r)); } catch {} }
   saveOptions() { try { localStorage.setItem(SAVE_KEY + '-opt', JSON.stringify(this.options)); } catch {} }
 }
 
 export const pairKey = (a, b) => [a, b].sort().join('|');
+
+// The state after a list of changes, from nothing but the base and the list.
+export function replay(base, log) { const d = structuredClone(base); for (const diff of log) applyDiff(d, diff); return d; }
 
 function applyDiff(d, x) {
   switch (x.t) {

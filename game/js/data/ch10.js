@@ -6,7 +6,7 @@ export const AREAS10 = {
   compiling_hall: {
     name: 'The Compiling Hall', chapter: 10, district: 'The Still City', music: 'tribunal', fog: { color: 0x08080c, density: 0.014 }, ambient: 0.5, key: 0.6, keyColor: 0xbfe8ff,
     sky: { top: 0x1a2a3a, bottom: 0x0a0806 }, stars: false, hole: null, weather: 'motes', sconce: 0xffc890,
-    spawns: { start: { x: 0, z: 26, rot: Math.PI }, bench: { x: -8, z: 22, rot: Math.PI }, dock: { x: 0, z: 2, rot: Math.PI }, engine: { x: 0, z: -14, rot: Math.PI } },
+    spawns: { start: { x: 0, z: 26, rot: Math.PI }, bench: { x: -8, z: 22, rot: Math.PI }, dock: { x: 0, z: 2, rot: Math.PI } },
     props: [
       { t: 'floor', x: 0, z: 2, w: 52, d: 56, mat: 'marble', tile: 6 },
       { t: 'wall', x: 0, z: 30.3, w: 52, d: 0.6, hgt: 9, mat: 'deco' }, { t: 'wall', x: 0, z: -26.3, w: 52, d: 0.6, hgt: 14, mat: 'deco' },

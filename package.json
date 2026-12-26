@@ -1,0 +1,19 @@
+{
+  "name": "starbound-misfits",
+  "private": true,
+  "type": "module",
+  "description": "Tests for Starbound Misfits. The game itself has no build step and needs none of this.",
+  "scripts": {
+    "start": "node tests/server.js",
+    "test": "node --test tests/",
+    "test:content": "node --test tests/content.test.js",
+    "test:world": "node --test tests/world.test.js",
+    "test:auditor": "node --test tests/auditor.test.js",
+    "test:story": "node --test tests/story.test.js"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "three": "0.160.0"
+  }
+}

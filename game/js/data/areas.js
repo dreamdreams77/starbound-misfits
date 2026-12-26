@@ -16,7 +16,7 @@ export const AREAS = {
       { t: 'block', x: 0, z: -4.3, w: 44, d: 0.6 }, { t: 'block', x: 0, z: 4.3, w: 44, d: 0.6 },
       { t: 'block', x: -20.3, z: 0, w: 0.6, d: 9 }, { t: 'block', x: 20.3, z: 0, w: 0.6, d: 9 },
       { t: 'crate', x: -2, z: -2.2, s: 1.4, y: 1.4 }, { t: 'crate', x: 6, z: 2.4, s: 1.2, y: 1.4 }, { t: 'crate', x: 12, z: -1.5, s: 1.6, y: 1.4 },
-      { t: 'train', x: 34, z: 0, cars: 1, color: 0x22201e, engine: true, solid: false, dark: true },
+      { t: 'block', x: 18.1, z: 0, w: 3.6, d: 3 }, { t: 'train', x: 34, z: 0, cars: 1, color: 0x22201e, engine: true, solid: false, dark: true },
       { t: 'lamp', x: 18, z: 3.6, y: 1.4, h: 2.2, color: 'sodium', i: 10, flicker: true, important: true },
       { t: 'lamp', x: -18, z: -3.6, y: 1.4, h: 2.2, color: 'sodium', i: 10, rot: Math.PI, important: true },
     ],
@@ -137,6 +137,11 @@ export const AREAS = {
       { t: 'ramp', x: -24, z: -28, w: 8, d: 4, h0: 0, h1: 4.5, axis: 'x', mat: 'grate' },
       { t: 'block', x: 0, z: -29.5, w: 40, d: 1, y0: 4.3, y1: 7 },
       { t: 'railing', x1: -20, z1: -26, x2: 20, z2: -26, y: 4.5 },
+      // the platforms' faces, seen from the trackbed: solid except at the ramps
+      { t: 'block', x: -23.25, z: -13.85, w: 23.5, d: 0.3, y0: -3, y1: -0.35 }, { t: 'block', x: 13.25, z: -13.85, w: 43.5, d: 0.3, y0: -3, y1: -0.35 },
+      { t: 'block', x: -13.25, z: 13.85, w: 43.5, d: 0.3, y0: -3, y1: -0.35 }, { t: 'block', x: 23.25, z: 13.85, w: 23.5, d: 0.3, y0: -3, y1: -0.35 },
+      { t: 'block', x: -9.25, z: -22.15, w: 51.5, d: 0.3, y0: -3, y1: -0.35 }, { t: 'block', x: 27.25, z: -22.15, w: 15.5, d: 0.3, y0: -3, y1: -0.35 },
+      { t: 'block', x: -27.25, z: 22.15, w: 15.5, d: 0.3, y0: -3, y1: -0.35 }, { t: 'block', x: 9.25, z: 22.15, w: 51.5, d: 0.3, y0: -3, y1: -0.35 },
       { t: 'ramp', x: -10, z: -13, w: 3, d: 2, h0: -1.0, h1: 0, axis: 'z', mat: 'concrete' },
       { t: 'ramp', x: 10, z: 13, w: 3, d: 2, h0: 0, h1: -1.0, axis: 'z', mat: 'concrete' },
       { t: 'ramp', x: 18, z: -22.5, w: 3, d: 1, h0: -1.0, h1: 0, axis: 'z' },
@@ -150,7 +155,7 @@ export const AREAS = {
       box(24, -10, 34, -9.4, 5, 'brick'), box(24, 9.4, 34, 10, 5, 'brick'), box(23.7, -10, 24.3, -3, 5, 'brick'), box(23.7, 3, 24.3, 10, 5, 'brick'),
       { t: 'desk', x: 31, z: 0, w: 1.4, d: 3.4, lamp: true }, { t: 'boiler', x: 29, z: -6.5, len: 4, r: 1.2 }, { t: 'sign', text: 'CAPELLA · SALVAGE & REDACTED PARTS', x: 24, z: 0, y: 5.6, s: 0.7 },
       { t: 'light', x: 29, z: 0, y: 4, color: 0xffd08a, i: 12, dist: 12 }, { t: 'bench', x: 28, z: 6, rot: Math.PI, save: true },
-      { t: 'gear', x: 33.5, z: -3, y: 2.5, r: 1.4, rot: Math.PI / 2, spin: 0.3 },
+      { t: 'block', x: 33.5, z: -3, w: 0.5, d: 2.8 }, { t: 'gear', x: 33.5, z: -3, y: 2.5, r: 1.4, rot: Math.PI / 2, spin: 0.3 },
       // the fight in the yard: cover, pipes, crane, lamp
       { t: 'crate', id: 'crate_a', x: -4, z: 4, s: 1.4, label: 'Crate' }, { t: 'crate', id: 'crate_b', x: 5, z: -4, s: 1.4, label: 'Crate' },
       { t: 'crate', x: -14, z: -6, s: 1.2 }, { t: 'crate', x: 14, z: 7, s: 1.2 }, { t: 'crate', x: -16, z: 9, s: 1.6 },
@@ -190,7 +195,7 @@ export const AREAS = {
       { t: 'pedestal', id: 'ped_moths', x: -9, z: 17, zone: 'moths' }, { t: 'sign', text: 'MOTH ARCHIVE', x: -9, z: 3, y: 4.2, s: 0.7, fade: 'moths' },
       { t: 'light', x: -9, z: 10, y: 4, color: 0x6ff3ff, i: 6, dist: 10 },
       // Old Ticket Office (fade: office) behind a dark sector until the lamp is lit
-      { t: 'desk', x: 6, z: -12, w: 4, d: 1.2, fade: 'office' }, { t: 'desk', x: 12, z: -12, w: 4, d: 1.2, fade: 'office' }, { t: 'shelf', x: 14.8, z: -6, w: 5, hgt: 3.5, rot: Math.PI / 2, fade: 'office' },
+      { t: 'desk', x: 6, z: -12, w: 4, d: 1.2, fade: 'office' }, { t: 'desk', x: 12, z: -12, w: 4, d: 1.2, fade: 'office' }, { t: 'block', x: 15.5, z: -6, w: 0.9, d: 5 }, { t: 'shelf', x: 14.8, z: -6, w: 5, hgt: 3.5, rot: Math.PI / 2, fade: 'office' },
       { t: 'pedestal', id: 'ped_office', x: 8, z: -7, zone: 'office' }, { t: 'sign', text: 'OLD TICKET OFFICE', x: 8, z: 1.4, y: 4.2, s: 0.7, fade: 'office' },
       { t: 'lamp', id: 'lamp_under', x: -3, z: -6, h: 3.6, i: 12, off: true, label: 'Dead service lamp' },
       { t: 'light', x: 8, z: -8, y: 4, color: 0xffb070, i: 6, dist: 10 },
@@ -227,7 +232,7 @@ export const AREAS = {
       ...lampRow(-24, 24, 16, 20, { h: 4.6, i: 18, rot: Math.PI / 2 }), ...lampRow(-24, 24, 16, -20.5, { h: 4.6, i: 18, rot: -Math.PI / 2 }),
       { t: 'conduit', x1: -31, z1: 21, x2: 31, z2: 21, y: 0.3 },
       { t: 'arch', x: -32.4, z: 0, w: 6, h: 9, rot: Math.PI / 2 }, { t: 'sign', text: 'PLATFORM Ω', x: -28, z: -21, y: 6, s: 1.2 },
-      { t: 'gear', x: 30, z: 12, y: 3, r: 2.2, rot: Math.PI / 2 }, { t: 'gear', x: 30, z: -12, y: 3, r: 1.6, rot: Math.PI / 2, spin: -0.3 },
+      { t: 'block', x: 30, z: 12, w: 0.6, d: 4 }, { t: 'gear', x: 30, z: 12, y: 3, r: 2.2, rot: Math.PI / 2 }, { t: 'gear', x: 30, z: -12, y: 3, r: 1.6, rot: Math.PI / 2, spin: -0.3 },
     ],
   },
 };

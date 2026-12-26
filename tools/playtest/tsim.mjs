@@ -23,7 +23,7 @@ export default async function (h) {
     const c = CFG[boss];
     await loadState(h, c.state, 'bench');
     await h.ev(async (c, boss) => {
-      await import('/__sim/simbot.js');
+      await import('/js/dev/simbot.js');
       __G.simulating = true; // stop the real-time loop driving triggers
       if (c.area) __G.dbg.loadArea(c.area[0], c.area[1]); if (c.at) __G.dbg.moveParty({ x: c.at[0], z: c.at[1] });
       __G.mode = 'explore'; __G.busy = true;

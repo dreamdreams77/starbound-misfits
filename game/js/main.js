@@ -53,6 +53,7 @@ async function boot() {
   $('btn-ng').classList.toggle('hidden', !S.ngReceipt());
   const anySave = Object.keys(S.slots()).length > 0; $('btn-continue').disabled = !anySave;
   const first = () => { initAudio(S.options); setVolumes(S.options.music, S.options.sfx); resumeAudio(); music('title'); };
+  G.wake = first;
   $('btn-new').onclick = () => { first(); newGame(0); };
   $('btn-ng').onclick = () => { first(); newGame(1); };
   $('btn-continue').onclick = () => { first(); UI.show('ledger'); $('ledger-title').textContent = 'Open a ledger'; UI.renderLedger($('ledger-slots'), 'load'); };
@@ -380,7 +381,7 @@ function loop(now) {
     if (G.leader && G.lantern) G.lantern.position.set(G.leader.pos.x + Math.sin(E.cam.yaw) * 2.2, G.leader.pos.y + 3.2, G.leader.pos.z + Math.cos(E.cam.yaw) * 2.2);
     if (G.leader) updateCamera(dt, G.leader.pos, (o, d, m) => Math.max(1.6, G.world.rayDist(o, d, m) - 0.3));
   }
-  if (G.world && $('die').classList.contains('hidden')) render(G.t);
+  if (G.world && !G.blind && $('die').classList.contains('hidden')) render(G.t); // blind: the automated tests have nobody watching
   if (G.mode !== 'title' && G.leader) UI.update(dt);
   I.endFrame();
 }
@@ -399,7 +400,7 @@ function explore(dt) {
   const L = G.leader; if (!L) return;
   if (!G.busy) {
     cameraInput();
-    const mv = moveVector(E.cam.yaw);
+    const mv = G.simMove || moveVector(E.cam.yaw);
     const run = I.held('run') || (I.touch && mv.m > 0.8);
     const sp = (run ? 6.4 : 3.4) * mv.m;
     const want = mv.m > 0.05 ? { x: mv.x / (Math.hypot(mv.x, mv.z) || 1) * sp, z: mv.z / (Math.hypot(mv.x, mv.z) || 1) * sp } : { x: 0, z: 0 };
@@ -798,6 +799,7 @@ function autoKeep(dt) {
 document.addEventListener('visibilitychange', () => { if (document.hidden && settled > 1 && canKeep()) keep(true); });
 function saveTo(slot) {
   S.meta.pos = { x: G.leader.pos.x, y: G.leader.pos.y, z: G.leader.pos.z, rot: G.leader.rot }; S.meta.thumb = thumb(); S.meta.active = G.leader.id;
+  if (S.sandbox) { UI.toast('Nothing done under audit is written down.', 'red'); return; }
   if (S.writeSlot(slot, 'Entry')) { UI.toast('Written in the Ledger.', 'good'); sfx('stamp'); } else UI.toast('The Ledger is full. Strike something out.', 'red');
 }
 async function loadFrom(slot) {
@@ -838,5 +840,9 @@ async function tuneRadio(i) {
 
 // fixed-step logic tick for automated playtests: no rendering, no wall clock
 function simTick(dt) { G.t += dt; if (G.mode === 'combat') combat(dt); for (const n of G.npcs) n.actor.update(dt, G.world, G.leader?.pos); G.world.update(dt, G.t); I.endFrame(); }
-G.dbg = { bus, rideTo: (a, s) => rideTo(a, s), simTick, render: () => { render(G.t); UI.update(0.016); }, chrono: (o, m = 'age') => CB.applyChrono(o, m, true), CB, S, enter: (a, sp) => { UI.show('title', false); UI.show('hud'); loadArea(a, sp); G.mode = 'explore'; G.busy = false; }, hurt: e => CB.hurtEnemy(e, 9999, { noBreak: true }), PLACES, UI, cond, loadArea, play, startEncounter, travel, act, ACTIONS, CALLS, moveParty, refreshNpcs, tuneRadio };
-boot();
+G.dbg = { E, nearby, keep, canKeep, bus, rideTo: (a, s) => rideTo(a, s), simTick, render: () => { render(G.t); UI.update(0.016); }, chrono: (o, m = 'age') => CB.applyChrono(o, m, true), CB, S, enter: (a, sp) => { UI.show('title', false); UI.show('hud'); loadArea(a, sp); G.mode = 'explore'; G.busy = false; }, hurt: e => CB.hurtEnemy(e, 9999, { noBreak: true }), PLACES, UI, cond, loadArea, play, startEncounter, travel, act, ACTIONS, CALLS, moveParty, refreshNpcs, tuneRadio };
+// The Auditor's view: ` on a keyboard, seven taps on the title, or ?audit in the address. Fetched only when asked for.
+const audit = () => import('./dev/auditor.js').then(m => m.toggle(G)).catch(e => { console.error(e); UI.toast('The auditor is not in today.', 'red'); });
+addEventListener('keydown', e => { if (e.code === 'Backquote' && !e.repeat) { e.preventDefault(); audit(); } });
+{ let taps = [], h = document.querySelector('.title-inner h1'); h.addEventListener('click', () => { const t = Date.now(); taps = [...taps.filter(x => t - x < 3000), t]; if (taps.length >= 7) { taps = []; audit(); } }); }
+boot().then(() => { if (new URLSearchParams(location.search).has('audit')) audit(); });

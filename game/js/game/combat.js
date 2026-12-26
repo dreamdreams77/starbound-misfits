@@ -163,7 +163,7 @@ export function endCombat(victory) {
   C.wasStraight = C.enemies.some(e => STRAIGHT.has(e.type));
   C.lesson = null; UI.lesson(null); clearSparks();
   clearMemory(); C.forgotten = new Set();
-  C.active = false; C.result = null; while (timers.length) { const t = timers.shift(); try { t.fn(); } catch {} }
+  C.active = false; C.result = null; C.lastResult = victory ? 'win' : 'lose'; while (timers.length) { const t = timers.shift(); try { t.fn(); } catch {} }
   for (const e of C.enemies) e.dispose();
   for (const p of C.projectiles) E.scene.remove(p.mesh);
   for (const z of C.zones) if (z.mesh) E.scene.remove(z.mesh);

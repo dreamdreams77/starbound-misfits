@@ -32,7 +32,7 @@ export default async function (h) {
   for (const chain of runs) for (const prof of profiles) for (const df of diffs) for (const seed of seeds) {
     const c0 = E[chain[0]];
     await loadState(h, c0.state, 'bench');
-    await h.ev(async () => { await import('/__sim/simbot.js'); __G.simulating = true; __G.mode = 'explore'; __G.busy = true; document.getElementById('dialogue').classList.add('hidden'); });
+    await h.ev(async () => { await import('/js/dev/simbot.js'); __G.simulating = true; __G.mode = 'explore'; __G.busy = true; document.getElementById('dialogue').classList.add('hidden'); });
     await h.ev(d => { __S.options.diff = d; }, df);
     let i = 0; const out = [];
     for (const enc of chain) {

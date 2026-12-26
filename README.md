@@ -1,5 +1,7 @@
 # Starbound Misfits
 
+[![Tests](https://github.com/dreamdreams77/starbound-misfits/actions/workflows/test.yml/badge.svg)](https://github.com/dreamdreams77/starbound-misfits/actions/workflows/test.yml)
+
 An original noir, time-bending action RPG prototype that runs in the browser. A retired transit clerk, a salvage mechanic and an auditor with a conscience work their way through a city where the Registry can redact a person, a debt or a whole borough. Real-time combat with a Timeline Ribbon, chrono tricks on the scenery, evidence duels, and a Star-Die for risky moves.
 
 Geometry, textures, music and sound are built in code. The painted faces, portraits, title art and chapter cards in `game/assets/` come from the owner's own concept art for this game.
@@ -42,7 +44,9 @@ game/
   js/game/              combat, actors, scenes (dialogue runner and effects), ui, die (the Star-Die)
   js/data/              areas.js and ch2..ch10.js (one file per chapter: areas, places, dialogue, enemies, encounters,
                         evidence), characters, items, enemies, dialogue, chapters.js (merges the chapter files)
-tools/playtest/         headless Chromium harness and the fight simulator (not shipped with the game)
+  js/dev/               the Auditor's view, the automated player and the fight simulator's players (loaded on demand)
+tests/                  content, world, story and Auditor's view tests
+tools/playtest/         headless Chromium harness for the fight simulator (not shipped with the game)
 ```
 
 Saves live in localStorage under `starbound-misfits-ledger-v1`; `migrate()` in `js/core/state.js` upgrades older saves, so Act I saves carry into Act II and Act II saves into Act III.
@@ -57,9 +61,28 @@ PBR materials with procedural colour, roughness and normal maps (`js/render/text
 
 `js/game/combat.js` exports `BOSS` and `ORD`, the global multipliers for bosses and ordinary enemies. Each enemy can carry a `tune: { hp, dmg }`, and each encounter a `scale: { hp, dmg }`. Ordinary enemies scale with the party's level; a boss's summoned helpers keep the boss-era numbers.
 
+## Tests
+
+```sh
+npm ci                  # playwright and three, for the tests only; the game has no build step
+npm test                # or test:content, test:world, test:auditor, test:story
+CHAPTER=ch4 VERBOSE=1 npm run test:story
+```
+
+- **content**: every flag, scene, item and exit the data files mention exists.
+- **world**: loads every place in the real engine, floods the floor on foot, checks that everybody and everything can be reached, then slices every solid mesh at chest height to find walls you could walk through.
+- **story**: an automated player gets through the main story of all ten chapters, losing each fight once on the way. At the end, replaying the ledger from nothing has to give exactly the live state.
+- **auditor**: the Auditor's view, and that it cannot touch a save.
+
+They run on every push. Playthroughs strike enemies down rather than out-fighting them: balance is the simulator's job, below.
+
+## The Auditor's view
+
+A developer's view of the running game: press the backquote key (`` ` ``), tap the title seven times, or add `?audit` to the address. It shows the ledger as it is written and winds it back, draws the collision, triggers and reachable floor, jumps to any chapter, and lets the automated player take over at walking pace. Anything that changes the game is sandboxed and never saved. The code is in `game/js/dev/` and is only fetched when opened.
+
 ## Playtesting with the simulator
 
-Real-time play in a headless browser runs too slowly to judge balance, so `tools/playtest/simbot.js` drives the real combat code at a fixed 30 steps a second with two scripted players: a skilled one (parries about nine in ten telegraphed attacks, uses each boss mechanic) and a weaker one (spots fewer than half the attacks, finds mechanics late).
+Real-time play in a headless browser runs too slowly to judge balance, so `game/js/dev/simbot.js` drives the real combat code at a fixed 30 steps a second with two scripted players: a skilled one (parries about nine in ten telegraphed attacks, uses each boss mechanic) and a weaker one (spots fewer than half the attacks, finds mechanics late).
 
 ```sh
 cd tools/playtest

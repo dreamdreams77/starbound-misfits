@@ -1,0 +1,39 @@
+#audit{position:absolute;top:0;right:0;bottom:0;width:min(380px,100vw);z-index:40;display:flex;flex-direction:column;gap:10px;padding:14px;background:#0a0d10ee;border-left:1px solid var(--brass2);font:16px/1.35 var(--ui);touch-action:pan-y}
+#audit header{display:flex;align-items:baseline;gap:10px}
+#audit header b{font:400 20px var(--deco);color:#f1dcaa;white-space:nowrap}
+#audit header small{flex:1;color:var(--cyan);font-size:13px;font-variant-numeric:tabular-nums}
+#audit button{padding:8px 12px;font-size:16px;min-height:40px}
+#au-close{min-width:40px}
+#audit nav,#audit .row{display:flex;gap:8px}
+#audit nav button,#audit .row button{flex:1}
+#audit nav .on{border-color:var(--cyan);color:var(--cyan)}
+#au-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+#au-body>*{flex-shrink:0}
+#audit p{margin:0}
+#au-body>p:first-child,#au-foot{color:var(--muted)}
+#au-balance,#au-note{color:var(--good)}
+#au-balance:empty,#au-note:empty{display:none}
+#audit label{display:flex;flex-direction:column;gap:4px}
+#audit label.tick{display:grid;grid-template-columns:28px 1fr;align-items:center;min-height:44px}
+#audit .tick input{width:20px;height:20px;grid-row:span 2}
+#audit .tick small{color:var(--muted);grid-column:2}
+#audit .walls{color:#ff8a80}#audit .triggers{color:var(--sodium)}#audit .reach{color:var(--good)}
+#audit ol{list-style:none;margin:0;padding:0;flex:1 0 120px;overflow-y:auto;user-select:text;-webkit-user-select:text}
+#audit li{padding:6px 0;border-top:1px solid #ffffff14;overflow-wrap:anywhere}
+#audit li i{font-style:normal;color:var(--muted);margin-right:8px;font-variant-numeric:tabular-nums}
+#audit li b{color:var(--brass)}
+#audit li small{display:block;color:var(--muted)}
+#audit dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+#audit dt{color:var(--muted)}#audit dd{margin:0;font-variant-numeric:tabular-nums}
+#audit-open{position:absolute;right:12px;top:132px;z-index:7;min-height:36px;padding:4px 10px;font-size:14px;opacity:.8}
+.auditing #audit-open,body:has(#title:not(.hidden)) #audit-open{display:none}
+#au-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}#au-foot button{white-space:nowrap;flex:none}
+@media (max-width:700px){
+  #audit{top:auto;left:0;width:auto;height:50vh;padding:8px 12px;gap:6px;background:#0a0d10fa;border-left:0;border-top:1px solid var(--brass2)}
+  #au-body>p:first-child{display:none}
+  #au-foot{font-size:13px;line-height:1.25}
+  #audit header small{font-size:12px}
+  #audit ol{flex:none;overflow:visible}
+  .auditing #dialogue{bottom:calc(50vh + 8px)}
+}
+@media (min-width:701px){.auditing #hud,.auditing #dialogue{right:380px}.auditing #dialogue{left:calc((100% - 380px)/2);max-width:calc(100% - 420px)}}

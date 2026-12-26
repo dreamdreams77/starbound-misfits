@@ -112,7 +112,7 @@ Object.assign(PROPS, {
         for (let i = -4; i <= 4; i++) c.box('plate', RUST, -5.5, 0.55, i * 0.3, 0.1, 0.9, 0.1, 0, 0, -0.5); }
     });
     g.position.set(p.x, p.y ?? 0, p.z); g.rotation.y = p.rot || 0; w.add(g);
-    if (p.solid !== false) { const total = cars * (L + gap) - gap; w.wallAbs(p.x + total / 2 - L / 2, p.z, total + (p.engine ? 14 : 0), 3.2, (p.y ?? 0) - 1, (p.y ?? 0) + 5); }
+    if (p.solid !== false) { const total = cars * (L + gap) - gap; w.wallAbs(p.x + total / 2 - L / 2, p.z, total + (p.engine ? 14 : 0) + 0.8, 3.2, (p.y ?? 0) - 1, (p.y ?? 0) + 5); }
     if (!p.dark && !E.lowfx && !p.rot) { pointLight(w, p.x + (cars > 1 ? L * 1.1 : 0), (p.y ?? 0) + 3, p.z + 3.4, 0xffb45c, 22, 13); steam(w, p.x + 3, (p.y ?? 0) + 0.3, p.z + 1.9, { n: 9, rise: 0.9, spread: 3, size: 2.4, opacity: 0.22 }); }
     w.train = g;
   },
