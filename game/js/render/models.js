@@ -119,18 +119,32 @@ function wisp() {
   rig.parts = { core, shell, rings }; rig.height = 1.9; return rig;
 }
 function dog() {
+  // Gomeisa: a scruffy white terrier with one ear up and one folded, a leather collar and a brass name tag.
   const root = new THREE.Group(); const rig = { root, parts: {}, t: Math.random() * 10, anim: 'idle', creature: 'dog', animT: 0, flash: 0 };
-  const fur = toon(0xf4f0e8, { emissive: 0x201c18, ei: .3 }), dark = toon(0x2a2422);
-  const body = mesh(new THREE.CapsuleGeometry(0.17, 0.42, 4, 10), fur, 0.02); body.rotation.z = Math.PI / 2; body.position.y = 0.36; root.add(body);
-  const head = new THREE.Group(); head.position.set(0, 0.52, 0.32); root.add(head);
-  const skull = mesh(new THREE.SphereGeometry(0.14, 12, 10), fur, 0.02); head.add(skull);
-  const snout = mesh(new THREE.CapsuleGeometry(0.06, 0.1, 3, 8), fur, 0.015); snout.rotation.x = Math.PI / 2; snout.position.set(0, -0.03, 0.14); head.add(snout);
-  const nose = mesh(new THREE.SphereGeometry(0.03, 6, 5), dark, 0); nose.position.set(0, -0.02, 0.24); head.add(nose);
-  for (const sx of [-1, 1]) { const ear = mesh(new THREE.ConeGeometry(0.05, 0.12, 5), fur, 0.01); ear.position.set(sx * 0.08, 0.12, -0.02); ear.rotation.z = sx * -0.5; head.add(ear); const eye = mesh(new THREE.SphereGeometry(0.018, 6, 5), dark, 0); eye.position.set(sx * 0.055, 0.03, 0.12); head.add(eye); }
-  const legs = []; for (const [x, z] of [[-0.1, 0.2], [0.1, 0.2], [-0.1, -0.2], [0.1, -0.2]]) { const l = new THREE.Group(); l.position.set(x, 0.3, z); const m = mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.3, 6), fur, 0.01); m.position.y = -0.15; l.add(m); root.add(l); legs.push(l); }
-  const tail = new THREE.Group(); tail.position.set(0, 0.45, -0.3); const tm = mesh(new THREE.CylinderGeometry(0.02, 0.035, 0.22, 5), fur, 0.01); tm.position.y = 0.1; tail.add(tm); tail.rotation.x = -0.7; root.add(tail);
-  const collar = mesh(new THREE.TorusGeometry(0.1, 0.02, 5, 16), toon(0x8a2a2a), 0); collar.position.set(0, 0.47, 0.24); collar.rotation.x = 1.2; root.add(collar);
-  rig.parts = { head, legs, tail, body }; rig.height = 0.7; return rig;
+  const fur = toon(0xece6da, { plain: true, rough: 0.95 }), fur2 = toon(0xd8cfbe, { plain: true, rough: 0.95 }), ear2 = toon(0xc8a888, { plain: true, rough: 0.9 }), dark = toon(0x1a1614, { plain: true, rough: 0.4 });
+  let k = 3; const rnd = () => { k = (k * 9301 + 49297) % 233280; return k / 233280; };
+  const tufts = (parent, n, cx, cy, cz, rx, ry, rz, size) => { for (let i = 0; i < n; i++) { const a = rnd() * Math.PI * 2, b = (rnd() - 0.5) * Math.PI; const t = mesh(new THREE.SphereGeometry(size * (0.7 + rnd() * 0.6), 6, 5), rnd() < 0.3 ? fur2 : fur, 0); t.scale.set(0.8, 1.4, 0.8); t.position.set(cx + Math.cos(a) * Math.cos(b) * rx, cy + Math.sin(b) * ry, cz + Math.sin(a) * Math.cos(b) * rz); t.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); parent.add(t); } };
+  const body = mesh(new THREE.CapsuleGeometry(0.17, 0.4, 4, 12), fur, 0.02); body.rotation.x = Math.PI / 2; body.position.y = 0.38; root.add(body);
+  tufts(root, 34, 0, 0.4, 0, 0.17, 0.16, 0.36, 0.045);
+  const chest = mesh(new THREE.SphereGeometry(0.15, 12, 10), fur, 0.015); chest.position.set(0, 0.4, 0.22); chest.scale.set(1, 1.1, 0.9); root.add(chest); tufts(root, 12, 0, 0.36, 0.27, 0.11, 0.12, 0.06, 0.04);
+  const head = new THREE.Group(); head.position.set(0, 0.6, 0.33); root.add(head);
+  const skull = mesh(new THREE.SphereGeometry(0.13, 14, 12), fur, 0.02); skull.scale.set(1, 0.95, 1.05); head.add(skull); tufts(head, 16, 0, 0.02, 0, 0.12, 0.11, 0.12, 0.035);
+  const snout = mesh(new THREE.CapsuleGeometry(0.065, 0.09, 4, 10), fur, 0.015); snout.rotation.x = Math.PI / 2; snout.position.set(0, -0.04, 0.14); head.add(snout);
+  tufts(head, 10, 0, -0.08, 0.15, 0.06, 0.04, 0.05, 0.03); // the beard
+  for (const sx of [-1, 1]) { const br = mesh(new THREE.SphereGeometry(0.03, 6, 5), fur2, 0); br.scale.set(1.4, 0.7, 0.8); br.position.set(sx * 0.055, 0.045, 0.11); head.add(br); }
+  const nose = mesh(new THREE.SphereGeometry(0.032, 8, 6), dark, 0); nose.scale.set(1.2, 0.85, 0.9); nose.position.set(0, -0.02, 0.24); head.add(nose);
+  for (const sx of [-1, 1]) {
+    const eye = mesh(new THREE.SphereGeometry(0.02, 8, 6), dark, 0); eye.position.set(sx * 0.055, 0.015, 0.115); head.add(eye);
+    const gl = new THREE.Mesh(new THREE.SphereGeometry(0.006, 4, 3), glowMat(0xffffff, 1.2)); gl.position.set(sx * 0.055 + 0.006, 0.022, 0.133); head.add(gl);
+    const ear = new THREE.Group(); ear.position.set(sx * 0.085, 0.1, -0.01); head.add(ear);
+    const em = mesh(new THREE.ConeGeometry(0.06, 0.15, 4), sx < 0 ? fur : ear2, 0.01); em.scale.set(1, 1, 0.35); em.position.y = 0.07; ear.add(em);
+    if (sx < 0) ear.rotation.set(0, 0, 0.25); else { ear.rotation.set(0.2, 0, -1.25); em.position.y = 0.06; } // one up, one folded over
+  }
+  const legs = []; for (const [x, z] of [[-0.09, 0.22], [0.09, 0.22], [-0.09, -0.2], [0.09, -0.2]]) { const l = new THREE.Group(); l.position.set(x, 0.32, z); const m = mesh(new THREE.CylinderGeometry(0.04, 0.034, 0.3, 7), fur, 0.01); m.position.y = -0.15; l.add(m); const paw = mesh(new THREE.SphereGeometry(0.042, 7, 5), fur2, 0.008); paw.scale.set(1, 0.6, 1.3); paw.position.set(0, -0.3, 0.015); l.add(paw); root.add(l); legs.push(l); }
+  const tail = new THREE.Group(); tail.position.set(0, 0.48, -0.32); const tm = mesh(new THREE.CylinderGeometry(0.02, 0.035, 0.2, 6), fur, 0.01); tm.position.y = 0.1; tail.add(tm); tufts(tail, 5, 0, 0.12, 0, 0.02, 0.08, 0.02, 0.03); tail.rotation.x = -0.6; root.add(tail);
+  const collar = mesh(new THREE.TorusGeometry(0.11, 0.022, 6, 18), toon(0x6a4228, { plain: true, rough: 0.5 }), 0.004); collar.position.set(0, 0.5, 0.27); collar.rotation.x = 1.15; root.add(collar);
+  const tag = mesh(new THREE.BoxGeometry(0.06, 0.035, 0.008), toon(0xc9a35a, { metal: 1, rough: 0.3 }), 0); tag.position.set(0, 0.42, 0.37); tag.rotation.x = 0.35; root.add(tag);
+  rig.parts = { head, legs, tail, body }; rig.height = 0.75; return rig;
 }
 function refractor() {
   const root = new THREE.Group(); const rig = { root, parts: {}, t: Math.random() * 10, anim: 'idle', creature: 'wisp', animT: 0, flash: 0 };
@@ -151,36 +165,37 @@ export const LOOKS = {
   enforcer: { name: 'Audit Enforcer', height: 1.85, coat: 0x232b3a, coat2: 0x1a202c, skull: true, hat: 'fedora', hatColor: 0x1a1a1e, specs: true, tie: 0x0c0c0c, badge: true, gloves: 0x3a2a20, face: { eyeGlow: '#ff6a5a' }, weapon: 'baton', long: 'short' },
   procyon: { name: 'Auditor Procyon', height: 2.0, coat: 0x2a2f3e, coat2: 0x1c2030, skull: true, hat: 'fedora', hatColor: 0x2a2a30, specs: true, tie: 0x5a1010, badge: true, long: true, gloves: 0x111111, face: { eyeGlow: '#ff8a40' }, weapon: 'cane' },
   gienah: { name: 'Repossessor Gienah', height: 2.8, coat: 0x141416, coat2: 0x0c0c0e, beak: true, long: true, flare: 1.3, hat: 'hood', hatColor: 0x0c0c0e, gloves: 0x111111, weapon: 'quill', broad: 1.2 },
-  fomalhaut: { name: 'Fomalhaut', height: 1.78, coat: 0x2b3542, coat2: 0x1f2832, skin: 0xd4b49a, hat: 'conductor', hatColor: 0x1f2832, badge: true, long: 'short', face: { tired: true, stubble: true, brow: '#8a8a8a' }, tie: 0x1a1a1a },
+  fomalhaut: { name: 'Fomalhaut', height: 1.78, faceKey: 'fomalhaut', coat: 0x2f4058, coat2: 0x5a5038, hat: 'conductor', hatColor: 0x1f2832, hair: 0x9a9a98, badge: true, long: 'short', tie: 0x1a1a1a, shirt: 0xd8d0be },
   menkar: { name: 'Stationmaster Menkar', height: 1.92, broad: 1.3, coat: 0x2a2018, coat2: 0x1a140e, skin: 0xd0b29a, hat: 'peaked', hatColor: 0x2a2018, badge: true, long: true, face: { brow: '#555', browTilt: -3 }, tie: 0x7a1a10 },
   gacrux: { name: 'Mrs Gacrux', height: 1.62, broad: 1.15, coat: 0x8a2e28, coat2: 0x6a2420, skin: 0xd8b8a0, long: true, flare: 1.4, hair: 0xb8b0a8, bun: true, shirt: 0xe8e0d0, face: { smile: true, lip: '#9a4a4a' } },
-  mira: { name: 'Mira', height: 1.25, coat: 0xc9a43a, coat2: 0xa8862a, skin: 0xe0c4ac, long: 'short', hat: 'hood', hatColor: 0xc9a43a, face: { brow: '#5a3a24' }, trousers: 0x3a4a5a },
+  mira: { name: 'Mira', height: 1.25, faceKey: 'mira', coat: 0xd8b030, coat2: 0xb8922a, long: 'short', hair: 0x5a3a22, trousers: 0x3a4a5a },
   zaurak: { name: 'Zaurak', height: 1.7, coat: 0x4a4a3a, skin: 0xd8c4b0, hat: 'visor', hair: 0x9a9a9a, specs: true, face: { specs: true, tired: true }, tie: 0x3a2a20 },
-  antares: { name: 'Antares', height: 2.35, broad: 1.45, coat: 0x4a1c16, coat2: 0x34120e, skin: 0xc07a60, long: true, hair: 0x2a1a14, face: { brow: '#2a1410', smile: false }, tie: 0x111111, glow: 0xff5a30 },
+  antares: { name: 'Antares', height: 2.35, broad: 1.4, faceKey: 'antares', coat: 0x6a2a22, coat2: 0x4a1c16, vest: 0x5a4a32, shirt: 0xbcb09a, trousers: 0x2e2820, long: true, flare: 1.1, hair: 0x34302c, gauntlet: true, glow: 0xff5a30 },
   schamali: { name: 'Inspector Zubeneschamali', height: 1.75, coat: 0x1f4a36, coat2: 0x163426, skin: 0xd9c8b0, hat: 'peaked', hatColor: 0x163426, specs: true, face: { specs: true, brow: '#222' }, long: true, badge: true, tie: 0x111111 },
-  mirfak: { name: 'Mirfak', height: 1.86, coat: 0x1e2a4a, coat2: 0x141e36, skin: 0xe0ccb8, hat: 'peaked', capScale: 1.35, hatColor: 0x141e36, badge: true, face: { brow: '#5a4030', browTilt: 3 }, tie: 0x2a3a6a, weapon: 'clipboard', glow: 0x8ab0ff },
+  zuben: { name: 'Officer Zubenelgenubi', height: 1.74, faceKey: 'zuben', coat: 0x1f4a36, coat2: 0x163426, hair: 0x2a2420, long: 'short', tie: 0x111111, shirt: 0xe6e0d2, weapon: 'ledger' },
+  mirfak: { name: 'Mirfak', height: 1.86, faceKey: 'mirfak', coat: 0x1f2a40, coat2: 0x161e30, hat: 'fedora', hatColor: 0x1c1c20, hair: 0x2a2622, badge: true, gloves: 0x5a3e28, tie: 0x141414, shirt: 0xe6e0d0, trousers: 0x1a2236, long: 'short', weapon: 'clipboard', glow: 0x8ab0ff },
   lighterman: { name: 'Lighterman', height: 1.76, coat: 0x3a3a3e, skin: 0xc8b0a0, hat: 'flatcap', hatColor: 0x2a2a2e, scarf: 0x7a2a20, face: { tired: true, stubble: true } },
   mizar: { name: 'Junior archivist', height: 1.68, coat: 0x3a3a52, coat2: 0x2a2a3e, skin: 0xe0ccbc, hair: 0x1a1414, bun: true, long: 'short', specs: true, face: { specs: true, brow: '#1a1414' }, scarf: 0x6a6a8a },
   commuter: { name: 'Passenger', height: 1.75, coat: 0x4a4a52, skin: 0xd0c0b0, hat: 'fedora', hatColor: 0x2a2a30, translucent: true, long: 'short' },
   commuter2: { name: 'Passenger', height: 1.65, coat: 0x5a4a52, skin: 0xd0c0b0, hair: 0x6a5a4a, bun: true, translucent: true, long: true },
   sadalsuud: { name: 'Sadalsuud', height: 1.8, coat: 0x2a2a3a, skull: true, hat: null, tie: 0x5a1010, long: true },
-  vela: { name: 'Vela', height: 1.72, coat: 0x4a2a3e, coat2: 0x361e2c, skin: 0xc89a80, long: true, flare: 1.3, hat: 'goggles', hatColor: 0x2a1a24, hair: 0x1a1010, scarf: 0xc9a35a, face: { smile: true, brow: '#1a1010', lip: '#7a2a3a' }, weapon: 'maptube', gloves: 0x2a1a1a },
-  adhara: { name: 'Mother Adhara', height: 1.8, coat: 0xd8d4e0, coat2: 0xbcb6cc, skin: 0xd8c4b8, long: true, flare: 1.5, hat: 'hood', hatColor: 0xe8e4f0, glow: 0xb8a8ff, face: { smile: true, brow: '#8a8090', tired: true }, weapon: 'censer' },
+  vela: { name: 'Vela', height: 1.72, faceKey: 'vela', coat: 0x6a2e48, coat2: 0x4a1e34, long: true, flare: 1.3, hat: 'goggles', goggleCap: false, hatColor: 0x2a1a24, hair: 0x1a1010, bun: true, scarf: 0xc8a040, backTube: 0x6a4428, weapon: 'maptube', gloves: 0x4a2e1e },
+  adhara: { name: 'Mother Adhara', height: 1.8, faceKey: 'adhara', coat: 0x9e98a2, coat2: 0x847e8a, long: true, flare: 1.5, hat: 'hood', hatColor: 0xa8a2ac, hair: 0xb8b4b0, glow: 0xb8a8ff, weapon: 'censer' },
   acolyte: { name: 'Choir Acolyte', height: 1.78, coat: 0xa8a0bc, coat2: 0x8a829e, skull: true, long: true, flare: 1.4, hat: 'hood', hatColor: 0xc8c0d8, glow: 0xb8a8ff, face: { eyeGlow: '#c8b8ff' }, weapon: 'censer' },
   fence: { name: 'Penumbra fence', height: 1.95, broad: 1.35, coat: 0x3a1e1a, coat2: 0x2a1410, skin: 0xb88a70, hat: 'flatcap', hatColor: 0x1a1010, scarf: 0x6a1a1a, face: { stubble: true, brow: '#1a1010', browTilt: -3 }, weapon: 'wrench', gloves: 0x1a1414 },
   lumen: { name: 'Lumen Combine guard', height: 1.9, broad: 1.2, coat: 0x6a5a2a, coat2: 0x4a3e1c, skull: true, hat: 'hardhat', hatColor: 0xd8a030, badge: true, face: { eyeGlow: '#ffb040' }, weapon: 'baton', gloves: 0x2a2a2a },
   striker: { name: 'Striker', height: 1.78, coat: 0x4a3e32, skin: 0xc49a80, hat: 'hardhat', hatColor: 0x8a2a20, overalls: true, scarf: 0x8a2a20, face: { stubble: true, tired: true } },
-  rigel: { name: 'Head Auditor Rigel', height: 2.7, broad: 1.6, coat: 0xd89a28, coat2: 0xa87418, skin: 0xd0b8a0, hat: 'hardhat', hatColor: 0xe8e0d0, long: 'short', badge: true, glow: 0xa0c8ff, tie: 0x111111, face: { brow: '#444', browTilt: -4 }, weapon: 'wrench', gloves: 0x3a3a3a },
+  rigel: { name: 'Head Auditor Rigel', height: 2.7, broad: 1.6, faceKey: 'rigel', coat: 0xd89a28, coat2: 0xa87418, hat: 'hardhat', hatColor: 0xe8e0d0, long: 'short', badge: true, glow: 0xa0c8ff, tie: 0x111111, shirt: 0xe8e0d0, weapon: 'wrench', gloves: 0x5a4030 },
   alnitak: { name: 'Chairwoman Alnitak', height: 1.85, coat: 0x1a1a22, coat2: 0x0e0e14, skin: 0xe0ccc0, long: true, flare: 1.2, hat: 'fedora', hatColor: 0x0e0e14, hair: 0xc8c8c8, scarf: 0xb03020, face: { brow: '#888', browTilt: -2, lip: '#8a2a2a' }, glow: 0xff5a30 },
-  eta: { name: 'Eta Carinae', height: 1.64, coat: 0x2e3a5a, coat2: 0x222c46, skin: 0xe8d0c0, long: true, flare: 1.2, hair: 0xb8441e, bun: false, scarf: 0x8a2a2a, specs: true, face: { specs: true, brow: '#8a3010', lip: '#9a4a4a', smile: true }, weapon: 'orrery', gloves: 0x3a2a20, glow: 0xffd36b },
-  polaris: { name: 'Commissioner Polaris', height: 2.25, coat: 0x1a2440, coat2: 0x121a30, skin: 0xe8e4ee, long: true, flare: 1.0, hat: 'peaked', hatColor: 0x0e1424, badge: true, tie: 0xd8dce8, gloves: 0xe8e8f0, glow: 0xffffff, face: { brow: '#bbb', browTilt: -2 }, broad: 1.15 },
-  keeper: { name: 'The Lighthouse Keeper', height: 2.45, broad: 1.4, coat: 0x2a3a46, coat2: 0x1e2a34, skin: 0xb8b0a0, long: true, hat: 'hood', hatColor: 0x1e2a34, scarf: 0xe8e0d0, weapon: 'hook', glow: 0xfff0b0, gloves: 0x2a2a2a, face: { tired: true, stubble: true, brow: '#888' } },
+  eta: { name: 'Eta Carinae', height: 1.64, faceKey: 'eta', coat: 0x2e3a5a, coat2: 0x222c46, vest: 0x5a4028, long: true, flare: 1.2, hair: 0xb04a20, bun: false, scarf: 0x8a2420, specs: true, weapon: 'orrery', gloves: 0x6a4228, glow: 0xffd36b },
+  polaris: { name: 'Commissioner Polaris', height: 2.25, faceKey: 'polaris', coat: 0x1a2440, coat2: 0x121a30, long: true, flare: 1.0, hat: 'peaked', hatColor: 0x0e1424, hair: 0xd8d8dc, badge: true, tie: 0xd8dce8, gloves: 0xe8e8f0, glow: 0xffffff, broad: 1.15 },
+  keeper: { name: 'The Lighthouse Keeper', height: 2.45, broad: 1.4, faceKey: 'keeper', coat: 0x2a3440, coat2: 0x1e2630, long: true, hat: 'hood', hatColor: 0x222a34, hair: 0x9a9690, scarf: 0xd8ccb0, weapon: 'hook', glow: 0xfff0b0, gloves: 0x5a3a22 },
   first_clerk: { name: 'First Clerk', height: 1.75, coat: 0x4a4436, coat2: 0x3a3428, skin: 0xd8c8a0, long: 'short', specs: true, hat: 'visor', hair: 0xd8d0c0, tie: 0x2a2418, shirt: 0xe8dcc0, glow: 0xffd890, face: { specs: true, tired: true, brow: '#ccc' }, translucent: true },
-  achernar: { name: 'First Clerk Achernar', height: 2.4, coat: 0x3a3226, coat2: 0x2a2418, skin: 0xe0d0a8, long: true, flare: 1.5, hat: 'peaked', capScale: 1.2, hatColor: 0x1a1610, specs: true, badge: true, tie: 0x8a6a2e, gloves: 0xd8c8a0, glow: 0xffd890, face: { specs: true, tired: true, brow: '#ddd', browTilt: 2 }, broad: 1.2, weapon: 'clipboard' },
+  achernar: { name: 'First Clerk Achernar', height: 2.4, faceKey: 'achernar', coat: 0x4a3426, coat2: 0x34241a, hair: 0xe0dcd4, long: true, flare: 1.5, hat: 'peaked', capScale: 1.2, hatColor: 0x1a1610, specs: true, badge: true, tie: 0x9a7a2e, gloves: 0xd8c8a0, glow: 0xffd890, face: { specs: true, tired: true, brow: '#ddd', browTilt: 2 }, broad: 1.2, weapon: 'clipboard' },
   stilled: { name: 'Stilled Bailiff', height: 1.95, coat: 0x5a6a7a, coat2: 0x3a4a5a, skull: true, hat: 'fedora', hatColor: 0x2a3440, specs: true, tie: 0x1a2a3a, badge: true, gloves: 0x2a3440, face: { eyeGlow: '#6ff3ff' }, weapon: 'baton', long: true },
   peer: { name: 'Peer of the Fixed Stars', height: 2.05, coat: 0x2a1a2a, coat2: 0x1a101a, skin: 0xe8dcd8, long: true, flare: 1.2, hat: 'fedora', hatColor: 0x1a101a, gloves: 0xe8e8f0, tie: 0x8a1a1a, glow: 0xffe8c0, face: { brow: '#aaa', browTilt: -2 }, broad: 1.1 },
   compiled: { name: 'Compiled Auditor', height: 1.9, coat: 0x1a2a3a, coat2: 0x102030, skull: true, hat: 'peaked', hatColor: 0x0a1420, specs: true, tie: 0x6ff3ff, badge: true, gloves: 0x0a0a0a, face: { eyeGlow: '#6ff3ff' }, weapon: 'cane', long: 'short', glow: 0x6ff3ff },
-  maia: { name: 'Maia of the Seven', height: 2.1, coat: 0xe8d0e0, coat2: 0xc8a8c0, skin: 0xf0e0e4, long: true, flare: 1.6, hair: 0xf0f0f8, bun: true, glow: 0xffc8f0, weapon: 'fan', face: { smile: true, lip: '#c86a8a', brow: '#ccc' } },
+  maia: { name: 'Maia of the Seven', height: 2.1, faceKey: 'maia', coat: 0xe0a8b8, coat2: 0xc88aa0, long: true, flare: 1.6, hair: 0xece8f0, bun: true, glow: 0xffc8f0, weapon: 'fan' },
   redactor: { name: 'Registry Redactor', height: 1.88, coat: 0x2a2a30, coat2: 0x1a1a20, skull: true, hat: 'visor', hatColor: 0x111111, tie: 0x3a0a0a, badge: true, weapon: 'quill', gloves: 0x111111 },
   pruner: { name: 'Bureau Pruner', height: 1.95, coat: 0x2a3a22, coat2: 0x1e2a18, skull: true, hat: 'hardhat', hatColor: 0x3a4a2a, overalls: true, weapon: 'shears', gloves: 0x222222 },
   guest: { name: 'Resort Guest', height: 1.74, coat: 0xe8e0c8, coat2: 0xd8d0b8, skin: 0xe8c8b0, hat: 'fedora', hatColor: 0xf0e8d8, shirt: 0xf8f0e8, face: { smile: true } },
@@ -250,7 +265,7 @@ export function animate(rig, dt, state, speed = 0) {
     const moving = state === 'walk' || state === 'run'; const f = state === 'run' ? 16 : 11;
     P.legs.forEach((l, i) => l.rotation.x = moving ? Math.sin(t * f + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI / 2 : 0)) * 0.6 : 0);
     P.tail.rotation.z = Math.sin(t * (state === 'attack' ? 22 : 9)) * 0.6; P.head.rotation.x = state === 'attack' || state === 'cast' ? -Math.sin(a * 14) * 0.3 : Math.sin(t * 1.3) * 0.05;
-    P.body.position.y = 0.36 + (moving ? Math.abs(Math.sin(t * f)) * 0.04 : 0); return;
+    P.body.position.y = 0.38 + (moving ? Math.abs(Math.sin(t * f)) * 0.04 : 0); return;
   }
   if (rig.creature === 'wisp') {
     P.core.position.y = 1.5 + Math.sin(t * 2.4) * 0.25; P.core.rotation.y = t * 1.5; P.rings[0].rotation.z = t * 2; P.rings[1].rotation.y = t * 2.6;

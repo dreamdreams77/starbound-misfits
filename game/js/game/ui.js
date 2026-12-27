@@ -17,9 +17,12 @@ let G = null, C = null, combatApi = null;
 const floats = [];
 const portraits = {};
 // Painted portraits from the concept art; everyone else gets a lit render of their model.
-const PAINTED = new Set(['sirius', 'capella', 'algol', 'procyon']);
+const PAINTED = new Set(['sirius', 'capella', 'algol', 'procyon', 'mirfak', 'antares', 'eta', 'eta_y', 'gomeisa', 'polaris', 'zuben', 'fomalhaut', 'mira', 'adhara', 'vela', 'gienah', 'rigel', 'keeper', 'maia', 'achernar']);
+// Speaker keys that are the same person as a painted portrait. eta_y has her own sepia "old light" file;
+// polaris_y keeps no portrait on purpose, because the speaker name hides who he is.
+const PORTRAIT_ALIAS = { antares_l: 'antares', keeper_npc: 'keeper' };
 let CHAPTER_ART = {};
-queueMicrotask(() => { CHAPTER_ART = { [CHAPTERS[1]]: 'platform', [CHAPTERS[2]]: 'penumbra', [CHAPTERS[3]]: 'arena', [CHAPTERS[4]]: 'observatory', [CHAPTERS[5]]: 'forest', [CHAPTERS[6]]: 'library', 'Act II: The Redacted Borough': 'library', [CHAPTERS[9]]: 'yard', [CHAPTERS[10]]: 'library', 'Act III: The Back-Dated Verdict': 'desk', 'The Back-Dated Verdict': 'desk', 'Starbound Misfits': 'platform', 'Deneb Terminal': 'terminal' }; });
+queueMicrotask(() => { CHAPTER_ART = { [CHAPTERS[1]]: 'platform', [CHAPTERS[2]]: 'penumbra_eclipse', [CHAPTERS[3]]: 'arena', [CHAPTERS[4]]: 'meridian', [CHAPTERS[7]]: 'retrograde', [CHAPTERS[8]]: 'pleiades', [CHAPTERS[5]]: 'forest', [CHAPTERS[6]]: 'library', 'Act II: The Redacted Borough': 'library', [CHAPTERS[9]]: 'stillcity', [CHAPTERS[10]]: 'consolidation', 'Act III: The Back-Dated Verdict': 'desk', 'The Back-Dated Verdict': 'desk', 'Starbound Misfits': 'platform', 'Deneb Terminal': 'terminal' }; });
 
 export const QUESTS = {
   main: { name: 'The Redacted Briefcase', stages: [
@@ -139,6 +142,7 @@ export const UI = {
     }
   },
   portrait(id, kind = 'face') {
+    id = PORTRAIT_ALIAS[id] || id;
     if (PAINTED.has(id)) return `assets/portraits/${id}_${kind}.jpg`;
     if (!portraits[id]) { try { portraits[id] = combatApi.portrait(id); } catch { portraits[id] = ''; } }
     return portraits[id];
@@ -213,8 +217,8 @@ export const UI = {
 
   // ---------------- dialogue box ----------------
   say(name, text, spk) {
-    const port = $('dlg-port'); const key = spk && (PAINTED.has(spk) || LOOKS[spk]) ? spk : null;
-    if (port) { if (key && name) { port.style.backgroundImage = `url(${this.portrait(key, PAINTED.has(key) ? 'bust' : 'face')})`; port.classList.remove('hidden'); $('dialogue').classList.add('has-port'); } else { port.classList.add('hidden'); $('dialogue').classList.remove('has-port'); } }
+    const port = $('dlg-port'); const key = spk && (PAINTED.has(PORTRAIT_ALIAS[spk] || spk) || LOOKS[spk]) ? spk : null;
+    if (port) { if (key && name) { port.style.backgroundImage = `url(${this.portrait(key, PAINTED.has(PORTRAIT_ALIAS[key] || key) ? 'bust' : 'face')})`; port.classList.remove('hidden'); $('dialogue').classList.add('has-port'); } else { port.classList.add('hidden'); $('dialogue').classList.remove('has-port'); } }
     $('dialogue').classList.remove('hidden'); $('dlg-name').textContent = name; $('dlg-choices').innerHTML = ''; $('dlg-next').classList.remove('hidden');
     const el = $('dlg-text'); el.innerHTML = '';
     // timing: "~" is a beat before a punchline, and every sentence takes a breath
@@ -250,7 +254,7 @@ export const UI = {
     });
   },
   closeDialogue() { $('dialogue').classList.add('hidden'); $('dlg-choices').innerHTML = ''; },
-  letterbox(on, caption = '', sub = '') { if (on) this.hush(); this.show('letterbox', on); const art = on && (CHAPTER_ART[caption] || (/^Dossier/.test(caption) ? 'desk' : null)); $('letterbox').classList.toggle('art', !!art); $('letterbox').style.backgroundImage = art ? `linear-gradient(180deg,#0009 0%,#0002 30%,#0006 50%,#0003 70%,#000b 100%),url(assets/art/${art}.jpg)` : ''; $('caption').innerHTML = caption ? `${esc(caption)}${sub ? `<small>${esc(sub)}</small>` : ''}` : ''; },
+  letterbox(on, caption = '', sub = '') { if (on) this.hush(); this.show('letterbox', on); const art = on && (CHAPTER_ART[caption] || (/^Dossier/.test(caption) ? 'desk' : null)); $('letterbox').classList.toggle('art', !!art); $('letterbox').style.backgroundImage = art ? `${art === 'pleiades' ? 'linear-gradient(180deg,#000c 0%,#0009 30%,#000b 50%,#0009 70%,#000d 100%)' : 'linear-gradient(180deg,#0009 0%,#0002 30%,#0006 50%,#0003 70%,#000b 100%)'},url(assets/art/${art}.jpg)` : ''; $('caption').innerHTML = caption ? `${esc(caption)}${sub ? `<small>${esc(sub)}</small>` : ''}` : ''; },
   fade(on) { $('fade').classList.toggle('on', on); return new Promise(r => setTimeout(r, 520)); },
 
   // ---------------- menus ----------------

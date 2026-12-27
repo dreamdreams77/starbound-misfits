@@ -361,7 +361,7 @@ export const PLACES = {
   omega: {
     npcs: [
       { id: 'mirfak_o', model: 'mirfak', x: -12, z: -9, rot: 0.6, label: 'Mirfak', dlg: null },
-      { id: 'zuben_o', model: 'schamali', x: 0, z: 4, rot: Math.PI, label: 'Officer Zubenelgenubi', dlg: null, if: '!flag:zuben_done', tint: 0x1f4a36 },
+      { id: 'zuben_o', model: 'zuben', x: 0, z: 4, rot: Math.PI, label: 'Officer Zubenelgenubi', dlg: null, if: '!flag:zuben_done', tint: 0x1f4a36 },
     ],
     items: [],
     exits: [{ x: -31, z: 0, w: 1.5, d: 6, to: 'concourse', spawn: 'fromOmega', label: 'Concourse' }],
