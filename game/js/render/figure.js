@@ -64,7 +64,7 @@ function put(bag, parent, s, ink = true) {
 // ---------- faces ----------
 const FACES = { sirius: '#b08b6e', algol: '#ae886d', capella: '#a36e52', skull: '#8a7b65',
   // painted from the owner's portraits of each character; loaded the first time that character is built
-  mirfak: '#a19078', eta: '#c39d82', polaris: '#c7a189', zuben: '#c49a82', fomalhaut: '#c79e89', mira: '#c7a489', adhara: '#c7a289', rigel: '#b58062', maia: '#c79489', };
+  mirfak: '#a19078', eta: '#ae876f', polaris: '#c29a84', zuben: '#c49a82', fomalhaut: '#c79e89', mira: '#caa990', adhara: '#c7a289', maia: '#c48c80', };
 const CORE_FACES = ['sirius', 'algol', 'capella', 'skull'];
 const faceTex = {};
 function face(k) { if (!faceTex[k]) { faceTex[k] = new THREE.TextureLoader().load(`assets/faces/${k}.jpg`, () => { faceTex[k].ok = true; for (const f of faceTex[k].wait || []) f(); faceTex[k].wait = null; }); faceTex[k].colorSpace = THREE.SRGBColorSpace; faceTex[k].anisotropy = 8; } return faceTex[k]; }
@@ -231,11 +231,11 @@ export function humanoid(o) {
   const hairCol = new THREE.Color(o.hair ?? (o.skull ? 0x2a2622 : 0x241b15));
   if (o.hat === 'hood' && !o.beak && !o.skull) hb.add('cloth', hairGeo(0.6, -0.1, -0.6, 0.01), hairCol);
   if (o.hat !== 'hood' && !o.beak && (o.hair || !o.skull)) {
-    const under = o.hat && o.hat !== 'visor' && !(o.hat === 'goggles' && o.goggleCap === false); hb.add('cloth', hairGeo(under ? 0.95 : fem ? 0.62 : 0.78, fem ? -0.25 : -0.14, fem ? -0.75 : -0.6, under ? -0.005 : 0.05), hairCol, null, (x, y, z) => 0.8 + 0.5 * Math.max(0, Math.sin(x * 330 + z * 90)) * smooth(0.02, 0.1, y));
+    const under = o.hat && o.hat !== 'visor' && !(o.hat === 'goggles' && o.goggleCap === false); hb.add('cloth', o.bob ? hairGeo(0.6, -0.5, -0.62, 0.09) : hairGeo(under ? 0.95 : fem ? 0.62 : 0.78, fem ? -0.25 : -0.14, fem ? -0.75 : -0.6, under ? -0.005 : 0.05), hairCol, null, (x, y, z) => 0.8 + 0.5 * Math.max(0, Math.sin(x * 330 + z * 90)) * smooth(0.02, 0.1, y));
     if (!fem && !under) hb.add('cloth', sheet((u, v) => { const q = (u - .5) * 2, x = q * 0.071, c = Math.sqrt(1 - q * q * 0.72); return V(x * (1 - v * 0.1), 0.079 + 0.057 * c * Math.sin(Math.min(1, v * 1.7 + 0.12) * Math.PI / 2) - 0.03 * v * v + 0.0018 * Math.sin(u * 44), (0.083 * c) - v * 0.11 + 0.004 * Math.sin(u * 5)); }, seg(30), 8, 0.02), hairCol, null, (x, y, z) => 0.75 + 0.9 * Math.max(0, Math.sin(x * 420 + z * 30)) ** 3);
     if (fem && !o.bob) for (const sx of [-1, 1]) for (let i = 0; i < 2; i++) hb.add('cloth', sheet((u, v) => { const w = 0.012 * (1 - v * 0.8), z = 0.05 - i * 0.03; const uu = (u - .5) * w; return V(sx * (0.074 + 0.006 * Math.sin(v * 5 + i)) , 0.055 - v * (0.13 + i * 0.03), z + (sx > 0 ? -uu : uu) + 0.008 * Math.sin(v * 6 + i)); }, 2, 7, 0.005), hairCol);
     if (o.bun) { hb.add('cloth', loftSphere(16, 12, (x, y, z, a) => V(x * 0.05 * (1 + .05 * Math.sin(a * 7 + y * 6)), y * 0.045, z * 0.042)), hairCol, xf(0, -0.03, -0.125)); }
-    else if (fem && o.bob) hb.add('cloth', sheet((u, v) => { const a = Math.PI + (u - .5) * 3.1, r = 0.084 + 0.008 * v + 0.004 * Math.sin(v * 3); return V(Math.sin(a) * r, 0.05 - v * 0.115, Math.cos(a) * r * 1.08 + 0.003 * Math.sin(u * 26)); }, seg(20), 6, 0.016), hairCol, null, x => 0.8 + 0.4 * Math.max(0, Math.sin(x * 300))); // a short bob that hugs the head
+    else if (fem && o.bob) { /* the bob is all in the cap above, so nothing stands away from the head */ }
     else if (fem) hb.add('cloth', sheet((u, v) => { const a = Math.PI + (u - .5) * 2.7, r = 0.088 + 0.02 * v; return V(Math.sin(a) * r, 0.04 - v * 0.19, Math.cos(a) * r * 1.1 + 0.005 * Math.sin(u * 22)); }, seg(18), 7, 0.02), hairCol, null, x => 0.8 + 0.4 * Math.max(0, Math.sin(x * 300)));
   }
   if (o.beak) { // Gienah: a crow-black plague mask
