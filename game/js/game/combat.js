@@ -823,6 +823,7 @@ export function applyChrono(o, mode, inCombat) {
     case 'crane':
       if (mode === 'age') {
         if (o.state === 'aged') return false; o.state = 'aged'; o.chain.visible = false; UI.toast('The crane chain rusts through.', 'cyan');
+        if (!inCombat) { o.load.position.y = -0.6; return true; } // the fall is timed by the fight's own clock
         let t = 0; const y0 = o.load.position.y; const fall = () => { t += 0.03; o.load.position.y = Math.max(-0.6, y0 - t * t * 30); if (o.load.position.y <= -0.6) craneImpact(o); else later(fall, 30); }; later(fall, 30);
         return true;
       }
