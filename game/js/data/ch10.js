@@ -5,21 +5,18 @@
 export const AREAS10 = {
   compiling_hall: {
     name: 'The Compiling Hall', chapter: 10, district: 'The Still City', music: 'tribunal', fog: { color: 0x08080c, density: 0.014 }, ambient: 0.5, key: 0.6, keyColor: 0xbfe8ff,
-    sky: { top: 0x1a2a3a, bottom: 0x0a0806 }, stars: false, hole: null, weather: 'motes', sconce: 0xffc890,
+    sky: { top: 0x1a2a3a, bottom: 0x0a0806 }, stars: false, hole: null, weather: 'motes', dress: false,
     spawns: { start: { x: 0, z: 26, rot: Math.PI }, bench: { x: -8, z: 22, rot: Math.PI }, dock: { x: 0, z: 2, rot: Math.PI } },
+    onLoad({ G, S }) { G.world.flag = f => S.flag(f); }, // the engine's speed and the gallery follow the story
     props: [
       { t: 'floor', x: 0, z: 2, w: 52, d: 56, mat: 'marble', tile: 6 },
-      { t: 'wall', x: 0, z: 30.3, w: 52, d: 0.6, hgt: 9, mat: 'deco' }, { t: 'wall', x: 0, z: -26.3, w: 52, d: 0.6, hgt: 14, mat: 'deco' },
-      { t: 'wall', x: -26.3, z: 2, w: 0.6, d: 56, hgt: 12, mat: 'deco' }, { t: 'wall', x: 26.3, z: 2, w: 0.6, d: 56, hgt: 12, mat: 'deco' },
+      { t: 'yearhall', x: 0, z: 2, a: 25.4, b: 27.4, n: 24, eye: -15, hum: 6, text: 'THE RECORD COMPILES AT MIDNIGHT' },
       { t: 'bench', x: -8, z: 23, rot: Math.PI, save: true },
-      { t: 'peerbench', x: 0, z: 14, r: 10, n: 7, rot: Math.PI },
+      { t: 'peerbench', x: 0, z: 14, r: 10, n: 7, rot: Math.PI, text: 'THE PEERAGE OF THE FIXED STARS · IN SESSION' }, { t: 'witnessdock', x: 0, z: 11.4, rot: Math.PI }, { t: 'clerkdesk', x: -6.4, z: 13.6, w: 2.2, rot: 2.4, light: true },
       { t: 'compengine', id: 'engine', x: 0, z: -15, r: 6, i: 40 },
-      ...[-20, -12, 12, 20].map(x => ({ t: 'banner', x, z: -25.6, h: 10 })),
-      ...[-22, 22].flatMap(x => [-16, -4, 8, 20].map(z => ({ t: 'column', x, z, h: 11 }))),
-      { t: 'lamp', x: -10, z: 24, h: 4.8, i: 10 }, { t: 'lamp', x: 10, z: 24, h: 4.8, i: 10 }, { t: 'lamp', x: -14, z: 0, h: 4.8, i: 8 }, { t: 'lamp', x: 14, z: 0, h: 4.8, i: 8 },
-      { t: 'clerkdesk', x: 0, z: 6, w: 3, rot: Math.PI, light: true, stamp: false },
-      { t: 'sign', text: 'THE PEERAGE OF THE FIXED STARS · IN SESSION · THE RECORD COMPILES AT MIDNIGHT', x: 0, z: -25.9, y: 12.6, s: 0.8 },
-      { t: 'floatpaper', x: 0, z: -15, w: 18, d: 14, h: 12, n: 70 },
+      { t: 'compass', x: 0, z: -15, rings: [[8.6, 0.08], [9.9, 0.05], [10.1, 0.03]], ticks: [8.75, 9.75] }, { t: 'compass', x: 0, z: 17, rings: [[4.4, 0.05], [4.6, 0.03]], ticks: [4.7, 5.2] },
+      ...[[-9, -21.6], [9, -21.6], [-15.4, -17.4], [15.4, -17.4]].map(([x, z]) => ({ t: 'banner', x, z, h: 10 })),
+      { t: 'lamp', x: -10, z: 24, h: 4.8, i: 10 }, { t: 'lamp', x: 10, z: 24, h: 4.8, i: 10 }, { t: 'lamp', x: -15, z: 0, h: 4.8, i: 8 }, { t: 'lamp', x: 15, z: 0, h: 4.8, i: 8 },
     ],
   },
 };
@@ -36,10 +33,12 @@ export const PLACES10 = {
     items: [
       { id: 'bench', x: -8, z: 23, r: 1.8, label: 'Write in the Ledger', action: 'bench' },
       { id: 'long_exposure', x: 0, z: 28, r: 2.4, label: 'The lift back up to the Still City', action: 'longExposure' },
-      { id: 'dock', x: 0, z: 4, r: 2.4, label: 'The dock', if: '!flag:cm_tribunal_done & flag:e_cm_guard', scene: 'cm_tribunal' },
-      { id: 'roll', x: 16, z: 24, r: 1.8, label: 'The roll of the Peerage', text: 'Seven seats. Dubhe, Speaker. Merak. Phecda. Megrez. Alioth. Mizar (abstaining, in absentia, for nine billion years). And a seat with no name on it, kept warm by a white star that points the way home.' },
-      { id: 'cm_tin', x: -20, z: 20, r: 1.6, label: 'A biscuit tin', text: 'PROPERTY OF THE PEERAGE. BEST BISCUITS. FOR REGRETTABLE INCIDENTS ONLY. ~It is nearly empty.' },
-      { id: 'tea_c', x: -18, z: 24, r: 1.8, label: 'The tea urn the Peerage brought with them', give: 'tea', n: 3, flag: 'tea_c' },
+      { id: 'dock', x: 0, z: 12.8, r: 2.4, label: 'The dock', if: '!flag:cm_tribunal_done & flag:e_cm_guard', scene: 'cm_tribunal' },
+      { id: 'roll', x: 14, z: 21, r: 1.8, label: 'The roll of the Peerage', text: 'Seven seats. Dubhe, Speaker. Merak. Phecda. Megrez. Alioth. Mizar (abstaining, in absentia, for nine billion years). And a seat with no name on it, kept warm by a white star that points the way home.' },
+      { id: 'cm_tin', x: -16.6, z: 18, r: 1.6, label: 'A biscuit tin', text: 'PROPERTY OF THE PEERAGE. BEST BISCUITS. FOR REGRETTABLE INCIDENTS ONLY. ~It is nearly empty.' },
+      { id: 'cm_years', x: 22.6, z: 2, r: 1.8, label: 'The compiled years', text: 'Every year there has ever been, bound in black. Each one has a red ribbon in it, ~to mark the place where it stopped being up for discussion.' },
+      { id: 'cm_clock', x: 3.4, z: 26, r: 1.5, label: 'The clock over the lift', text: 'A minute to midnight. It said that when you came in. ~It has been asked to wait for the minutes.' },
+      { id: 'tea_c', x: -13.4, z: 21.4, r: 1.8, label: 'The tea urn the Peerage brought with them', give: 'tea', n: 3, flag: 'tea_c' },
     ],
     exits: [],
     triggers: [
@@ -136,7 +135,7 @@ export const DLG10 = {
   cm_case_broken: [
     { s: 'n', t: 'Dubhe looks along the bench. Nobody looks back. Somewhere in the hall a clerk writes, very quietly, the word "withdrawn".' },
     { s: 'dubhe', t: 'The Peerage... does not contest the petitioners\' evidence. The Peerage notes that it was not asked to contest it before. Nobody ever asked.' },
-    { s: 'n', t: 'Up in the dark of the gallery, a chair turns round. Then the one next to it.' },
+    { s: 'n', t: 'Up in the dark of the gallery, a chair turns round. Then the one next to it.', fx: [['flag', 'cm_chairs']] },
     { s: 'dubhe', t: 'For the minutes. What, precisely, is now the condition of the record?' },
     { s: 'algol', t: '~Cactus.' },
     { s: 'dubhe', t: 'I beg your pardon?' },

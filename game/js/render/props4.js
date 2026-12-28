@@ -89,35 +89,6 @@ Object.assign(PROPS, {
     g.position.set(p.x, p.y || 0, p.z); g.rotation.y = p.rot || 0; w.add(g); w.wallAbs(p.x, p.z, 3, 3, -1, H);
     const L = new THREE.PointLight(0xffe0a0, 8, 14, 1.6); L.position.set(p.x, H - 2, p.z + 2.5); w.add(L);
   },
-  // The compiling engine: rings of brass turning round a column of light, text streaming up it.
-  compengine(w, p) {
-    const g = new THREE.Group(); const R = p.r || 6;
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 30, 20, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x6ff3ff).multiplyScalar(1.6), transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
-    col.position.y = 12; g.add(col);
-    const rings = [];
-    for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(R - i * 1.1, 0.16 + i * 0.02, 10, 64), brass()); r.position.y = 3 + i * 2.6; r.rotation.x = Math.PI / 2; g.add(r); rings.push(r);
-      for (let k = 0; k < 12; k++) { const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.5), brass()); const a = k / 12 * 6.2832; tooth.position.set(Math.cos(a) * (R - i * 1.1), 0, Math.sin(a) * (R - i * 1.1)); r.add(tooth); tooth.lookAt(0, 0, 0); } }
-    const base = sh(new THREE.Mesh(new THREE.CylinderGeometry(R + 0.8, R + 1.4, 1.2, 32), iron())); base.position.y = 0.6; g.add(base);
-    const L = new THREE.PointLight(0x6ff3ff, p.i ?? 40, 30, 1.4); L.position.y = 6; g.add(L);
-    g.position.set(p.x, p.y || 0, p.z); w.add(g); w.circle(p.x, p.z, R + 1.2, (p.y || 0) - 1, (p.y || 0) + 30);
-    w.updaters.push((dt, t) => { rings.forEach((r, i) => { r.rotation.z = t * (0.15 + i * 0.07) * (i % 2 ? -1 : 1); }); col.material.opacity = 0.35 + Math.sin(t * 3) * 0.1; });
-    if (p.id) w.objects.set(p.id, { id: p.id, type: 'engine', x: p.x, z: p.z, group: g, state: 'now', label: 'The compiling engine', reach: 0 });
-  },
-  // The Peerage's bench: a raised curve of seven high-backed seats.
-  peerbench(w, p) {
-    const g = new THREE.Group(); const n = p.n || 7, R = p.r || 9;
-const step = matFor('marble', 1, 1), ry = p.rot || 0; // a plinth under each chair, solid to walk into
-    for (let i = 0; i < n; i++) {
-      const a = Math.PI * 0.2 + (i + 0.5) / n * Math.PI * 0.6; const x = Math.cos(a) * R, z = Math.sin(a) * R;
-      const seat = new THREE.Group(); const back = sh(new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.4, 0.3), matFor('planks', 0.5, 1))); back.position.set(0, 3.1, -0.35); seat.add(back);
-      const cushion = sh(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.25, 1.0), new THREE.MeshStandardMaterial({ color: 0x5a1a1a, roughness: 0.8 }))); cushion.position.y = 1.9; seat.add(cushion);
-      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.25), glowMat(i === 0 && !p.polarisAway ? 0xffffff : 0xffd890, i < (p.lit ?? n) ? 2 : 0.2)); star.position.set(0, 5.1, -0.35); seat.add(star);
-      seat.position.set(x, 0, z); seat.lookAt(0, 0, 0); seat.position.y = 0; g.add(seat);
-      const pl = sh(new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.7, 1.7), step)); pl.position.set(0, 0.85, 0); seat.add(pl);
-      w.circle(p.x + x * Math.cos(ry) + z * Math.sin(ry), p.z - x * Math.sin(ry) + z * Math.cos(ry), 0.95, (p.y || 0) - 1, (p.y || 0) + 4.8);
-    }
-    g.position.set(p.x, p.y || 0, p.z); g.rotation.y = p.rot || 0; w.add(g);
-  },
   // Tall red banners with the seven-star crest.
   banner(w, p) { // a long red one with stars; anything with words on it is painted cloth
     if (p.text) return worded(w, p);
