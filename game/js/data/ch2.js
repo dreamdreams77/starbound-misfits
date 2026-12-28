@@ -113,16 +113,19 @@ export const AREAS2 = {
   },
 
   clearing_house: {
-    name: 'Penumbra: the Clearing House', chapter: 2, district: 'Penumbra', music: 'undercroft', fog: { color: 0x0a0c0a, density: 0.024 }, ambient: 0.85, key: 0.35, stars: false, hole: null,
-    spawns: { start: { x: -6, z: 0, rot: Math.PI / 2 }, fromMarket: { x: -6, z: 0, rot: Math.PI / 2 } },
+    name: 'Penumbra: the Clearing House', chapter: 2, district: 'Penumbra', music: 'undercroft', dress: false, fog: { color: 0x18211f, density: 0.014 }, ambient: 1.15, key: 0.3, stars: false, hole: null,
+    spawns: { start: { x: -14.5, z: 0, rot: Math.PI / 2 }, fromMarket: { x: -14.5, z: 0, rot: Math.PI / 2 } },
     props: [
-      { t: 'floor', x: 0, z: 0, w: 30, d: 20, mat: 'marble', tile: 4 },
-      { t: 'wall', x: 0, z: -10.3, w: 30, d: 0.6, hgt: 8 }, { t: 'wall', x: 0, z: 10.3, w: 30, d: 0.6, hgt: 8 }, { t: 'wall', x: -15.3, z: 0, w: 0.6, d: 20, hgt: 8 }, { t: 'wall', x: 15.3, z: 0, w: 0.6, d: 20, hgt: 8 },
-      { t: 'desk', x: 2, z: -4, w: 10, d: 1.2, lamp: true }, { t: 'desk', x: 2, z: 4, w: 10, d: 1.2, lamp: true },
-      { t: 'shelf', x: 14.6, z: 0, w: 14, hgt: 5, rot: Math.PI / 2 }, { t: 'safe', x: 13, z: -8, rot: Math.PI },
-      { t: 'jars', x: 8, z: 9.6, n: 12, rot: Math.PI },
-      { t: 'light', x: 2, z: 0, y: 5, color: 0x9fe8a8, i: 14, dist: 18 },
-      { t: 'sign', text: 'CLEARING HOUSE · REMITTANCES · COLLATERAL · CLEAN POWER', x: 0, z: 9.9, y: 6, s: 0.8 },
+      { t: 'floor', x: -1, z: 0, w: 40, d: 21, mat: 'marble', tile: 4 },
+      ...[[-1, -10.3, 40, 0.6], [-1, 10.3, 40, 0.6], [-20.3, 0, 0.6, 21], [18.3, 0, 0.6, 21]].map(([x, z, w, d]) => ({ t: 'wall', x, z, w, d, hgt: 12.4, mat: 'concrete', plain: true, tile: 6, tint: 0x5c6c66 })),
+      { t: 'clearinghall', x0: -20, x1: 18, Z: 10, drain: -11, lamps: [[-13, -4.6], [-13, 4.6], [-3, -4.6], [-3, 4.6], [7, -4.6], [7, 4.6]] },
+      { t: 'longcounter', x: -3.5, z: -7, w: 17 }, { t: 'longcounter', x: -3.5, z: 7, w: 17, rot: Math.PI, flip: true },
+      { t: 'bidchairs', xs: [-8.2, -6.6, -5, -3.4, -1.8, -0.2], zs: [1.75, 2.55, 3.35, 4.15], skip: [1, 1.75] },
+      { t: 'belljars', x: 6.6, z: 0, tables: [[7, -3.1, 1.3, 3.4], [7, 3.1, 1.3, 3.4]], stands: [[4.6, -1.35], [4.6, 1.35], [5.2, -5.3], [5.2, 5.3], [7.4, -5.5], [7.4, 5.5]], hat: [4.6, 0.94, 1.35], list: [[4.6, 0.9, -1.35, 1.35, 4], [4.6, 0.9, 1.35, 1.35, -1], [5.2, 0.9, -5.3, 1.3, 2], [5.2, 0.9, 5.3, 1.3, 0], [7.4, 0.9, -5.5, 1.2, 3], [7.4, 0.9, 5.5, 1.2, 5],
+        ...[-4.4, -3.75, -3.1, -2.45, -1.8, 1.8, 2.45, 3.1, 3.75, 4.4].flatMap((z, i) => [[6.62, 0.9, z, 0.95 + (i % 3) * 0.14, (i * 5) % 6], [7.3, 0.9, z + 0.2 * (z < 0 ? 1 : -1), 1.3 + (i % 2) * 0.2, (i * 5 + 3) % 6]])] },
+      { t: 'rostrum', x: 10.4, d: 5, back: 5.4 },
+      { t: 'safe', x: 15.4, z: -8.7 }, { t: 'crate', x: 15.8, z: 8.4, s: 1.2 }, { t: 'crate', x: 14.2, z: 8.9, s: 0.9 },
+      { t: 'sign', text: 'CLEARING HOUSE · REMITTANCES · COLLATERAL · CLEAN POWER', x: -8, z: -9.4, y: 4.6, s: 0.42 },
     ],
   },
 };
@@ -182,13 +185,18 @@ export const PLACES2 = {
     triggers: [{ id: 'p_hosp_t', x: -16, z: 8, r: 6, once: true, if: '!flag:hosp_seen', scene: 'p_hospice', fx: [['flag', 'hosp_seen']] }],
   },
   clearing_house: {
-    npcs: [{ id: 'mintaka', model: 'sadalsuud', x: 2, z: -2.4, rot: 0, dlg: 'p_mintaka', label: 'Teller Mintaka' }],
+    npcs: [{ id: 'mintaka', model: 'sadalsuud', x: 1.6, z: -7.95, rot: 0, dlg: 'p_mintaka', label: 'Teller Mintaka' }],
     items: [
-      { id: 'orders', x: 2, z: 4.8, r: 1.8, label: 'Purchase orders, Lumen Combine', if: '!ev:ev_purchase', evidence: 'ev_purchase' },
-      { id: 'collateral', x: 13, z: -7, r: 2, label: 'The collateral safe', scene: 'p_collateral', if: '!flag:clearing_done' },
+      { id: 'orders', x: 1.4, z: 6, r: 1.8, label: 'Purchase orders, Lumen Combine', if: '!ev:ev_purchase', evidence: 'ev_purchase' },
+      { id: 'collateral', x: 15.4, z: -7.4, r: 2, label: 'The collateral safe', scene: 'p_collateral', if: '!flag:clearing_done' },
+      { id: 'ch_husband', x: 4, z: 1.2, r: 1.2, label: 'Lot 22', text: 'LOT 22. ONE HUSBAND (HAT ONLY). ~The rest of him is available separately. Buyers are asked not to match them up in the saleroom.' },
+      { id: 'ch_wedding', x: 5.9, z: -3.4, r: 1.3, label: 'Lots 9 to 13', text: 'LOT 9. ONE WEDDING, SLIGHT SMOKE DAMAGE. LOT 10. THE SMOKE. ~Somebody has already put a deposit on the smoke.' },
+      { id: 'ch_board', x: 9.4, z: 0, r: 1.5, label: 'The auctioneer\'s desk', text: 'The gavel is chained to the desk. ~So, by the look of the second chain, was the auctioneer.' },
+      { id: 'ch_chair', x: -6.6, z: 0.9, r: 1.2, label: 'An empty chair, bidding', text: 'There is nobody in it. It is bidding against itself. ~It has just been told the reserve has gone up, and has gone up with it.' },
+      { id: 'ch_drain', x: -11, z: 0, r: 1.1, label: 'A very clean drain', text: 'A small brass plate: FOR SPILLAGE. ~It has been polished more often than the counters.' },
     ],
-    exits: [{ x: -14.5, z: 0, w: 1.5, d: 4, to: 'penumbra_market', spawn: 'fromClearing', label: 'Lantern Gallery' }],
-    triggers: [{ id: 'p_clear_t', x: -6, z: 0, r: 6, once: true, if: '!flag:clear_seen', scene: 'p_clearing', fx: [['flag', 'clear_seen']] }],
+    exits: [{ x: -18.9, z: 0, w: 1.5, d: 4, to: 'penumbra_market', spawn: 'fromClearing', label: 'Lantern Gallery' }],
+    triggers: [{ id: 'p_clear_t', x: -14, z: 0, r: 6, once: true, if: '!flag:clear_seen', scene: 'p_clearing', fx: [['flag', 'clear_seen']] }],
   },
 };
 
