@@ -11,7 +11,7 @@ const rng = (x, z) => { let s = Math.abs(Math.round(x * 131 + z * 977)) % 214748
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // Leaves are flat cards cut from one painted sheet. Every card is lit from above, as a canopy is.
-class Cards {
+export class Cards {
   constructor() { this.n = new Map(); }
   strip(cell, col, pts, wide) { // a ribbon through pts, wide[i] either side
     if (!this.n.has(col)) this.n.set(col, { p: [], u: [], n: [] }); const o = this.n.get(col), u0 = (cell % 2) / 2, v0 = cell < 2 ? 0.5 : 0, L = pts.length - 1;
@@ -33,7 +33,7 @@ function trunk(q, R, r, h, top, bark, moss = 1) {
 }
 function limb(q, a, b, r0, r1, sag, bark) { const c = new THREE.QuadraticBezierCurve3(a, a.clone().lerp(b, 0.55).add(V(0, sag, 0)), b), T = new THREE.TubeGeometry(c, 4, 1, E.lowfx ? 4 : 6), P = T.attributes.position, k = E.lowfx ? 5 : 7; for (let i = 0; i < P.count; i++) { const t = Math.floor(i / k) / 4, o = c.getPointAt(t), r = r0 + (r1 - r0) * t; P.setXYZ(i, o.x + (P.getX(i) - o.x) * r, o.y + (P.getY(i) - o.y) * r, o.z + (P.getZ(i) - o.z) * r); } q.b.add('bark', T, new THREE.Color(...bark), q.m); }
 function fern(c, R, x, z, s, col) { const n = E.lowfx ? 5 : 8; for (let i = 0; i < n; i++) { const a = i / n * TAU + R() * 0.5, l = s * (0.8 + R() * 0.45), dx = Math.sin(a), dz = Math.cos(a), w = V(dz, 0, -dx).multiplyScalar(l * 0.27); c.strip(FERN, tint(col, 0.8 + R() * 0.5), [V(x, 0.02, z), V(x + dx * l * 0.36, l * 0.5, z + dz * l * 0.36), V(x + dx * l * 0.75, l * 0.56, z + dz * l * 0.75), V(x + dx * l * 1.08, l * 0.3, z + dz * l * 1.08)], [w, w, w, w]); } }
-function bush(c, R, x, z, s, col) { for (let i = 0; i < 3; i++) { const a = i * PI / 3 + R(), k = s * (0.8 + R() * 0.4); c.strip(BUSH, tint(col, 0.8 + R() * 0.5), [V(x - Math.cos(a) * k, k * 0.62, z - Math.sin(a) * k), V(x + Math.cos(a) * k, k * 0.62, z + Math.sin(a) * k)], [V(0, k * 0.68, 0), V(0, k * 0.68, 0)]); } }
+export function bush(c, R, x, z, s, col) { for (let i = 0; i < 3; i++) { const a = i * PI / 3 + R(), k = s * (0.8 + R() * 0.4); c.strip(BUSH, tint(col, 0.8 + R() * 0.5), [V(x - Math.cos(a) * k, k * 0.62, z - Math.sin(a) * k), V(x + Math.cos(a) * k, k * 0.62, z + Math.sin(a) * k)], [V(0, k * 0.68, 0), V(0, k * 0.68, 0)]); } }
 // Starlight in the cracks of the bark.
 function veins(q, R, r, h, col, n, k = 1) { for (let i = 0; i < n; i++) { let a = R() * TAU; const y0 = 0.5 + R() * 1.2, y1 = Math.min(h * 0.7, y0 + 1.6 + R() * 3.4), pts = []; for (let j = 0; j <= 6; j++) { const y = y0 + (y1 - y0) * j / 6, rr = r * (1.03 + Math.exp(-y * 1.5) * 0.9); pts.push(V(Math.sin(a) * rr, y, Math.cos(a) * rr)); a += (R() - .5) * 0.34; } q.geo('vein', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.016 * k, 4), col); } }
 

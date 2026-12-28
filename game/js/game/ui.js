@@ -505,7 +505,7 @@ function mapLine() {
     ['Deneb Terminal', ['concourse', 'depot', 'undercroft', 'mortuary', 'omega'], ['concourse_winter'], 'The Cold Winter, 340 years ago'],
     ['Penumbra', ['penumbra_market', 'penumbra_hospice', 'clearing_house'], [], ''],
     ['Kiln', ['kiln_yard', 'kiln_furnace', 'kiln_depot'], [], ''],
-    ['The Meridian Observatory', ['meridian_observatory'], ['meridian_past'], 'The night of the Great Eruption'], ['The Coalsack Wood', ['coalsack_wood'], [], ''], ['The Deleted Library', ['deleted_library'], ['library_drafting'], 'The Drafting Room, 339 years ago'],
+    ['The Meridian Observatory', ['meridian_observatory', 'meridian_college'], ['meridian_past'], 'The night of the Great Eruption'], ['The Coalsack Wood', ['coalsack_wood'], [], ''], ['The Deleted Library', ['deleted_library'], ['library_drafting'], 'The Drafting Room, 339 years ago'],
     [S.flag('visited_retrograde_saltmarch') ? 'Retrograde: Saltmarch' : S.item('saltmarch_map') ? 'Saltmarch (not in service)' : '???', ['retrograde_saltmarch'], [], S.item('saltmarch_map') ? 'On Vela\'s map, and on Thuban\'s return' : 'Act II'],
     ['The Pleiades Resort', ['pleiades_resort', 'pleiades_baths'], [], 'Act II'], ['The Still City', [], [], 'Act III'],
   ];

@@ -107,6 +107,15 @@ export const TANNOY = {
     'You are now on your break. All of you. It is three hundred years long and you have already missed most of it.',
     'This is not a strike. This is smoko. The contract does not say when smoko ends. Whoever wrote the contract is cactus.',
   ]],
+  meridian_college: ['A notice by the porter\'s lodge', [
+    'Lectures will begin at nine. They will not say of which day.',
+    'Would whoever is attending Professor Porrima\'s lectures please stop not existing during them.',
+    'The library is silent. Please don\'t ask it questions.',
+    'Lost: one student body.',
+    'The debating society regrets that both sides won.',
+    'Fire drill at noon. Anybody still outside from the last one may come back in.',
+    'Philosophy has moved to Room 6. There is no Room 6. Full marks.',
+  ]],
   meridian_observatory: ['A notice, in Eta Carinae\'s handwriting', [
     'Do not touch the instruments. The last person who touched the instruments is visible on a clear night.',
     'Visitors are welcome. It was a figure of speech. Go home.',

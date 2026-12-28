@@ -6,7 +6,7 @@ export const AREAS4 = {
   meridian_observatory: {
     name: 'The Meridian Observatory', chapter: 4, district: 'The Meridian Observatory', music: 'observatory', fog: { color: 0x0a1020, density: 0.016 }, ambient: 0.55, key: 0.45, keyColor: 0xbfd0ff,
     sky: { top: 0x101a3a, bottom: 0x05060c }, stars: true, hole: null, weather: 'motes',
-    spawns: { start: { x: -4, z: 18, rot: Math.PI }, bench: { x: -10, z: 12, rot: Math.PI }, fromPast: { x: 0, z: 10.5, rot: Math.PI }, office: { x: 15, z: 0, rot: -Math.PI / 2 } },
+    spawns: { start: { x: -4, z: 18, rot: Math.PI }, bench: { x: -10, z: 12, rot: Math.PI }, fromPast: { x: 0, z: 10.5, rot: Math.PI }, office: { x: 15, z: 0, rot: -Math.PI / 2 }, fromCollege: { x: -27.4, z: 10, rot: Math.PI / 2 } },
     props: [
       { t: 'floor', x: 0, z: 0, w: 64, d: 52, mat: 'concrete', tile: 6, wet: false },
       // the halt and the Long Exposure
@@ -36,9 +36,27 @@ export const AREAS4 = {
       { t: 'lamp', x: -19, z: 0.2, y: 2.2, h: 0.5, i: 6 },
       { t: 'sign', text: 'E. CARINAE · NO VISITORS · NO PRESS · NO', x: -22, z: -0.4, y: 3.6, s: 0.5 },
       { t: 'desk', x: -11, z: 6.6, w: 1.4, d: 0.8, lamp: true }, { t: 'stone', x: 7, z: 19.4, w: 0.5, hgt: 1.3, d: 0.5, mat: 'deco' }, { t: 'crate', x: -18.6, z: -3, s: 0.6 },
+      { t: 'collegegate', x: -31, z: 10, w: 9, rot: Math.PI / 2 }, { t: 'sign', text: 'MERIDIAN COLLEGE', x: -29.8, z: 10, y: 5.3, s: 0.46, rot: Math.PI / 2 },
       { t: 'lamp', x: -8, z: 4, h: 4, color: 'cyan', i: 8 }, { t: 'lamp', x: 8, z: 12, h: 4, color: 'cyan', i: 8 }, { t: 'lamp', x: 18, z: 8, h: 4, i: 8 },
     ],
     onLoad({ G, S }) { const o = G.world.objects.get('refractor'); if (o && S.flag('scope_aimed')) { o.state = 'aged'; o.lit = true; o.paint(); } },
+  },
+  meridian_college: {
+    name: 'The Meridian: the College', chapter: 4, district: 'The Meridian Observatory', music: 'observatory', fog: { color: 0x788486, density: 0.01 }, ambient: 1.45, key: 0.9, keyColor: 0xe4e8e4,
+    sky: { top: 0xa8b4b8, bottom: 0x6a6452 }, stars: true, hole: null, dress: false, wet: 0.2,
+    spawns: { start: { x: 0, z: 12.6, rot: Math.PI } },
+    props: [
+      { t: 'floor', x: 0, z: -1, w: 31, d: 36, mat: 'flagstone', tile: 5 },
+      { t: 'collegerange', x: -11, z: -1, n: 7, b: 34 / 7, rot: Math.PI / 2, feat: { 4: 'gable', 1: 'chimney' } }, { t: 'collegerange', x: 11, z: -1, n: 7, b: 34 / 7, rot: -Math.PI / 2, feat: { 2: 'gable', 5: 'chimney' }, lit: [2] },
+      { t: 'collegerange', x: -7, z: -14, n: 2, b: 4, feat: { 0: 'chimney' } }, { t: 'collegerange', x: 7, z: -14, n: 2, b: 4, feat: { 1: 'chimney' } }, { t: 'collegeporch', x: 0, z: -14, w: 6 },
+      { t: 'wall', x: -13, z: -18.2, w: 4.6, d: 0.4, hgt: 5, mat: 'ashlar', plain: true, tile: 4 }, { t: 'wall', x: 13, z: -18.2, w: 4.6, d: 0.4, hgt: 5, mat: 'ashlar', plain: true, tile: 4 },
+      { t: 'collegegate', x: 0, z: 16, w: 30.6, rot: Math.PI }, { t: 'sign', text: 'THE TRUTH, WITHIN REASON', x: 0, z: 14.9, y: 5.4, s: 0.46, rot: Math.PI },
+      { t: 'lawn', x: -5.9, z: -7.4, w: 6, d: 7 }, { t: 'lawn', x: 5.9, z: -7.4, w: 6, d: 7 }, { t: 'lawn', x: -5.9, z: 6.6, w: 6, d: 9 }, { t: 'lawn', x: 5.9, z: 6.6, w: 6, d: 9 },
+      { t: 'bench', x: -7.6, z: -1, rot: Math.PI / 2 }, { t: 'bench', x: 7.6, z: -1, rot: -Math.PI / 2 }, { t: 'bench', x: -7, z: -17.3 }, { t: 'bench', x: 7, z: -17.3 },
+      ...[-1, 1].flatMap(s => [{ t: 'potplant', x: s * 3.6, z: 2.9, s: 1.1 }, { t: 'potplant', x: s * 3.6, z: -4.9 }, { t: 'potplant', x: s * 3.5, z: -11.6, s: 0.9, tall: true }]),
+      { t: 'hedge', at: [[-8, -10.1, 0.9], [-6.2, -10.3, 0.65], [-4.8, -10.3, 0.55], [8, -10.1, 0.9], [6.2, -10.3, 0.65], [4.8, -10.3, 0.55], [-8.2, 3.2, 0.8], [8.2, 3.2, 0.8], [-8.1, 10, 0.9], [8.1, 10, 0.9]] },
+      { t: 'noticeboard', x: 14.92, z: -1, rot: -Math.PI / 2 }, { t: 'desk', x: -13.6, z: 3.9, w: 1.4, d: 0.8, rot: Math.PI / 2 }, { t: 'stone', x: 3.3, z: 11.6, w: 0.5, hgt: 0.95, d: 0.2, mat: 'planks' },
+    ],
   },
   meridian_past: {
     name: 'The Meridian Observatory: the night of the Great Eruption', chapter: 4, district: 'The Meridian Observatory', past: true, music: 'observatory', fog: { color: 0x1a1810, density: 0.014 }, ambient: 0.7, key: 0.55, keyColor: 0xffe0b0,
@@ -84,12 +102,26 @@ export const PLACES4 = {
       { id: 'eta_notes', x: -24.2, z: 0.4, r: 1.6, label: 'Pinned notes', text: 'Pages of sums pinned to the caravan, all in the same furious hand. One line is underlined four times: "NOT AN ACCIDENT. NOT A THIRD. ASK THE CHARTS."' },
       { id: 'star_cache_o', x: 30, z: -20, r: 1.6, label: 'A loose flagstone', if: 'party:gomeisa & !flag:cache_o', give: 'star_shard', n: 1, flag: 'cache_o', also: [['salts', 1]] },
     ],
-    exits: [],
+    exits: [{ x: -29.9, z: 10, w: 0.9, d: 2.6, to: 'meridian_college', spawn: 'start', label: 'Meridian College' }],
     triggers: [
       { id: 'o_arrive_t', x: -4, z: 18, r: 30, once: true, if: '!flag:o_arrived', scene: 'o_arrive', fx: [['flag', 'o_arrived']] },
       { id: 'o_office_t', x: 15, z: 0, r: 5, once: true, if: '!flag:o_office_cleared', encounter: 'o_office', fx: [['flag', 'o_office_cleared']] },
       { id: 'o_back_t', x: 0, z: 10.5, r: 4, once: true, if: 'flag:scope_aimed & !flag:o_back', scene: 'o_back', fx: [['flag', 'o_back']] },
     ],
+  },
+  meridian_college: {
+    npcs: [{ id: 'porrima', model: 'porrima', x: 5.6, z: -1.2, rot: -Math.PI / 2, dlg: 'pc_porrima', label: 'A woman in a gown' }],
+    items: [
+      { id: 'pc_door', x: 0, z: -11.6, r: 1.7, label: 'The great door', text: 'The door is locked. A brass plate on it says THIS COLLEGE IS OPEN TO ALL. ~Underneath: PLEASE ENQUIRE WITHIN.' },
+      { id: 'pc_grass', x: 2.6, z: 11.6, r: 1.5, label: 'Small sign', text: 'KEEP OFF THE GRASS. Fellows may walk on the grass. The dead may walk on the grass ~if accompanied by a Fellow.' },
+      { id: 'pc_results', x: 13.9, z: -1, r: 1.5, label: 'Examination results', scene: 'pc_results' },
+      { id: 'pc_paper', x: -12.4, z: 3.9, r: 1.4, label: 'Examination paper', text: 'An examination paper. "1. Account for yourself. (10 marks.) 2. Account for everybody else. (90 marks.)" ~Somebody has answered the first one with a drawing of a duck.' },
+      { id: 'pc_bench', x: -6.5, z: -1, r: 1.4, label: 'Brass plate', text: 'A brass plate on the back of the bench. IN MEMORY OF. ~The rest is awaiting confirmation.' },
+      { id: 'pc_flask', x: -7, z: -16.2, r: 1.5, label: 'A forgotten flask', if: '!flag:pc_flask', give: 'tea', n: 2, flag: 'pc_flask' },
+      { id: 'pc_pot', x: -2.6, z: 2.9, r: 1.3, label: 'A plant in a pot', text: 'A bay tree. The label says PRESENTED BY THE CLASS OF, ~and the year has been pruned.' },
+    ],
+    exits: [{ x: 0, z: 14.9, w: 2.6, d: 0.9, to: 'meridian_observatory', spawn: 'fromCollege', label: 'The Observatory' }],
+    triggers: [{ id: 't_college', x: 0, z: 11, r: 5, once: true, if: '!flag:pc_seen', scene: 'pc_enter', fx: [['flag', 'pc_seen']] }],
   },
   meridian_past: {
     npcs: [
@@ -161,6 +193,30 @@ export const DLG4 = {
     { s: 'sirius', t: 'It\'s the knee.' },
     { s: 'algol', t: '~The knee is on your leg, Sirius.' },
     { fx: [['quest', 'main4', 0], ['obj', 'Find out who wrote the Unremembering Act. The Issuing Office is east of the dome.']] },
+  ],
+  pc_enter: [
+    { s: 'n', t: 'Meridian College. Arches, lawns, and a great many windows with nobody in them. It is all beautifully kept.' },
+    { s: 'sirius', t: 'I left school at eleven.' },
+    { s: 'algol', t: 'What did you learn?' },
+    { s: 'sirius', t: '~To leave.' },
+  ],
+  pc_porrima: [
+    { if: 'flag:pc_met', s: 'porrima', t: 'Nine o\'clock, if you\'re interested. ~Sit anywhere. They won\'t mind.', end: true },
+    { s: 'porrima', t: 'Professor Porrima. Chair of Applied Hindsight. ~I knew you\'d come. I know it now, anyway.' },
+    { s: 'sirius', t: 'Where are all your students?' },
+    { s: 'porrima', t: 'I haven\'t any. The Registry looked into it. Forty years of teaching, and I\'ve never had a single one.' },
+    { s: 'porrima', t: 'It explains why they were so quiet. ~It doesn\'t explain the essays.' },
+    { s: 'algol', t: 'What essays?' },
+    { s: 'porrima', t: 'I\'ve got four hundred, and nobody wrote them. One of them\'s rather good.' },
+    { s: 'n', t: 'She holds it up. The name has been cut out of the top, very neatly. ~They missed a thumbprint, in jam.' },
+    { s: 'algol', t: 'Where were they from?' },
+    { s: 'porrima', t: 'The east, most of them. They liked the window seats. ~You could see home.' },
+    { s: 'sirius', t: 'And you still come in.' },
+    { s: 'porrima', t: 'Well, of course I do. ~I\'ve a class at nine.', fx: [['flag', 'pc_met']] },
+  ],
+  pc_results: [
+    { s: 'n', t: 'EXAMINATION RESULTS. There are forty names on the list, and every one of them has been cut out with a very small knife.' },
+    { s: 'n', t: 'Next to each hole, somebody has written the mark back in by hand. They\'ve all passed. ~One of them only just.' },
   ],
   o_fom: [
     { s: 'fomalhaut', t: 'They\'ve given me this route as well now. I said I don\'t drive locomotives, I conduct. They said the Long Exposure doesn\'t need driving, it needs someone to look disappointed in it.' },

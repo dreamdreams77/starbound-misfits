@@ -13,6 +13,7 @@ import './render/props8.js';
 import './render/props9.js';
 import './render/props10.js';
 import './render/props11.js';
+import './render/props12.js';
 import { icon } from './game/icons.js';
 import { E, initEngine, updateCamera, render, shake, qualityFor, watchSpeed } from './render/engine.js';
 import { preloadFaces } from './render/figure.js';

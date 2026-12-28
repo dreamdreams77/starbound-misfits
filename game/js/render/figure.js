@@ -69,7 +69,7 @@ const CORE_FACES = ['sirius', 'algol', 'capella', 'skull'];
 const faceTex = {};
 function face(k) { if (!faceTex[k]) { faceTex[k] = new THREE.TextureLoader().load(`assets/faces/${k}.jpg`, () => { faceTex[k].ok = true; for (const f of faceTex[k].wait || []) f(); faceTex[k].wait = null; }); faceTex[k].colorSpace = THREE.SRGBColorSpace; faceTex[k].anisotropy = 8; } return faceTex[k]; }
 export function preloadFaces() { return Promise.all(CORE_FACES.map(k => new Promise(r => { const t = face(k); const t0 = performance.now(); const w = () => t.image?.complete || performance.now() - t0 > 6000 ? r() : setTimeout(w, 40); w(); }))); }
-const WOMEN = new Set(['Capella', 'Mrs Gacrux', 'Mira', 'Junior archivist', 'Vela', 'Mother Adhara', 'Chairwoman Alnitak', 'Eta Carinae', 'Maia of the Seven', 'Unfiled Librarian', 'Shop steward Nashira', 'Vindemiatrix', 'Merope']);
+const WOMEN = new Set(['Capella', 'Mrs Gacrux', 'Mira', 'Junior archivist', 'Vela', 'Mother Adhara', 'Chairwoman Alnitak', 'Eta Carinae', 'Maia of the Seven', 'Unfiled Librarian', 'Shop steward Nashira', 'Vindemiatrix', 'Merope', 'Professor Porrima']);
 
 const HW = 0.079, HH = 0.124;
 // The sculpted head: skull, brow, sockets, nose, cheekbones, lips and chin pushed out of an ellipsoid.
