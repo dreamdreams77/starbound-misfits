@@ -17,7 +17,7 @@ let G = null, C = null, combatApi = null;
 const floats = [];
 const portraits = {};
 // Painted portraits from the concept art; everyone else gets a lit render of their model.
-const PAINTED = new Set(['sirius', 'capella', 'algol', 'procyon', 'mirfak', 'antares', 'eta', 'eta_y', 'gomeisa', 'polaris', 'zuben', 'fomalhaut', 'mira', 'adhara', 'vela', 'gienah', 'rigel', 'keeper', 'maia', 'achernar', 'vindemia', 'diphda']);
+const PAINTED = new Set(['sirius', 'capella', 'algol', 'procyon', 'mirfak', 'antares', 'eta', 'eta_y', 'gomeisa', 'polaris', 'zuben', 'fomalhaut', 'mira', 'adhara', 'vela', 'gienah', 'rigel', 'keeper', 'maia', 'achernar', 'vindemia', 'diphda', 'kochab']);
 // Speaker keys that are the same person as a painted portrait. eta_y has her own sepia "old light" file;
 // polaris_y keeps no portrait on purpose, because the speaker name hides who he is.
 const PORTRAIT_ALIAS = { antares_l: 'antares', keeper_npc: 'keeper' };

@@ -38,7 +38,7 @@ Object.assign(PROPS, {
     for (let z = 44; z > 20 && Math.max(...(p.text || '').split('\n').map(l => g.measureText(l).width)) > 214; z -= 2) g.font = `bold ${z}px serif`;
     (p.text || '').split('\n').forEach((l, i) => g.fillText(l, 128, 120 + i * 60));
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(p.w || 2, (p.w || 2) * 2), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9 }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(p.w || 2, (p.w || 2) * 2), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 })); const back = new THREE.Mesh(m.geometry, m.material); back.rotation.y = Math.PI; m.add(back);
     m.position.set(p.x, (p.y ?? 4) , p.z); m.rotation.y = p.rot || 0; w.add(m);
     w.updaters.push((dt, tt) => { m.rotation.z = Math.sin(tt * 1.3 + p.x) * 0.03; });
   },

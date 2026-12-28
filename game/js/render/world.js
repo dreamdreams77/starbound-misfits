@@ -234,7 +234,7 @@ export function inZone(w, p, obj) { if (p.fade) { const z = w.fadeZones.find(f =
 export const PROPS = {
   floor(w, p) {
     const th = p.th ?? 1.0;
-    const m = matFor(p.mat === 'deco' ? 'marble' : p.mat || 'concrete', p.w / (p.tile || 4), p.d / (p.tile || 4));
+    const m = matFor(p.mat === 'deco' ? 'marble' : p.mat || 'concrete', p.w / (p.tile || 4), p.d / (p.tile || 4), p.color ? { color: p.color } : undefined);
     const mesh = shadowy(new THREE.Mesh(new THREE.BoxGeometry(p.w, th, p.d), m), false, true);
     mesh.position.set(p.x, (p.h || 0) - th / 2, p.z); w.add(mesh); inZone(w, p, mesh);
     if (p.walk !== false) w.floor(p.x, p.z, p.w, p.d, p.h || 0);
