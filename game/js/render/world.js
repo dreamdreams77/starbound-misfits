@@ -114,7 +114,7 @@ export class World {
     if (d.stars === false || bright) return;
     const b = { x0: Math.min(...F.map(f => f.minX)), x1: Math.max(...F.map(f => f.maxX)), z0: Math.min(...F.map(f => f.minZ)), z1: Math.max(...F.map(f => f.maxZ)) };
     landmark(this, id, b);
-    skyline(this, /observatory|wood/.test(id) ? 'cliffs' : /kiln|retro|salt/.test(id) ? 'works' : 'towers', this.haze.clone().multiplyScalar(1.15), R, b);
+    skyline(this, /observatory|wood/.test(id) ? 'cliffs' : /kiln|retro|salt/.test(id) ? 'works' : /penumbra_market/.test(id) ? 'spires' : 'towers', this.haze.clone().multiplyScalar(1.15), R, b);
   }
   buildSky(d) {
     const n = 2600, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);

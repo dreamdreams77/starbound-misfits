@@ -208,7 +208,8 @@ export function skyline(w, kind, hor, R, b) {
       if (kind === 'works') { const h = 12 + R() * 10; p.box('city', c, 0, h / 2, 0, 18 + R() * 10, h, 10); for (let k = 0; k < 4; k++) p.box('city', c, -9 + k * 6, h, 0, 5.6, 2.6, 9, 0, 0, 0.42); for (let k = 0; k < 2; k++) { const ch = 22 + R() * 26; p.cyl('city', c, (R() - .5) * 18, ch / 2, -4, 1.7, ch, { seg: 10, top: 0.7 }); } return; }
       const W = 11 + R() * 9, h = 24 + ring * 10 + R() * 30; let y = 0, ww = W; const steps = 3 + (R() * 3 | 0);
       for (let s = 0; s < steps; s++) { const sh = h * [0.5, 0.22, 0.14, 0.1, 0.08][s]; p.box('city', c, 0, y + sh / 2, 0, ww, sh, ww); if (s < 2) for (const q of [-1, 1]) p.box('city', c, q * ww * 0.36, y + sh * 0.54, ww * 0.5, ww * 0.16, sh * 1.08, 1.2); y += sh; ww *= 0.74; }
-      if (R() < 0.7) { p.cyl('city', c, 0, y + 2, 0, ww * 0.55, 4, { seg: 8, top: 0.35 }); p.cyl('city', c, 0, y + 8, 0, 0.35, 12, { seg: 5, top: 0.15 }); }
+      if (kind === 'spires') { const s = ww / 0.74; p.cyl('city', c, 0, y + s * 1.1, 0, s * 0.72, s * 2.2, { seg: 4, ry: Math.PI / 4, top: 0.03 }); for (const a of [-1, 1]) for (const e of [-1, 1]) { p.box('city', c, a * W * 0.46, h * 0.27, e * W * 0.46, W * 0.13, h * 0.54, W * 0.13); p.cyl('city', c, a * W * 0.46, h * 0.54 + W * 0.2, e * W * 0.46, W * 0.1, W * 0.4, { seg: 4, top: 0.03 }); } }
+      else if (R() < 0.7) { p.cyl('city', c, 0, y + 2, 0, ww * 0.55, 4, { seg: 8, top: 0.35 }); p.cyl('city', c, 0, y + 8, 0, 0.35, 12, { seg: 5, top: 0.15 }); }
     });
   }
   const g = bag.bake().get('city'); if (!g) return; boxUV(g, 1 / 14); const U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setY(i, U.getY(i) * 0.5);
