@@ -182,6 +182,8 @@ export const DLG7 = {
     { s: 'n', t: 'Algol turns the pages. He is very careful with them.' },
     { s: 'algol', t: 'Pup. Aged nine. Number fourteen.' },
     { s: 'n', t: 'There is a tick.' },
+    { s: 'n', t: 'Algol takes out his own notebook and finds the page with the gap in it. ~There isn\'t a gap.' },
+    { s: 'n', t: '"Boarded at Deneb with us: Pup." It is in his handwriting. The name is underlined twice. He turns the book round, so that Sirius can see.' },
     { s: 'algol', t: 'If we let it run forward, every name in this book comes back, and so does the night. It\'s the only honest set of books I\'ve seen since Thuban\'s. It balances. It\'ll also start a war.' },
     { s: 'mirfak', if: 'party:mirfak', t: 'I\'ve seen the Erasers\' rotas. I know how many there are. If this borough comes back angry, Polaris won\'t send forty. He\'ll send all of them. Please. Please think about that.' },
     { s: 'capella', if: 'party:capella', t: 'They went on strike. They went on strike for one per cent and they got wiped off the map for it, and he wants us to leave them un-happening for ever so nobody\'s upset? My dad sang their songs. Somebody has to remember them properly.' },

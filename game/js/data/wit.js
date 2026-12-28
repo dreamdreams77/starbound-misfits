@@ -88,6 +88,10 @@ export const TANNOY = {
     'A collection is being taken for the widow of the foreman. She has asked for the foreman\'s keys and no questions.',
     'Smoko is at ten, at two, and in the air.',
     'The canary has resigned.',
+    'Would Shift Ten please report to the gate. Would anybody who remembers Shift Ten please report to the gate.',
+    'Tonight\'s light comes to you from somebody called Okab. We are not supposed to know that.',
+    'The humming is not a request. Please stop taking requests.',
+    'If your bucket is crying, it is not ready. Please put it to the back of the queue.',
   ]],
   kiln_after: ['Strike committee notice', [
     'The belt has been stopped. The quiet is on purpose. Please stop reporting it as a fault.',
