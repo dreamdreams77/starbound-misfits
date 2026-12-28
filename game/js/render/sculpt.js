@@ -80,7 +80,7 @@ export class Bag {
   add(cls, geo, color = 0xffffff, m = null, shade = null) {
     const g = strip(geo === undefined ? null : geo.clone()); if (m) g.applyMatrix4(m);
     const n = g.attributes.position.count, c = new Float32Array(n * 3); C0.set(color); const P = g.attributes.position;
-    for (let i = 0; i < n; i++) { const k = shade ? shade(P.getX(i), P.getY(i), P.getZ(i)) : 1; c[i * 3] = C0.r * k; c[i * 3 + 1] = C0.g * k; c[i * 3 + 2] = C0.b * k; }
+    for (let i = 0; i < n; i++) { const k = shade ? shade(P.getX(i), P.getY(i), P.getZ(i)) : 1; if (k.length) { c[i * 3] = C0.r * k[0]; c[i * 3 + 1] = C0.g * k[1]; c[i * 3 + 2] = C0.b * k[2]; } else { c[i * 3] = C0.r * k; c[i * 3 + 1] = C0.g * k; c[i * 3 + 2] = C0.b * k; } }
     g.setAttribute('color', new THREE.BufferAttribute(c, 3));
     if (!this.p.has(cls)) this.p.set(cls, []); this.p.get(cls).push(g); return this;
   }

@@ -2,28 +2,32 @@
 // boy he doesn't remember, and a small white dog, Gomeisa, waiting under it.
 
 // people, plaques, the camp and the doors out: no scattered tree may stand on these
-const KEEP = [[17, 9, 9], [9, 9, 7], [-12, 4], [13, 6], [18, -12], [21, 15], [24, 15], [-7, -4], [7, -3], [-14, 6], [15, 8], [20, -14], [-22, -8], [10, -20], [28, -22], [-30, -24], [-20, 14], [-28, 23], [-24, 20]];
+const KEEP = [[17, 9, 9], [9, 9, 7], [-12, 4], [13, 6], [18, -12], [20, -14, 4], [22, 15, 7], [-30, -25.8, 4], [21, 15], [24, 15], [-7, -4], [7, -3], [-14, 6], [15, 8], [20, -14], [-22, -8], [10, -20], [28, -22], [-30, -24], [-20, 14], [-28, 23], [-24, 20]];
+
+// where feet have worn the moss: in from the line, across the clearing, to the camp, to the old light, and one small dog wide
+const TRAILS = [[[-26, 22], [-19, 12.5], [-10.5, 3], [-3.5, -2.5], [0, -5]], [[0, -4.5], [6, 2], [11, 8.6], [17, 13], [21, 14]], [[1, -5.5], [7, -8], [14, -14], [21, -18], [28, -22]], [...Array(13)].map((_, i) => [Math.sin(i / 6 * Math.PI) * 2.3, -10 + Math.cos(i / 6 * Math.PI) * 2.3])];
 
 export const AREAS5 = {
   coalsack_wood: {
-    name: 'The Coalsack Wood', chapter: 5, district: 'The Coalsack Wood', music: 'wood', fog: { color: 0x06101a, density: 0.03 }, ambient: 0.5, key: 0.3, keyColor: 0x9fd8ff,
-    sky: { top: 0x061020, bottom: 0x020306 }, stars: false, hole: null, weather: 'motes',
+    name: 'The Coalsack Wood', chapter: 5, district: 'The Coalsack Wood', music: 'wood', fog: { color: 0x14221a, density: 0.024 }, wet: 0.12, ambient: 1.0, key: 0.9, keyColor: 0xd8e8c8,
+    sky: { top: 0x8a9c80, bottom: 0x3a3424 }, stars: false, hole: null, weather: 'motes',
     spawns: { start: { x: -24, z: 20, rot: Math.PI * 0.8 }, bench: { x: -20, z: 14, rot: Math.PI } },
     props: [
-      { t: 'floor', x: 0, z: 0, w: 70, d: 60, mat: 'moss', tile: 8, wet: false },
-      { t: 'rails', x1: -40, z1: 25, x2: 0, z2: 25, y: 0 },
+      { t: 'floor', x: 0, z: 0, w: 70, d: 60, mat: 'moss', tile: 8, wet: false, color: 0xd8d0a0 }, { t: 'floor', x: 0, z: 0, w: 110, d: 100, h: -0.03, mat: 'moss', tile: 8, color: 0xb0a880, walk: false },
+      { t: 'rails', x1: -46, z1: 25, x2: 0, z2: 25, y: 0 },
       { t: 'train', x: -30, z: 25, cars: 1, color: 0x2a3a4a, engine: true },
       { t: 'bench', x: -20, z: 15, rot: Math.PI, save: true },
-      { t: 'grove', x: 0, z: 0, w: 64, d: 52, n: 70, leaf: 0x9fd8ff, deadRatio: 0.25, clear: [0, -6, 9], keep: KEEP },
-      { t: 'grove', x: -24, z: 8, w: 14, d: 14, n: 10, leaf: 0xb8e8ff, clear: [-24, 18, 7], keep: KEEP },
-      // the clearing and Pup's tree
-      { t: 'tree', x: 0, z: -10, h: 9, s: 1.3, leaf: 0xfff0c0, plaque: true }, { t: 'tree', x: 4.2, z: -11.5, h: 3.2, s: 0.6, leaf: 0xfff0c0, plaque: true },
-      { t: 'tree', x: -7, z: -4, h: 6, leaf: 0x9fd8ff, plaque: true }, { t: 'tree', x: 7, z: -3, h: 7, leaf: 0xc8b8ff, plaque: true },
-      { t: 'tree', x: -14, z: 6, h: 7, leaf: 0x9fd8ff, plaque: true }, { t: 'tree', x: 15, z: 8, h: 6, leaf: 0xa8ffd8, plaque: true },
-      { t: 'tree', x: -22, z: -8, h: 6, leaf: 0xb8e8ff, plaque: true }, { t: 'tree', x: 10, z: -20, h: 7, leaf: 0x9fd8ff, plaque: true },
-      { t: 'tree', x: 20, z: -14, h: 8, leaf: 0x9fd8ff, dead: true, plaque: true },
+      ...TRAILS.map((pts, i) => ({ t: 'trail', pts, w: i > 2 ? 1.2 : 1.9 })),
+      { t: 'woodland', x: 0, z: -1, w: 66, d: 54, n: 84, keep: KEEP, trails: TRAILS }, { t: 'treeline', w: 70, d: 60, gap: [-50, 2, 20, 32] },
+      // the clearing and Pup's tree; the trees with plaques you can read
+      { t: 'woodtree', x: 0, z: -10, h: 13, r: 0.85, leaf: 0xf0c860, vein: 0xffd070, halo: 0xffc860, plaque: 2 }, { t: 'light', x: 0, z: -7, y: 4.5, color: 0xffd080, i: 34, dist: 17 }, { t: 'woodtree', x: 4.2, z: -11.5, h: 3.6, r: 0.18, s: 0.62, leaf: 0xf0c860, vein: 0xffd070, plaque: 2 },
+      { t: 'woodtree', x: -7, z: -4, plaque: 2, leaf: 0x7a9a50 }, { t: 'woodtree', x: 7, z: -3, h: 15, plaque: 2, leaf: 0x628a58 }, { t: 'woodtree', x: -14, z: 6, h: 14, r: 0.7, plaque: 2, leaf: 0x7a9a50 }, { t: 'woodtree', x: 15, z: 8, plaque: 2, leaf: 0x628a58 },
+      { t: 'woodtree', x: -22, z: -8, h: 14, r: 0.65, plaque: 2, leaf: 0x86985a }, { t: 'woodtree', x: 10, z: -20, h: 15, plaque: 2, kind: 'fir', leaf: 0x567f46 }, { t: 'stump', x: 20, z: -14, plaque: true, warm: true, r: 0.7 }, { t: 'woodtree', x: -30, z: -25.8, h: 15, r: 0.95, leaf: 0x7a9a50 },
+      ...[[-10, -2, -6], [6, 2, -10], [-3, 3, 4], [-16, 4, 9]].map(([x, y, z]) => ({ t: 'light', x, y: y + 3, z, color: 0x7ac8e8, i: 14, dist: 13 })),
+      // what the Pruners have done so far
+      ...[[17.4, 18.6], [24.8, 11.2], [18.2, 11], [27.4, 18], [14.6, 14.8], [28.4, 13.4], [23, 20.6]].map(([x, z], i) => ({ t: 'stump', x, z, r: 0.4 + (i % 3) * 0.12, rot: i, plaque: i % 2 === 0 })),
       // the Pruners' camp
-      { t: 'crate', x: 22, z: 16, s: 1 }, { t: 'crate', x: 23.5, z: 16.6, s: 0.8 }, { t: 'brazier', x: 20, z: 18 },
+      { t: 'crate', x: 22, z: 16.6, s: 1 }, { t: 'crate', x: 23.5, z: 16.6, s: 0.8 }, { t: 'brazier', x: 20, z: 18 },
       { t: 'sign', text: 'BUREAU OF PRUNING · LIVES NOT LIVED · CLEARANCE IN PROGRESS', x: 27, z: 5, y: 3.4, s: 0.6 },
       { t: 'sign', text: 'COALSACK WOOD · PLEASE DO NOT READ THE TREES', x: -24, z: 22.6, y: 3.6, s: 0.6 },
       { t: 'lamp', x: -18, z: 18, h: 4, color: 'cyan', i: 6 },

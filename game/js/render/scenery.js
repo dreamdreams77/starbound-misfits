@@ -21,6 +21,20 @@ function paneTexture() { // warm glass seen from the street: glow, grime, glazin
   g.globalAlpha = 0.5; g.fillRect(0, 150, 128, 42); g.fillRect(18, 118, 26, 60); g.fillRect(84, 132, 30, 50); g.globalAlpha = 1;
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+// One sheet of ink-outlined leaves, painted pale and coloured by whatever wears them:
+// a leafy spray, a spruce bough, a fern frond, and a low bush.
+function foliageTexture() {
+  const N = 512, c = document.createElement('canvas'); c.width = c.height = N * 2; const g = c.getContext('2d'); let sd = 77; const R = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }, INK = '#1a1c14', grey = k => `rgb(${k * 250 | 0},${k * 255 | 0},${k * 235 | 0})`; g.lineCap = g.lineJoin = 'round';
+  const cell = (cx, cy, fn) => { g.save(); g.beginPath(); g.rect(cx * N, cy * N, N, N); g.clip(); g.translate(cx * N, cy * N); fn(); g.restore(); };
+  const leaf = (x, y, a, l, k, lobes = true) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, 0); if (lobes) { for (const [px, py] of [[0.2, 0.2], [0.34, 0.14], [0.45, 0.34], [0.6, 0.18], [0.72, 0.28], [0.8, 0.12], [1, 0]]) g.lineTo(px * l, py * l); for (const [px, py] of [[0.8, -0.12], [0.72, -0.28], [0.6, -0.18], [0.45, -0.34], [0.34, -0.14], [0.2, -0.2]]) g.lineTo(px * l, py * l); } else { g.quadraticCurveTo(l * 0.5, l * 0.34, l, 0); g.quadraticCurveTo(l * 0.5, -l * 0.34, 0, 0); } g.closePath(); g.fillStyle = grey(k); g.fill(); g.strokeStyle = INK; g.lineWidth = 2.4; g.stroke(); g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, 0); g.lineTo(l * 0.85, 0); g.stroke(); g.restore(); };
+  cell(0, 0, () => { g.strokeStyle = '#3a3226'; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + R() * 0.4; g.lineWidth = 6; g.beginPath(); g.moveTo(256, 256); g.quadraticCurveTo(256 + Math.cos(a) * 90, 256 + Math.sin(a) * 70, 256 + Math.cos(a + 0.2) * 190, 256 + Math.sin(a + 0.2) * 185); g.stroke(); } for (let i = 0; i < 190; i++) { const a = R() * TAU, d = Math.sqrt(R()) * (148 + 46 * Math.sin(a * 5 + 1) + 14 * Math.sin(a * 11)); leaf(256 + Math.cos(a) * d, 256 + Math.sin(a) * d * 0.95, a + (R() - .5) * 2, 34 + R() * 26, 0.42 + 0.58 * i / 190 * (0.7 + R() * 0.3)); } });
+  cell(1, 0, () => { for (let i = 0; i < 30; i++) { const t = i / 30, x = 8 + t * 480, s = i % 2 ? 1 : -1, l = (205 * Math.sin(Math.min(1, t * 2.6 + 0.35) * Math.PI / 2) * (1 - t * 0.84)) * (0.82 + R() * 0.3), ex = x + l * 0.62, ey = 256 + s * l; for (const [col, wd] of [[INK, 5], [grey(0.62 + R() * 0.38), 3.6]]) { g.strokeStyle = col; g.lineWidth = wd; g.beginPath(); for (let k = 0; k <= 15; k++) { const u = k / 15, qx = x + (ex - x) * u, qy = 256 + (ey - 256) * u, n = 13 * (1 - u * 0.5); g.moveTo(qx, qy); g.lineTo(qx + n, qy + s * n * 0.1); g.moveTo(qx, qy); g.lineTo(qx + n * 0.15, qy + s * n); } g.stroke(); } } g.strokeStyle = '#4a3c2c'; g.lineWidth = 9; g.beginPath(); g.moveTo(0, 256); g.lineTo(480, 256); g.stroke(); });
+  cell(0, 1, () => { for (let i = 0; i < 21; i++) { const t = i / 21, x = 26 + t * 462, l = 226 * Math.sin(Math.min(1, t * 3 + 0.25) * Math.PI / 2) * Math.pow(1 - t, 0.8) + 8; for (const s of [-1, 1]) { g.save(); g.translate(x, 256); g.rotate(s * (1.25 - t * 0.35)); g.beginPath(); g.moveTo(0, -5); for (let k = 0; k < 8; k++) { const u = k / 8, h = 10 * (1 - u * 0.75); g.lineTo(l * (u + 0.05), -h - 3); g.lineTo(l * (u + 0.125), -h * 0.55); } g.lineTo(l, 0); for (let k = 7; k >= 0; k--) { const u = k / 8, h = 10 * (1 - u * 0.75); g.lineTo(l * (u + 0.125), h * 0.55); g.lineTo(l * (u + 0.05), h + 3); } g.closePath(); g.fillStyle = grey(0.62 + R() * 0.36); g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); g.restore(); } } g.strokeStyle = '#59603a'; g.lineWidth = 7; g.beginPath(); g.moveTo(0, 256); g.lineTo(500, 256); g.stroke(); });
+  cell(1, 1, () => { for (let i = 0; i < 26; i++) { const x = 40 + R() * 432, y = 90 + R() * 200 + Math.abs(x - 256) * 0.5; g.strokeStyle = '#3c3a28'; g.lineWidth = 4; g.beginPath(); g.moveTo(256 + (x - 256) * 0.35, 512); g.quadraticCurveTo(x, 400, x, y); g.stroke(); } for (let i = 0; i < 210; i++) { const x = 30 + R() * 452, top = 60 + Math.abs(x - 256) * 0.62 + 40 * Math.sin(x * 0.04), y = top + R() * (500 - top); leaf(x, y, -Math.PI / 2 + (R() - .5) * 2.4, 34 + R() * 26, 0.4 + 0.6 * i / 210 * (0.7 + R() * 0.3), false); } });
+  // clear pixels keep a leaf colour, so distant leaves do not go black at the edges
+  const d = g.getImageData(0, 0, N * 2, N * 2), D = new Uint8Array(d.data.length), M = N * 2; for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) { const i = (y * M + x) * 4, o = ((M - 1 - y) * M + x) * 4, k = d.data[i + 3] / 255; for (let j = 0; j < 3; j++) D[o + j] = d.data[i + j] * k + [150, 154, 140][j] * (1 - k); D[o + 3] = d.data[i + 3]; }
+  const t = new THREE.DataTexture(D, M, M); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t;
+}
 function haloTexture() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, '#fff'); gr.addColorStop(0.25, '#777'); gr.addColorStop(0.6, '#1c1c1c'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
 const PLASMA = { // starlight running through a glass main
   vertexShader: `varying vec3 vW, vN, vV; varying vec3 vC; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-w.xyz); vC=color; gl_Position=projectionMatrix*viewMatrix*w; }`,
@@ -28,18 +42,21 @@ const PLASMA = { // starlight running through a glass main
   float n(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
   void main(){ vec3 q=vW*2.4+vec3(t*1.1,t*.3,t*.9); float a=n(q)*.6+n(q*2.3+5.)*.4; float wisp=smoothstep(.42,.75,a); float f=1.-abs(dot(normalize(vN),vV)); vec3 c=mix(vec3(.05,.2,.21),vC,.25+wisp*.75)*(.45+1.5*wisp); c+=vC*pow(f,3.)*.5+vec3(1.)*pow(max(0.,dot(normalize(vN),normalize(vV+vec3(.1,.9,.2)))),24.)*.5; gl_FragColor=vec4(c,1.); }`,
 };
-const KEEP_UV = new Set(['pane', 'halo']);
+const KEEP_UV = new Set(['pane', 'halo', 'foliage']);
 const UVS = { plate: 0.42, wood: 0.5, bark: 0.45, brass: 0.8, stone: 0.3, brick: 0.34, slab: 0.25, rust: 0.4 };
 export function sceneMat(cls) {
   if (mats.has(cls)) return mats.get(cls); let m;
   if (cls === 'pane') m = new THREE.MeshBasicMaterial({ map: paneTexture(), vertexColors: true });
   else if (cls === 'lit') m = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
-  else if (cls === 'flat' || cls === 'leaf') m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+  else if (cls === 'flat' || cls === 'leaf' || cls === 'vein') m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+  else if (cls === 'foliage') m = new THREE.MeshStandardMaterial({ map: foliageTexture(), vertexColors: true, roughness: 0.9, alphaTest: 0.42, side: THREE.DoubleSide });
   else if (cls === 'steel') m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.3 });
   else if (cls === 'halo') m = new THREE.MeshBasicMaterial({ map: haloTexture(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   else if (cls === 'plasma') m = new THREE.ShaderMaterial({ ...PLASMA, uniforms: { t: clock }, vertexColors: true, toneMapped: false });
   else m = matFor({ plate: 'plate', wood: 'planks', bark: 'bark', brass: 'brass', stone: 'ashlar', brick: 'brick', slab: 'concrete', rust: 'rust' }[cls], 1, 1, { vertexColors: true });
-  if (cls === 'bark' || cls === 'leaf') seeThrough(m);
+  if (cls === 'bark' || cls === 'leaf' || cls === 'foliage' || cls === 'vein') seeThrough(m);
+  if (cls === 'vein') { const see = m.onBeforeCompile; m.onBeforeCompile = s => { see(s); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor * 1.5;'); }; m.customProgramCacheKey = () => 'vein'; }
+  if (cls === 'foliage') { const see = m.onBeforeCompile; m.onBeforeCompile = s => { see(s); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal);'); }; m.customProgramCacheKey = () => 'leafcard'; } // both sides of a leaf catch the same light
   m.userData.shared = true; mats.set(cls, m); return m;
 }
 // Texture coordinates by the way each face points, in metres, so nothing is ever stretched.
@@ -50,7 +67,7 @@ function boxUV(g, k) {
 function meshes(bag, parent) {
   for (const [cls, g] of bag.bake()) {
     if (!KEEP_UV.has(cls)) boxUV(g, UVS[cls] || 0.5);
-    const m = new THREE.Mesh(g, sceneMat(cls)); const solid = cls !== 'halo' && cls !== 'lit' && cls !== 'pane' && cls !== 'plasma'; m.castShadow = m.receiveShadow = solid; if (cls === 'halo') m.renderOrder = 4; parent.add(m);
+    const m = new THREE.Mesh(g, sceneMat(cls)); const solid = cls !== 'halo' && cls !== 'lit' && cls !== 'pane' && cls !== 'plasma'; m.castShadow = m.receiveShadow = solid; if (cls === 'foliage' || cls === 'vein') m.castShadow = false; if (cls === 'halo') m.renderOrder = 4; parent.add(m);
   }
 }
 

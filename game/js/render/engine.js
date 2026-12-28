@@ -147,7 +147,7 @@ export function initEngine(canvas, quality) {
   E.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType })); E.composer.setPixelRatio(r.getPixelRatio());
   if (lowfx) E.composer.addPass(new RenderPass(E.scene, E.camera));
   else { E.noir = new NoirPass(high ? 4 : 2); E.noir.material.defines = { STEPS: high ? 24 : 14, REFLECT: 1 }; E.composer.addPass(E.noir); }
-  if (high) { E.ao = new GTAOPass(E.scene, E.camera, 512, 512); E.ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.1 }); E.ao.blendIntensity = 0.85; const cache = E.ao._visibilityCache; E.ao.overrideVisibility = () => E.scene.traverse(o => { cache.set(o, o.visible); if (o.isPoints || o.isLine || o.isSprite || o.material?.transparent || o.material?.depthWrite === false) o.visible = false; }); // smoke, signs and glows cast no contact shadow
+  if (high) { E.ao = new GTAOPass(E.scene, E.camera, 512, 512); E.ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.1 }); E.ao.blendIntensity = 0.85; const cache = E.ao._visibilityCache; E.ao.overrideVisibility = () => E.scene.traverse(o => { cache.set(o, o.visible); if (o.isPoints || o.isLine || o.isSprite || o.material?.transparent || o.material?.depthWrite === false || o.material?.alphaTest > 0) o.visible = false; }); // smoke, signs and glows cast no contact shadow
   E.composer.addPass(E.ao); }
   E.bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.42, 0.7, 0.92);
   if (!lowfx) E.composer.addPass(E.bloom);
