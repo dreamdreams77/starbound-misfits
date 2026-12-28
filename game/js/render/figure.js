@@ -64,12 +64,12 @@ function put(bag, parent, s, ink = true) {
 // ---------- faces ----------
 const FACES = { sirius: '#b08b6e', algol: '#ae886d', capella: '#a36e52', skull: '#8a7b65',
   // painted from the owner's portraits of each character; loaded the first time that character is built
-  eta: '#ae876f', polaris: '#c29a84', zuben: '#c49a82', fomalhaut: '#c79e89', mira: '#caa990', adhara: '#c7a289', maia: '#c48c80', vela: '#a8784f', antares: '#b8705a', rigel: '#bd8058', achernar: '#b98d6c', keeper: '#a3755f', mirfak: '#c99f86' };
+  eta: '#ae876f', polaris: '#c29a84', zuben: '#c49a82', fomalhaut: '#c79e89', mira: '#caa990', adhara: '#c7a289', maia: '#c48c80', vela: '#a8784f', antares: '#b8705a', rigel: '#bd8058', achernar: '#b98d6c', keeper: '#a3755f', mirfak: '#c99f86', vindemia: '#d8aa8a' };
 const CORE_FACES = ['sirius', 'algol', 'capella', 'skull'];
 const faceTex = {};
 function face(k) { if (!faceTex[k]) { faceTex[k] = new THREE.TextureLoader().load(`assets/faces/${k}.jpg`, () => { faceTex[k].ok = true; for (const f of faceTex[k].wait || []) f(); faceTex[k].wait = null; }); faceTex[k].colorSpace = THREE.SRGBColorSpace; faceTex[k].anisotropy = 8; } return faceTex[k]; }
 export function preloadFaces() { return Promise.all(CORE_FACES.map(k => new Promise(r => { const t = face(k); const t0 = performance.now(); const w = () => t.image?.complete || performance.now() - t0 > 6000 ? r() : setTimeout(w, 40); w(); }))); }
-const WOMEN = new Set(['Capella', 'Mrs Gacrux', 'Mira', 'Junior archivist', 'Vela', 'Mother Adhara', 'Chairwoman Alnitak', 'Eta Carinae', 'Maia of the Seven', 'Unfiled Librarian', 'Shop steward Nashira']);
+const WOMEN = new Set(['Capella', 'Mrs Gacrux', 'Mira', 'Junior archivist', 'Vela', 'Mother Adhara', 'Chairwoman Alnitak', 'Eta Carinae', 'Maia of the Seven', 'Unfiled Librarian', 'Shop steward Nashira', 'Vindemiatrix']);
 
 const HW = 0.079, HH = 0.124;
 // The sculpted head: skull, brow, sockets, nose, cheekbones, lips and chin pushed out of an ellipsoid.
@@ -209,6 +209,9 @@ export function humanoid(o) {
       const pm = xf(-0.165 * wx, -0.075, 0.05, 0, -0.9, 0.04); T.add('leather', slab(0.12, 0.17, 0.045), 0x6a3e22, pm); T.add('leather', slab(0.125, 0.03, 0.055), 0x4a2a16, pm.clone().multiply(xf(0, 0.0, 0.0))); for (let i = 0; i < 3; i++) { const w = pm.clone().multiply(xf((i - 1) * 0.036, 0.09 + i * 0.012, 0.004)); T.add('metal', slab(0.011, 0.12, 0.007), 0x8a8a84, w); T.add('metal', new THREE.TorusGeometry(0.013, 0.005, 5, 10, 4.6), 0x9a9a92, w.clone().multiply(xf(0, 0.066, 0, 0, 0, 2.4))); } T.add('glow', new THREE.OctahedronGeometry(0.012), glowCol(0x6ff3ff, 1.6), pm.clone().multiply(xf(0.036, 0.075, 0.03))); }
   }
   if (o.glow && !['Sirius'].includes(o.name)) for (let i = 0; i < 5; i++) T.add('glow', new THREE.OctahedronGeometry(0.0065 + (i % 2) * 0.003), glowCol(o.glow, 1.7), xf((-0.11 + (i % 3) * 0.018) * wx, 0.3 + i * 0.034, front(0.1 * wx, 0.32 + i * 0.03, 0.022).z));
+  if (o.pouches) for (const [x, z, a, book] of [[-0.15, 0.085, -0.7, 0], [0.15, 0.085, 0.7, 1], [-0.13, -0.1, -2.5, 0], [0.13, -0.1, 2.5, 0]]) { // satchels on the belt, one with a book in it
+    const m = xf(x * wx, 0.01, z, 0, a); T.add('leather', slab(0.085, 0.105, 0.045), 0x6a4024, m); T.add('leather', slab(0.09, 0.05, 0.052), 0x7c4e2e, m.clone().multiply(xf(0, 0.032, 0))); T.add('leather', slab(0.014, 0.07, 0.056), 0x4a2a16, m.clone().multiply(xf(0, 0.012, 0))); T.add('metal', slab(0.018, 0.014, 0.06), BRASS, m.clone().multiply(xf(0, -0.012, 0))); if (book) { T.add('cloth', slab(0.07, 0.08, 0.03), 0xd8ccac, m.clone().multiply(xf(0.004, 0.06, 0))); T.add('leather', slab(0.074, 0.084, 0.006), 0x5a3626, m.clone().multiply(xf(0.004, 0.06, 0.017))); }
+  }
   if (o.backTube) { // Vela's map tube, slung across the back on a strap
     T.add('leather', tube(0.05, 0.05, 0.64, 14), o.backTube, xf(0.02, 0.33, -0.15, 0, 0, 0.62)); for (const e of [-1, 1]) T.add('metal', tube(0.056, 0.056, 0.04, 14), BRASS, xf(0.02 - e * Math.sin(0.62) * 0.3, 0.33 + e * Math.cos(0.62) * 0.3, -0.15, 0, 0, 0.62));
     T.add('leather', slab(0.034, 0.62, 0.01), 0x4a2e1c, xf(0, 0.32, front(0, 0.32, 0.026).z, 0, 0, -0.62));
@@ -231,10 +234,14 @@ export function humanoid(o) {
   const hairCol = new THREE.Color(o.hair ?? (o.skull ? 0x2a2622 : 0x241b15));
   if (o.hat === 'hood' && !o.beak && !o.skull) hb.add('cloth', hairGeo(0.6, -0.1, -0.6, 0.01), hairCol);
   if (o.hat !== 'hood' && !o.beak && (o.hair || !o.skull)) {
-    const under = o.hat && o.hat !== 'visor' && !(o.hat === 'goggles' && o.goggleCap === false); hb.add('cloth', o.bob ? hairGeo(0.6, -0.5, -0.62, 0.09) : hairGeo(under ? 0.95 : fem ? 0.62 : 0.78, fem ? -0.25 : -0.14, fem ? -0.75 : -0.6, under ? -0.005 : 0.05), hairCol, null, (x, y, z) => 0.8 + 0.5 * Math.max(0, Math.sin(x * 330 + z * 90)) * smooth(0.02, 0.1, y));
+    const under = o.hat && o.hat !== 'visor' && !(o.hat === 'goggles' && o.goggleCap === false); hb.add('cloth', o.bob ? hairGeo(0.6, -0.5, -0.62, 0.09) : hairGeo(under ? 0.95 : fem ? 0.62 : 0.78, fem ? -0.25 : -0.14, fem ? -0.75 : -0.6, under ? -0.005 : 0.05), hairCol, null, (x, y, z) => (0.8 + 0.5 * Math.max(0, Math.sin(x * 330 + z * 90)) * smooth(0.02, 0.1, y)) * (o.braid ? 1 + 0.9 * smooth(0.035, 0.075, z) * smooth(0.006, 0.02, Math.abs(x)) : 1));
     if (!fem && !under) hb.add('cloth', sheet((u, v) => { const q = (u - .5) * 2, x = q * 0.071, c = Math.sqrt(1 - q * q * 0.72); return V(x * (1 - v * 0.1), 0.079 + 0.057 * c * Math.sin(Math.min(1, v * 1.7 + 0.12) * Math.PI / 2) - 0.03 * v * v + 0.0018 * Math.sin(u * 44), (0.083 * c) - v * 0.11 + 0.004 * Math.sin(u * 5)); }, seg(30), 8, 0.02), hairCol, null, (x, y, z) => 0.75 + 0.9 * Math.max(0, Math.sin(x * 420 + z * 30)) ** 3);
     if (fem && !o.bob) for (const sx of [-1, 1]) for (let i = 0; i < 2; i++) hb.add('cloth', sheet((u, v) => { const w = 0.012 * (1 - v * 0.8), z = 0.05 - i * 0.03; const uu = (u - .5) * w; return V(sx * (0.074 + 0.006 * Math.sin(v * 5 + i)) , 0.055 - v * (0.13 + i * 0.03), z + (sx > 0 ? -uu : uu) + 0.008 * Math.sin(v * 6 + i)); }, 2, 7, 0.005), hairCol);
-    if (o.bun) { hb.add('cloth', loftSphere(16, 12, (x, y, z, a) => V(x * 0.05 * (1 + .05 * Math.sin(a * 7 + y * 6)), y * 0.045, z * 0.042)), hairCol, xf(0, -0.03, -0.125)); }
+    if (o.braid) { // one long plait down the back, tied off at the end, with pale strands swept back from the brow
+      const hang = i => V(0, -0.045 - i * 0.031, -0.112 - 0.05 * Math.sin(Math.min(1, i / 5) * Math.PI / 2)); for (let i = 0; i < 10; i++) { const q = hang(i), k = 1 - i * 0.045; for (const sx of [-1, 1]) hb.add('cloth', sphere(1, 10, 7), hairCol.clone().multiplyScalar(i % 2 === (sx > 0 ? 1 : 0) ? 1.15 : 0.8), xf(q.x + sx * 0.015 * k, q.y - (sx > 0 ? 0.012 : 0), q.z, 0, 0, sx * 0.6, 0.024 * k, 0.026 * k, 0.022 * k)); }
+      const e = hang(10); hb.add('leather', tube(0.012, 0.012, 0.02, 10), 0x5a3a22, xf(0, e.y + 0.012, e.z)); hb.add('cloth', tube(0.012, 0.002, 0.07, 8), hairCol, xf(0, e.y - 0.03, e.z));
+    }
+    else if (o.bun) { hb.add('cloth', loftSphere(16, 12, (x, y, z, a) => V(x * 0.05 * (1 + .05 * Math.sin(a * 7 + y * 6)), y * 0.045, z * 0.042)), hairCol, xf(0, -0.03, -0.125)); }
     else if (fem && o.bob) { /* the bob is all in the cap above, so nothing stands away from the head */ }
     else if (fem) hb.add('cloth', sheet((u, v) => { const a = Math.PI + (u - .5) * 2.7, r = 0.088 + 0.02 * v; return V(Math.sin(a) * r, 0.04 - v * 0.19, Math.cos(a) * r * 1.1 + 0.005 * Math.sin(u * 22)); }, seg(18), 7, 0.02), hairCol, null, x => 0.8 + 0.4 * Math.max(0, Math.sin(x * 300)));
   }

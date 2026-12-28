@@ -5,30 +5,40 @@
 
 export const AREAS6 = {
   deleted_library: {
-    name: 'The Deleted Library', chapter: 6, district: 'The Deleted Library', music: 'library', fog: { color: 0x2a1c10, density: 0.014 }, ambient: 0.95, key: 0.6, keyColor: 0xffd8a0,
-    sky: { top: 0x1a120a, bottom: 0x0a0604 }, stars: false, hole: null,
+    name: 'The Deleted Library', chapter: 6, district: 'The Deleted Library', music: 'library', fog: { color: 0x2c2d28, density: 0.013 }, ambient: 1.05, key: 0.4, keyColor: 0xe8e0c8,
+    sky: { top: 0x12120e, bottom: 0x080806 }, stars: false, hole: null, dress: false,
     spawns: { start: { x: 0, z: 22, rot: Math.PI }, bench: { x: -8, z: 18, rot: Math.PI }, fromPast: { x: -18, z: 0, rot: Math.PI / 2 }, reading: { x: 0, z: -4, rot: Math.PI } },
     props: [
-      { t: 'floor', x: 0, z: 0, w: 56, d: 54, mat: 'deco', tile: 6 },
-      { t: 'wall', x: 0, z: -27.3, w: 56, d: 0.6, hgt: 14, mat: 'brick' }, { t: 'wall', x: -28.3, z: 0, w: 0.6, d: 54, hgt: 14, mat: 'brick' }, { t: 'wall', x: 28.3, z: 0, w: 0.6, d: 54, hgt: 14, mat: 'brick' },
-      { t: 'wall', x: -16, z: 27.3, w: 24, d: 0.6, hgt: 14, mat: 'brick' }, { t: 'wall', x: 16, z: 27.3, w: 24, d: 0.6, hgt: 14, mat: 'brick' },
+      { t: 'floor', x: 0, z: 0, w: 56, d: 54, mat: 'flagstone', tile: 6.4 },
+      ...[[0, -27.3, 56, 0.6], [-28.3, 0, 0.6, 54], [28.3, 0, 0.6, 54], [-16, 27.3, 24, 0.6], [16, 27.3, 24, 0.6]].map(([x, z, w, d]) => ({ t: 'wall', x, z, w, d, hgt: 19, mat: 'ashlar', plain: true, tile: 5 })),
+      { t: 'wall', x: 0, z: 27.3, w: 8, d: 0.6, y: 8, hgt: 11, mat: 'ashlar', plain: true, tile: 5, solid: false },
+      // the nave: vaults on paired columns, galleries either side, three tall windows at the far end
+      { t: 'stonevault', x: 0, z: 1, w: 23, y: 10.5, rise: 7.4, n: 6, bay: 8 }, { t: 'aisleceiling', x: -19.8, z: 0, y: 18.4, w: 16.6, d: 54 }, { t: 'aisleceiling', x: 19.8, z: 0, y: 18.4, w: 16.6, d: 54 },
+      ...[-23, -15, -7, 1, 9, 17, 25].flatMap(z => [-11.5, 11.5].map(x => ({ t: 'paircolumn', x, z, h: 10.5 }))),
+      { t: 'gallery', x: -12.6, z: 1, y: 7.5, n: 6, d: 4.6, side: 1 }, { t: 'gallery', x: 12.6, z: 1, y: 7.5, n: 6, d: 4.6, side: -1, gaps: 0.2 },
+      { t: 'tallwindow', x: 0, z: -26.9, y: 8.6, w: 3.6, h: 8 }, { t: 'tallwindow', x: -5.4, z: -26.9, y: 8.6, w: 2.4, h: 6 }, { t: 'tallwindow', x: 5.4, z: -26.9, y: 8.6, w: 2.4, h: 6 },
+      ...[-19, -11, -3, 5, 13, 21].flatMap(z => [{ t: 'tallwindow', x: -27.9, z, y: 11, w: 2.6, h: 5.6, rot: Math.PI / 2, glow: 0.5 }, { t: 'tallwindow', x: 27.9, z, y: 11, w: 2.6, h: 5.6, rot: -Math.PI / 2, glow: 0.5 }]),
+      { t: 'halldoor', x: 0, z: -26.8 },
       // stacks
-      { t: 'bookshelf', x: -20, z: 14, w: 10, h: 7, rot: 0 }, { t: 'bookshelf', x: 20, z: 14, w: 10, h: 7, rot: 0 },
-      { t: 'bookshelf', x: -20, z: 8, w: 10, h: 7, rot: 0, gaps: 0.4 }, { t: 'bookshelf', x: 20, z: 8, w: 10, h: 7, rot: 0, gaps: 0.4 },
-      { t: 'bookshelf', x: -24, z: -12, w: 8, h: 8, rot: Math.PI / 2 }, { t: 'bookshelf', x: 24, z: -12, w: 8, h: 8, rot: Math.PI / 2 },
-      { t: 'bookshelf', x: -12, z: -22, w: 10, h: 9, rot: 0, gaps: 0.6 }, { t: 'bookshelf', x: 12, z: -22, w: 10, h: 9, rot: 0, gaps: 0.6 },
+      { t: 'bookshelf', x: -20, z: 14, w: 10, h: 6.6, rot: 0 }, { t: 'bookshelf', x: 20, z: 14, w: 10, h: 6.6, rot: 0 },
+      { t: 'bookshelf', x: -20, z: 8, w: 10, h: 6.6, rot: 0, gaps: 0.4 }, { t: 'bookshelf', x: 20, z: 8, w: 10, h: 6.6, rot: 0, gaps: 0.4 },
+      { t: 'bookshelf', x: -24, z: -12, w: 8, h: 8, rot: Math.PI / 2 }, { t: 'bookshelf', x: 24, z: -12, w: 8, h: 8, rot: -Math.PI / 2 },
+      { t: 'bookshelf', x: -6.6, z: -26.4, w: 8, h: 6, rot: 0, gaps: 0.5 }, { t: 'bookshelf', x: 6.6, z: -26.4, w: 8, h: 6, rot: 0, gaps: 0.5 },
+      ...[-19, -11].flatMap(z => [{ t: 'bookshelf', x: -14.8, z, w: 5.6, h: 6.4, rot: Math.PI / 2 }, { t: 'bookshelf', x: 14.8, z, w: 5.6, h: 6.4, rot: -Math.PI / 2, gaps: 0.3 }]),
+      // rows of readers' desks, with nobody at them
+      ...[8.2, 11.8, 15.4, -17.6, -21.2].flatMap((z, i) => [-4.3, 4.3, -8.5, 8.5].map((x, k) => ({ t: 'readingdesk', x, z, w: 2.9, light: k < 2 && i < 4, dark: (i * 4 + k) % 7 === 5 }))),
       { t: 'forms', x: 0, z: 0, n: 30, spread: 40 },
       { t: 'desk', x: -8, z: 4, w: 3, d: 1.4, lamp: true }, { t: 'desk', x: 8, z: 4, w: 3, d: 1.4, lamp: true },
       { t: 'shelf', x: -14, z: 21.2, rot: Math.PI }, { t: 'crate', x: 12, z: 22, s: 0.8 }, { t: 'crate', x: 12.9, z: 22.2, s: 0.5 }, { t: 'stone', x: 15.2, z: 1, w: 0.7, hgt: 1.1, d: 0.7, mat: 'deco' },
       { t: 'sign', text: 'NIGHT RETURNS', x: 17, z: 26.8, y: 2.4, s: 0.45, rot: Math.PI },
       { t: 'bench', x: -8, z: 19, rot: Math.PI, save: true },
       // the Reading Room: three Fixed Point seals
-      { t: 'floor', x: 0, z: -8, w: 20, d: 14, mat: 'marble', tile: 4, th: 0.2 },
+      { t: 'floor', x: 0, z: -8, w: 20, d: 14, mat: 'marble', tile: 5, th: 0.2 },
       { t: 'seal', x: -6, z: -10 }, { t: 'seal', x: 6, z: -10 }, { t: 'seal', x: 0, z: -3 },
       { t: 'sign', text: 'READING ROOM · SILENCE · NOTHING HERE MAY BE REWOUND', x: 0, z: -15, y: 6, s: 0.7 },
       { t: 'sign', text: 'THE DELETED LIBRARY · EVERYTHING REMOVED · NOTHING RETURNED', x: 0, z: 26.6, y: 7, s: 0.8 },
       { t: 'desk', x: -18, z: -4, w: 2.4, d: 1.2, lamp: true }, { t: 'oldlight', x: -20, z: 0, color: 0xffd8a0 },
-      { t: 'lamp', x: -4, z: 12, h: 5, i: 9 }, { t: 'lamp', x: 4, z: 12, h: 5, i: 9 }, { t: 'lamp', x: 0, z: -14, h: 5, color: 'cyan', i: 9 },
+      { t: 'light', x: 0, z: -9, y: 8, color: 0xc8d4cc, i: 70, dist: 26 }, { t: 'light', x: 0, z: 7, y: 9, color: 0xd8d4c0, i: 80, dist: 26 }, { t: 'light', x: 0, z: 20, y: 8, color: 0xe4dcc4, i: 60, dist: 22 }, { t: 'light', x: 0, z: -22, y: 11, color: 0xb8ccc8, i: 90, dist: 24 }, { t: 'light', x: -20, z: 11, y: 5, color: 0xffc890, i: 14, dist: 12 }, { t: 'light', x: 20, z: 11, y: 5, color: 0xffc890, i: 14, dist: 12 },
       { t: 'rails', x1: -10, z1: 30, x2: 10, z2: 30, y: 0 },
     ],
   },
@@ -52,6 +62,7 @@ export const PLACES6 = {
   deleted_library: {
     npcs: [
       { id: 'zaniah', model: 'librarian', x: 8, z: 5.2, rot: Math.PI, dlg: 'l_zaniah', label: 'Unfiled Librarian Zaniah' },
+      { id: 'vindemia', model: 'vindemia', x: 4.4, z: 19.4, rot: -0.7, dlg: 'l_vindemia', label: 'Vindemiatrix (returns)' },
       { id: 'antares_l', model: 'antares', x: 8, z: 3.4, rot: Math.PI, dlg: 'l_antares', label: 'Antares', sit: true, if: 'flag:l_back & !flag:antares_joined' },
     ],
     items: [
@@ -138,6 +149,22 @@ export const DLG6 = {
     { if: '!flag:l_polaris_done', s: 'zaniah', t: 'Do shout if you need anything. ~Not out loud.' },
     { if: 'flag:l_catalogued & !ev:ev_draft', s: 'zaniah', t: 'The Drafting Room? It\'s still there, three hundred and thirty-nine years ago. Old light, west wall. Mind the man at the desk. He doesn\'t like to be interrupted, and he never is.' },
     { if: 'flag:l_fracture & !flag:l_polaris_done', s: 'zaniah', t: 'Somebody\'s rung the reading room bell. Nobody rings the reading room bell. I think you may be about to receive a visitor.' },
+  ],
+  l_vindemia: [
+    { if: 'flag:l_polaris_done & flag:l_met_vin', s: 'vindemia', t: 'You want Retrograde. If you see a train timetable there, leave it where it is. ~He might still be using it.', end: true },
+    { if: 'flag:l_met_vin', s: 'vindemia', t: 'Still overdue. ~I\'ve stopped adding it up.', end: true },
+    { s: 'vindemia', t: 'Vindemiatrix. Returns. When a book\'s late I go round to the house and ask for it.' },
+    { s: 'capella', t: 'What if they\'ve died?' },
+    { s: 'vindemia', t: 'That\'s usually why it\'s late.' },
+    { s: 'capella', t: 'So what do you do?' },
+    { s: 'vindemia', t: 'I sit with them until they\'ve finished the chapter. ~Some of them read very slowly.' },
+    { s: 'n', t: 'There is one card left on Vindemiatrix\'s list. It has been folded and unfolded so often that it has come apart into four.' },
+    { s: 'vindemia', t: 'This one\'s a train timetable. A little lad took it out, three hundred and thirty-nine years ago. He only wanted it until his brother came.' },
+    { s: 'sirius', t: 'Did you go round?' },
+    { s: 'vindemia', t: 'Every year. I\'ve got the right address. ~There\'s nothing at it.' },
+    { s: 'algol', t: 'The fine is one memory a day. He was a child. He would have run out in a fortnight.' },
+    { s: 'vindemia', t: 'He did. I\'ve been paying it for him. ~I think I used to have a dog.' },
+    { s: 'n', t: 'Sirius has picked up one of the four pieces. He looks at it for a while, and then he puts it back with the others, the right way round.', fx: [['flag', 'l_met_vin']] },
   ],
   l_files: [
     { s: 'n', t: 'A shelf of box files: PERSONS, DELETED, PARTS OF. Everything ever taken out of anybody, in alphabetical order. ~It is a very long shelf.' },

@@ -26,7 +26,7 @@ Object.assign(SPEAKERS, {
   visitor: 'Visitor',
   albireo: 'Mr Albireo', first_clerk: 'First Clerk', achernar: 'First Clerk Achernar', mizar_s: 'Archivist Mizar', dubhe: 'Dubhe, Speaker of the Peerage', peer: 'A Peer',
   eta: 'Eta Carinae', eta_y: 'Eta Carinae (younger)', clerk_o: 'Night clerk Achird', achird_y: 'Night clerk Achird (young)', sadachbia: 'Clerk of Works Sadachbia', antares_l: 'Antares',
-  shade1: 'A life that didn\'t happen', shade2: 'A life that didn\'t happen', shade3: 'A life that didn\'t happen', pruner_chief: 'Head Pruner Wasat', zaniah: 'Librarian Zaniah',
+  shade1: 'A life that didn\'t happen', shade2: 'A life that didn\'t happen', shade3: 'A life that didn\'t happen', pruner_chief: 'Head Pruner Wasat', zaniah: 'Librarian Zaniah', vindemia: 'Vindemiatrix',
   polaris: 'Commissioner Polaris', polaris_y: 'A man in a naval greatcoat', keeper: 'Alphard, the Lighthouse Keeper', keeper_npc: 'The Lighthouse Keeper', lt1: 'Lighterman', lt2: 'Lighterman',
   sweeper: 'Woman with a broom', striker_s: 'Picket', electra: 'Concierge Electra', taygeta: 'Taygeta', guest1: 'Guest', guest2: 'Guest', guest3: 'Guest', maia: 'Maia', gomeisa: 'Gomeisa',
 });

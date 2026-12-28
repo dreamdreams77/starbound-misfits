@@ -75,6 +75,10 @@ const KINDS = {
       set(i, c[0], c[1], c[2], joint ? 0 : 0.4 + bev * 0.35 + n * 0.2, 0.82 + gr * 0.12);
     }
   },
+  flagstone: ({ N, set }) => { // worn pale slabs, four to a side
+    for (let i = 0; i < N * N; i++) { const x = i % N / N, y = ((i / N) | 0) / N, gx = (x * 4) % 1, gy = (y * 4) % 1, id = (x * 4 | 0) * 5 + (y * 4 | 0) * 11, e = Math.min(gx, 1 - gx, gy, 1 - gy), joint = e < 0.014, n = fbm(x * 9, y * 9, 4, 9), wear = fbm(x * 3 + 2, y * 3, 3, 3), gr = vnoise(x * 150, y * 150, 150);
+      const v = (0.42 + vnoise(id * 1.7, 2.1) * 0.1) * (0.78 + n * 0.36) * (0.94 + gr * 0.1) * (joint ? 0.4 : 1); set(i, v, v * 0.965, v * 0.89, joint ? 0 : 0.6 + n * 0.15 + clamp01((e - 0.014) * 30) * 0.2, joint ? 0.9 : 0.34 + wear * 0.4); }
+  },
   wet: ({ N, set }) => KINDS.concrete({ N, set: (i, r, g, b, h, ro) => set(i, r * 0.8, g * 0.82, b * 0.86, h, ro * 0.45) }),
   marble: ({ N, set }) => { // Art Deco slate tiles with brass chevron inlay, polished
     for (let i = 0; i < N * N; i++) {

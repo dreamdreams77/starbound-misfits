@@ -165,6 +165,7 @@ export const DLG7 = {
   ],
   r_fourteen: [
     { if: 'flag:r_house & flag:r_knows', s: 'n', t: 'The small bed is turned down. On the pillow there is a timetable for Deneb, with every Sunday underlined.' },
+    { if: 'flag:r_house & flag:r_knows & flag:l_met_vin', s: 'n', t: 'There is a library stamp inside the cover. ~Nobody says how late it is.' },
     { if: 'flag:r_house & flag:r_knows', s: 'n', t: 'Sirius sits on the other bed. It creaks where he expects it to.', end: true },
     { if: 'flag:r_house', s: 'n', t: 'Two beds, one small. Nobody has touched anything.', end: true },
     { s: 'n', t: 'Number fourteen, Brine Street. The door is open. Two beds, one small. A window with a lighthouse in it.' },
