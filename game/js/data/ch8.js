@@ -6,7 +6,7 @@ export const AREAS8 = {
   pleiades_resort: {
     name: 'The Pleiades Resort', chapter: 8, district: 'The Pleiades Resort', music: 'resort', fog: { color: 0xc8b0c0, density: 0.007 }, ambient: 0.62, key: 0.55, keyColor: 0xfff0f0,
     sky: { top: 0x9ac8f0, bottom: 0xf8e0e8 }, stars: false, hole: null, weather: 'petals',
-    spawns: { start: { x: -24, z: 16, rot: Math.PI * 0.75 }, bench: { x: -18, z: 12, rot: Math.PI }, spa: { x: 14, z: -6, rot: Math.PI } },
+    spawns: { start: { x: -24, z: 16, rot: Math.PI * 0.75 }, bench: { x: -18, z: 12, rot: Math.PI }, spa: { x: 14, z: -6, rot: Math.PI }, fromBaths: { x: -5, z: -15.6, rot: 0 } },
     onLoad({ S }) { for (const who of ['mirfak', 'capella']) if (S.flag('left_' + who) && S.grudgeScore(who, 'sirius') >= 0 && !S.flag('can_return_' + who)) S.setFlag('can_return_' + who, true, 'grudge'); },
     props: [
       { t: 'floor', x: 0, z: 0, w: 66, d: 50, mat: 'tile', tile: 10 },
@@ -25,6 +25,27 @@ export const AREAS8 = {
       { t: 'stone', x: -8, z: 15, w: 0.6, hgt: 1.1, d: 0.6, mat: 'marble' }, { t: 'stone', x: -22.2, z: 8.6, w: 0.5, hgt: 1.5, d: 1, mat: 'marble' }, { t: 'desk', x: 23, z: 1.2, w: 2.6, d: 1 },
       { t: 'sign', text: 'DAY TRIPS', x: -8.6, z: 18.8, y: 2.2, s: 0.5 }, { t: 'sign', text: 'POOL RULES', x: 15.4, z: 6.4, y: 2, s: 0.45 }, { t: 'sign', text: 'TROUBLES', x: 23, z: 0.4, y: 2.6, s: 0.5 },
       { t: 'lamp', x: -4, z: 12, h: 4, i: 6 }, { t: 'lamp', x: 12, z: 2, h: 4, i: 6 },
+      { t: 'bathdoor', x: -5, z: -19 }, { t: 'sign', text: 'STAFF AND SEVENTH SISTERS ONLY', x: -5, z: -18.5, y: 4, s: 0.36 },
+    ],
+  },
+  pleiades_baths: {
+    name: 'The Pleiades: the Old Baths', chapter: 8, district: 'The Pleiades Resort', music: 'hospice', fog: { color: 0x26343a, density: 0.012 }, ambient: 1.7, key: 0.6, keyColor: 0xd0dce0,
+    sky: { top: 0x10181c, bottom: 0x0a0e10 }, stars: false, hole: null, dress: false, wet: 0.35,
+    spawns: { start: { x: 0, z: 15, rot: Math.PI } },
+    props: [
+      { t: 'floor', x: 0, z: 1, w: 27, d: 34, mat: 'flagstone', tile: 5 },
+      ...[[0, -16.3, 27, 0.6], [0, 18.3, 27, 0.6], [-13.7, 1, 0.6, 35], [13.7, 1, 0.6, 35]].map(([x, z, w, d]) => ({ t: 'wall', x, z, w, d, hgt: 13, mat: 'ashlar', plain: true, tile: 5 })),
+      // two steps up to the side aisles
+      ...[-1, 1].flatMap(s => [{ t: 'floor', x: s * 10.2, z: 1, w: 6.6, d: 34, h: 0.18, th: 0.18, mat: 'ashlar', tile: 4 }, { t: 'floor', x: s * 10.4, z: 1, w: 6.2, d: 34, h: 0.36, th: 0.18, mat: 'ashlar', tile: 4 }, { t: 'floor', x: s * 10.6, z: 1, w: 5.8, d: 34, h: 0.54, th: 0.18, mat: 'flagstone', tile: 5 }]),
+      { t: 'stonevault', x: 0, z: 1, w: 16, y: 7, rise: 5, n: 4, bay: 8.5 }, { t: 'stonevault', x: -10.75, z: 1, w: 5.5, y: 7, rise: 5, n: 4, bay: 8.5 }, { t: 'stonevault', x: 10.75, z: 1, w: 5.5, y: 7, rise: 5, n: 4, bay: 8.5 },
+      ...[-15.4, -7.5, 1, 9.5, 17.4].flatMap(z => [-8, 8].map(x => ({ t: 'bathcolumn', x, z, h: 7 }))),
+      { t: 'starpool', x: 0, z: -3.2, w: 10, d: 15, hall: [8, -16, 1], lamps: [[-4.6, 2.4, -15.3], [4.6, 2.4, -15.3], [-10.7, 2.9, -15.3], [10.7, 2.9, -15.3], [-13, 2.9, 4], [13, 2.9, 4]] },
+      { t: 'starchart', x: 0, z: -16 },
+      { t: 'lampniche', x: -4.6, z: -16 }, { t: 'lampniche', x: 4.6, z: -16 }, { t: 'lampniche', x: -10.7, z: -16, y: 0.54 }, { t: 'lampniche', x: 10.7, z: -16, y: 0.54 },
+      { t: 'lampniche', x: -13.4, z: 4, y: 0.54, rot: Math.PI / 2 }, { t: 'lampniche', x: 13.4, z: 4, y: 0.54, rot: -Math.PI / 2 },
+      { t: 'bathshelf', x: 13, z: -5, y: 0.54, rot: -Math.PI / 2 }, { t: 'bathshelf', x: 13, z: -2.2, y: 0.54, rot: -Math.PI / 2, boxes: true }, { t: 'mopbucket', x: 12.2, z: 9.5, y: 0.54, rot: -Math.PI / 2 }, { t: 'painttap', x: -13.4, z: -6.6, y: 0.54, rot: Math.PI / 2 },
+      { t: 'stone', x: -4.4, z: 14.4, w: 0.7, hgt: 1.3, d: 0.4, mat: 'marble' }, { t: 'halldoor', x: 0, z: 17.8, rot: Math.PI },
+      { t: 'sign', text: 'PLEASE SHOWER BEFORE FORGETTING', x: 0, z: 17.6, y: 6.6, s: 0.5, rot: Math.PI },
     ],
   },
 };
@@ -54,11 +75,25 @@ export const PLACES8 = {
       { id: 'brochure', x: 0, z: 12, r: 1.8, label: 'Resort brochure', text: '"The Pleiades: where yesterday is somebody else\'s problem." Under the gloss, in very small type: "A Peerage of the Fixed Stars clean-alibi facility. Residents relocated under the Unremembering Act."' },
       { id: 'star_cache_p', x: 28, z: 20, r: 1.8, label: 'A towel cupboard with a false back', if: 'party:gomeisa & !flag:cache_p', give: 'star_shard', n: 1, flag: 'cache_p', also: [['salts', 1]] },
     ],
-    exits: [],
+    exits: [{ x: -5, z: -18.5, w: 1.8, d: 0.9, to: 'pleiades_baths', spawn: 'start', label: 'The Old Baths' }],
     triggers: [
       { id: 'pl_arrive_t', x: -24, z: 16, r: 30, once: true, if: '!flag:pl_arrived', scene: 'pl_arrive', fx: [['flag', 'pl_arrived']] },
       { id: 'pl_maia_t', x: 14, z: -6, r: 5, once: true, if: 'flag:pl_arrived & !flag:pl_maia_done', scene: 'pl_maia_pre' },
     ],
+  },
+  pleiades_baths: {
+    npcs: [{ id: 'merope', model: 'merope', x: 6.7, z: 7.4, rot: -2.2, dlg: 'pb_merope', label: 'A woman with a mop' }],
+    items: [
+      { id: 'pb_pool', x: 0, z: 10.8, r: 1.7, label: 'The pool', scene: 'pb_pool' },
+      { id: 'pb_rules', x: -4.4, z: 13.6, r: 1.6, label: 'Bath house rules', text: 'BATH HOUSE RULES. Please shower before forgetting. No outdoor shoes. If you come out as somebody else, ~please use their locker.' },
+      { id: 'pb_lion', x: 0, z: -13.4, r: 1.7, label: 'Stone lion', text: 'A stone lion with water running out of its mouth. There is a card: DRINKING WATER. ~Underneath, in pencil: "Whose?"' },
+      { id: 'pb_lamp', x: 11.6, z: 9, y: 0.54, r: 1.5, label: 'A lamp on the floor', text: 'There are six niches, and a lamp in each, one for every sister. ~There are seven sisters. The seventh lamp is on the floor behind the mop bucket. It is the only one that has been filled today.' },
+      { id: 'pb_rings', x: 12, z: -2.2, y: 0.54, r: 1.3, label: 'Lost property', scene: 'pb_rings' },
+      { id: 'pb_towels', x: 12, z: -5, y: 0.54, r: 1.3, label: 'Towels', if: '!flag:pb_towels', give: 'salts', n: 2, flag: 'pb_towels' },
+      { id: 'pb_tap', x: -12.2, z: -6.6, y: 0.54, r: 1.5, label: 'A red tap', scene: 'pb_tap' },
+    ],
+    exits: [{ x: 0, z: 16.9, w: 2.6, d: 0.9, to: 'pleiades_resort', spawn: 'fromBaths', label: 'Back up to the sun' }],
+    triggers: [{ id: 't_baths', x: 0, z: 14, r: 5, once: true, if: '!flag:pb_seen', scene: 'pb_enter', fx: [['flag', 'pb_seen']] }],
   },
 };
 
@@ -101,6 +136,7 @@ export const DLG8 = {
     { s: 'electra', t: 'My eldest sister, Maia. She\'s in the Spa Pavilion. She\'s wonderful. She takes such good care of everyone. I can\'t remember a single bad thing about her. ~I\'ve got a note here saying I\'ve asked.' },
     { s: 'electra', t: 'Ooh, and you\'re Mr Sirius! Suite fourteen! You\'re three hundred and thirty-nine years late, but not to worry. ~We\'ve kept your towels warm.', fx: [['flag', 'pl_met_el']] },
     { s: 'electra', t: 'If you remember anything during your stay, just ring the bell by the bed. ~Somebody will come and sit with you until it stops.' },
+    { s: 'electra', t: 'And please don\'t use the old stone door at the back. There\'s nothing down there. ~It\'s got a lovely echo.' },
   ],
   pl_guest1: [
     { if: '!flag:saltmarch_restored', s: 'guest1', t: 'Isn\'t it lovely? I think I used to work somewhere wet. I can\'t think where. It doesn\'t matter. Nothing\'s wet here except the pools, and they\'re warm.' },
@@ -172,6 +208,45 @@ export const DLG8 = {
     { s: 'n', t: 'Suite nine, Brine Wing. WELCOME, MR ANTARES. One robe, one glass, one chair.' },
     { if: 'party:antares', s: 'antares', t: 'How very thorough of them.' },
     { if: 'party:antares', s: 'n', t: 'He goes and fetches a second chair from the balcony, and puts it at the table, and leaves.' },
+  ],
+  pb_enter: [
+    { s: 'n', t: 'A stone stair goes down under the deckchairs. Halfway along it the music stops, as if it hasn\'t been invited.' },
+    { s: 'n', t: 'It\'s a bath house, and it\'s a good thousand years older than the resort. They built the resort on top of it. ~Like a lid.' },
+    { s: 'algol', t: 'This isn\'t in the brochure.' },
+    { s: 'sirius', t: '~I like it already.' },
+  ],
+  pb_merope: [
+    { if: 'flag:pb_met', s: 'merope', t: 'The water\'s lovely. ~I\'m required to say that.', end: true },
+    { s: 'merope', t: 'Merope. Baths. There are seven sisters, and everybody only ever counts six. ~I do the cleaning.' },
+    { s: 'sirius', t: 'What is this place?' },
+    { s: 'merope', t: 'People used to come down here to remember. You got in, it all came back to you, you had a cry and a towel. ~Sundays were murder.' },
+    { s: 'merope', t: 'Then Maia had it plumbed in the other way round.' },
+    { s: 'algol', t: 'So this is where it goes. Everything she takes off them.' },
+    { s: 'merope', t: 'Comes down that pipe at night. I skim it at six.' },
+    { s: 'sirius', t: 'And after that?' },
+    { s: 'merope', t: 'Through the filter and up to the bar. ~It\'s what gives the squash its body.' },
+    { if: 'party:antares', s: 'antares', t: 'I\'ve just had a glass of that squash.' },
+    { if: 'party:antares', s: 'merope', t: 'What did it taste of?' },
+    { if: 'party:antares', s: 'antares', t: '~Somebody else\'s kitchen.' },
+    { s: 'sirius', t: 'Can it be put back?' },
+    { s: 'merope', t: 'There\'s a red tap. It says DO NOT TURN, and it\'s in my handwriting. ~So I must have had a reason.' },
+    { s: 'merope', t: 'You can\'t work down here three hundred years without getting splashed.', fx: [['flag', 'pb_met']] },
+  ],
+  pb_pool: [
+    { if: 'flag:pb_pool', s: 'n', t: 'Seven brass stars in the floor of the pool. Six have been polished. ~She always runs out of polish.', end: true },
+    { s: 'n', t: 'There are seven brass stars in the floor of the pool. Six of them have been polished.' },
+    { s: 'n', t: 'Sirius puts one finger in the water. ~It\'s a Tuesday. It\'s raining, and somebody is calling him in for his tea.' },
+    { s: 'n', t: 'He takes the finger out.' },
+    { s: 'algol', t: 'Anything?' },
+    { s: 'sirius', t: '~Cold.', fx: [['flag', 'pb_pool']] },
+  ],
+  pb_rings: [
+    { s: 'n', t: 'LOST PROPERTY. It\'s nearly all wedding rings, in egg boxes. The guests take them off before they get in the water.' },
+    { s: 'n', t: 'Every one has a paper tag on it with two names, in the same careful handwriting. ~Nobody has asked her to do that.' },
+  ],
+  pb_tap: [
+    { s: 'n', t: 'A red tap, painted shut. The brass plate says DO NOT TURN. ~Underneath, much smaller, it says YET.' },
+    { s: 'sirius', t: 'We\'ll want a word with the sister first.' },
   ],
   pl_return_mirfak: [
     { s: 'mirfak', t: 'Hello. I came on the slow train. Three changes. I kept thinking: they\'ll be at the Pleiades, and I know exactly how the Pleiades works, because I filed the requisitions for the deckchairs.' },

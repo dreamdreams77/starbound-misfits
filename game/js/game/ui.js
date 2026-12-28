@@ -507,7 +507,7 @@ function mapLine() {
     ['Kiln', ['kiln_yard', 'kiln_furnace', 'kiln_depot'], [], ''],
     ['The Meridian Observatory', ['meridian_observatory'], ['meridian_past'], 'The night of the Great Eruption'], ['The Coalsack Wood', ['coalsack_wood'], [], ''], ['The Deleted Library', ['deleted_library'], ['library_drafting'], 'The Drafting Room, 339 years ago'],
     [S.flag('visited_retrograde_saltmarch') ? 'Retrograde: Saltmarch' : S.item('saltmarch_map') ? 'Saltmarch (not in service)' : '???', ['retrograde_saltmarch'], [], S.item('saltmarch_map') ? 'On Vela\'s map, and on Thuban\'s return' : 'Act II'],
-    ['The Pleiades Resort', ['pleiades_resort'], [], 'Act II'], ['The Still City', [], [], 'Act III'],
+    ['The Pleiades Resort', ['pleiades_resort', 'pleiades_baths'], [], 'Act II'], ['The Still City', [], [], 'Act III'],
   ];
   let h = '<div style="position:relative;padding-left:26px;border-left:3px solid #6ff3ff55;margin-left:10px">';
   for (const [name, areas, past, note] of D) {

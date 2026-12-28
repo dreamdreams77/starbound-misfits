@@ -155,6 +155,14 @@ export const TANNOY = {
     'Please do not write in the books. They have started writing back.',
     'Would the reader screaming in the horror aisle please stop. You are in cookery.',
   ]],
+  pleiades_baths: ['A card by the towels', [
+    'The water is changed on Mondays. The water changes you the rest of the week.',
+    'Would the gentleman who left as a different gentleman please return the dressing gown.',
+    'Shallow end: what you had for breakfast. Deep end: please ask.',
+    'If you see a face in the water, wait and see if you do the same thing it does.',
+    'The steam is not calling your name. It is calling everybody\'s.',
+    'In the event of remembering, please leave by the nearest exit and do not stop for your belongings.',
+  ]],
   pleiades_resort: ['Good morning, campers', [
     'Aqua aerobics begins at ten. It also ended at ten. Wasn\'t it lovely.',
     'Would the owner of the crying in Chalet Six please collect it. It is upsetting the brochure.',
