@@ -9,17 +9,17 @@ const OAK = 0x8c6c52, OAK2 = 0x64493a, STONE = 0xb4ac9c, PLASTER = 0xe2d8bc, SLA
 const rng = (x, z) => { let s = Math.abs(Math.round(x * 131 + z * 977)) % 2147483646 + 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 const turned = p => Math.abs(Math.sin(p.rot || 0)) > 0.5;
 // A leaded window in a timber frame, facing +z.
-function casement(q, w, h, lit) {
+export function casement(q, w, h, lit) {
   q.box('lit', new THREE.Color(lit ? 0xf09a40 : 0x1c2a30).multiplyScalar(lit ? lit * 0.8 : 1), 0, 0, 0.03, w, h, 0.03);
   for (const s of [-1, 1]) { q.box('wood', OAK, s * w / 2, 0, 0.07, 0.1, h + 0.1, 0.12); q.box('wood', OAK, 0, s * h / 2, 0.07, w + 0.2, 0.1, 0.14); }
   const nx = Math.max(2, Math.round(w / 0.36)), ny = Math.max(2, Math.round(h / 0.42)); for (let i = 1; i < nx; i++) q.box('plate', DARK, (i / nx - 0.5) * w, 0, 0.07, 0.045, h, 0.05); for (let i = 1; i < ny; i++) q.box('plate', DARK, 0, (i / ny - 0.5) * h, 0.07, w, 0.045, 0.05); if (lit) q.halo(WARM, 0, 0, 0.2, w * 2.6, 0.16, { sy: h * 2.2 });
 }
 // A length of net slung between two points, sagging.
-function net(q, a, b, sag, drop) {
+export function net(q, a, b, sag, drop) {
   const n = E.lowfx ? 5 : 10, m = E.lowfx ? 3 : 5, at = (i, j) => { const t = i / n, p = a.clone().lerp(b, t), k = Math.sin(PI * t); p.y -= k * sag * (0.35 + 0.65 * j / m) + drop * j / m * (0.25 + 0.75 * k); p.z += 0.12 + 0.1 * k * j / m; return p; };
   for (let j = 0; j <= m; j++) for (let i = 0; i < n; i++) q.bar('flat', 0x77684c, at(i, j), at(i + 1, j), j ? 0.018 : 0.05); for (let i = 1; i < n; i++) for (let j = 0; j < m; j++) q.bar('flat', 0x77684c, at(i, j), at(i, j + 1), 0.018);
 }
-const coil = (q, r = 0.34) => { for (let i = 0; i < 3; i++) q.ring('flat', ROPE, 0, 0.05 + i * 0.07, 0, r - i * 0.03, 0.045, { rx: PI / 2, seg: 16, ts: 5 }); };
+export const coil = (q, r = 0.34) => { for (let i = 0; i < 3; i++) q.ring('flat', ROPE, 0, 0.05 + i * 0.07, 0, r - i * 0.03, 0.045, { rx: PI / 2, seg: 16, ts: 5 }); };
 let ripple = null;
 function ripples() {
   if (ripple) return ripple; const N = 128, H = new Float32Array(N * N), W = [[1, 2, .3, 1], [3, 1, 1.7, .7], [2, -4, 4.1, .55], [6, 3, 2.2, .35], [-5, 7, .8, .3], [9, -4, 3.3, .2], [4, 12, 5.2, .16]];

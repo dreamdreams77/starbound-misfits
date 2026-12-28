@@ -34,24 +34,6 @@ Object.assign(PROPS, {
     w.wallAbs(p.x, p.z, W, D, (p.y || 0) - 0.1, (p.y || 0) + 0.6);
     w.updaters.push((dt, t) => { water.material.emissiveIntensity = 0.35 + Math.sin(t * 1.5) * 0.08; });
   },
-  // The Saltmarch lighthouse. Its lamp is a Chronometer object: age it to put the light out.
-  lighthouse(w, p) {
-    const g = new THREE.Group(); const H = p.h || 16;
-    const tower = sh(new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.4, H, 16), new THREE.MeshStandardMaterial({ color: 0xe8e0d0, roughness: 0.8 }))); tower.position.y = H / 2; g.add(tower);
-    for (let i = 1; i < 4; i++) { const band = new THREE.Mesh(new THREE.CylinderGeometry(2.42 - i * 0.2, 2.42 - i * 0.2 + 0.02, 1.2, 16), plain(0x8a2a22)); band.position.y = i * H / 4; g.add(band); }
-    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.9, 14, 10), glowMat(0xfff0b0, 3)); lamp.position.y = H + 1; g.add(lamp);
-    const cage = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 2.2, 10, 1, true), new THREE.MeshStandardMaterial({ color: 0x2a2622, wireframe: true })); cage.position.y = H + 1; g.add(cage);
-    const beamPiv = new THREE.Group(); beamPiv.position.y = H + 1; g.add(beamPiv);
-    const beam = new THREE.Mesh(new THREE.ConeGeometry(4, 50, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
-    beam.rotation.z = Math.PI / 2; beam.position.x = 25; beamPiv.add(beam);
-    const light = new THREE.PointLight(0xfff0b0, 30, 40, 1.6); light.position.y = H + 1; g.add(light);
-    g.position.set(p.x, p.y || 0, p.z); w.add(g); w.circle(p.x, p.z, 2.4, (p.y || 0) - 1, (p.y || 0) + H);
-    const o = { id: p.id, type: 'beacon', x: p.x, z: p.z, group: g, lamp, beam, light, state: 'now', label: p.label || 'Lighthouse lamp', dark: 0, reach: 30 };
-    o.paint = () => { const on = o.state === 'now'; lamp.material.color.setScalar(on ? 3 : 0.2).multiply(new THREE.Color(0xfff0b0)); beam.visible = on; light.intensity = on ? 30 : 0; };
-    w.objects.set(p.id, o);
-    // the beam sweeps the wrong way round
-    w.updaters.push((dt, t) => { beamPiv.rotation.y = -t * 0.6 * (p.dir || -1); if (o.dark > 0) { o.dark -= dt; if (o.dark <= 0 && o.state === 'aged') { o.state = 'now'; o.paint(); } } });
-  },
   // A Fixed Point seal: a disc of white light where nothing can be rewound.
   seal(w, p) {
     const m = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.6, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, side: THREE.DoubleSide, toneMapped: false }));

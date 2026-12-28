@@ -145,11 +145,11 @@ export class World {
     const rain = new THREE.LineSegments(g, m); rain.frustumCulled = false; this.add(rain);
     const covered = this.def.roofed || [];
     this.updaters.push((dt, t) => {
-      const cp = E.camera.position; const a = g.attributes.position.array;
+      const cp = E.camera.position; const a = g.attributes.position.array, mul = this.rainMul ?? 1; // Saltmarch can change its mind about which way is down
       for (let i = 0; i < count; i++) {
-        const o = i * 6; let y = a[o + 1] - vel[i] * dt; let x = a[o], z = a[o + 2];
+        const o = i * 6; let y = a[o + 1] - vel[i] * mul * dt; let x = a[o], z = a[o + 2];
         if (snow) { x += Math.sin(t + i) * dt * 0.5; }
-        if (y < -1 || y > cp.y + 28 || Math.abs(x - cp.x) > 25 || Math.abs(z - cp.z) > 25) { x = cp.x + (Math.random() - .5) * 50; z = cp.z + (Math.random() - .5) * 50; y = vel[i] < 0 ? -0.5 + Math.random() * 4 : cp.y + 10 + Math.random() * 16; }
+        if (y < -1 || y > cp.y + 28 || Math.abs(x - cp.x) > 25 || Math.abs(z - cp.z) > 25) { x = cp.x + (Math.random() - .5) * 50; z = cp.z + (Math.random() - .5) * 50; y = vel[i] * mul < 0 ? -0.5 + Math.random() * 4 : cp.y + 10 + Math.random() * 16; }
         let inside = false; for (const r of covered) if (x > r[0] && x < r[2] && z > r[1] && z < r[3]) { inside = true; break; }
         const l = snow ? 0.06 : 0.55;
         a[o] = x; a[o + 1] = y; a[o + 2] = z; a[o + 3] = x + (snow ? 0.04 : 0.05); a[o + 4] = inside ? y : y - l; a[o + 5] = z;
