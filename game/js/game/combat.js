@@ -424,7 +424,7 @@ function updateTele(e, n) {
   const t = n.tele; const k = 1 - n.left / n.total;
   t.mesh.material.opacity = 0.12 + k * 0.38 + (n.left < RED ? Math.sin(C.t * 30) * 0.1 : 0);
   const gy = gY(C.world.groundAt(e.pos.x, e.pos.z, e.pos.y + 1)) + 0.06;
-  if (a.kind === 'circle') { const p = a.at === 'self' ? e.pos : (n.locked || n.target.pos); t.mesh.position.set(p.x, gy, p.z); t.inner.scale.setScalar(Math.max(0.01, k)); }
+  if (a.kind === 'circle') { const p = a.at === 'self' ? e.pos : (n.locked || n.target.pos), r = a.radius * 0.7; let y = gy; for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const h = gY(C.world.groundAt(p.x + dx, p.z + dz, e.pos.y + 0.3)) + 0.06; if (h > y && h - gy < 0.8) y = h; } t.mesh.position.set(p.x, y, p.z); /* never hidden under a kerb */ t.inner.scale.setScalar(Math.max(0.01, k)); }
   else { t.mesh.position.set(e.pos.x, gy, e.pos.z); t.mesh.rotation.z = -(n.locked ? n.locked.rot : e.rot); t.inner.scale.set(1, Math.max(0.01, k), 1); }
 }
 function makeTele(e, n) {
