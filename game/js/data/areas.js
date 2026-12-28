@@ -266,11 +266,11 @@ export const PLACES = {
     ],
     items: [
       { id: 'van', x: 18, z: -36.3, r: 2.4, label: 'Luggage van', if: 'flag:van_open & !flag:got_return', scene: 'van_body' },
-      { id: 'van_locked', x: 18, z: -36.3, r: 2.4, label: 'Luggage van (locked)', if: '!flag:van_open', text: 'Locked. The conductor has the key and a strong opinion.' },
+      { id: 'van_locked', x: 18, z: -36.3, r: 2.4, label: 'Luggage van (locked)', if: '!flag:van_open', text: 'Locked. The conductor has the key and a strong opinion. Something inside is knocking, very slowly, and then it isn\'t.' },
       { id: 'fare', x: 6, z: 13.2, r: 1.6, label: 'Something on the bench', if: 'flag:mira_fled & !ev:ev_fare', evidence: 'ev_fare' },
       { id: 'invoice', x: -29, z: 1.5, r: 1.8, label: 'Torn paper by the stairs', if: 'flag:mira_fled & !ev:ev_invoice', evidence: 'ev_invoice' },
       { id: 'lightwell', x: 0, z: 6, r: 2.4, label: 'Step into the old light', if: 'flag:algol_joined', action: 'lightwell' },
-      { id: 'lightwell_dim', x: 0, z: 6, r: 2.4, label: 'Pool of starlight', if: '!flag:algol_joined', text: 'A pool of very old light under the clock. Nobody walks through it. Nobody remembers why.' },
+      { id: 'lightwell_dim', x: 0, z: 6, r: 2.4, label: 'Pool of starlight', if: '!flag:algol_joined', text: 'A pool of very old light under the clock. Nobody walks through it. Nobody remembers why. There is one child\'s shoe at the edge.' },
       { id: 'lift', x: 2, z: 19.5, r: 1.8, label: 'Lift to the Stationmaster\'s office', action: 'lift' },
       { id: 'lift_top', x: 5.5, z: 22, r: 1.6, label: 'Lift down', action: 'liftDown', y: 5 },
       { id: 'order12', x: 14, z: 22, r: 1.8, label: 'Binder: Standing Orders', y: 5, if: '!ev:ev_order12', evidence: 'ev_order12' },

@@ -22,6 +22,9 @@ export const TANNOY = {
     'Passengers arriving from Australia may now relax. Nothing here bites. We have asked it not to.',
     'The next train is for passengers who said "hold my beer". It is a very long train.',
     'If you left someone behind, please be patient.',
+    'Would the parents of the little girl on the bench please come forward. Would anyone. Thank you.',
+    'Passengers who can\'t remember their own names should take a seat. Someone will be along to give the seat to someone else.',
+    'The knocking from the luggage van has stopped. Thank you for your patience.',
     'Would the gentleman asking after his dog please come to the gate. He\'s here. He has been here the whole time. He has been very good.',
   ]],
   depot: [ST, [

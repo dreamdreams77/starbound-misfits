@@ -64,7 +64,7 @@ function put(bag, parent, s, ink = true) {
 // ---------- faces ----------
 const FACES = { sirius: '#b08b6e', algol: '#ae886d', capella: '#a36e52', skull: '#8a7b65',
   // painted from the owner's portraits of each character; loaded the first time that character is built
-  eta: '#ae876f', polaris: '#c29a84', zuben: '#c49a82', fomalhaut: '#c79e89', mira: '#caa990', adhara: '#c7a289', maia: '#c48c80', };
+  eta: '#ae876f', polaris: '#c29a84', zuben: '#c49a82', fomalhaut: '#c79e89', mira: '#caa990', adhara: '#c7a289', maia: '#c48c80', vela: '#a8784f', antares: '#b8705a', rigel: '#bd8058', achernar: '#b98d6c', keeper: '#a3755f', mirfak: '#c99f86' };
 const CORE_FACES = ['sirius', 'algol', 'capella', 'skull'];
 const faceTex = {};
 function face(k) { if (!faceTex[k]) { faceTex[k] = new THREE.TextureLoader().load(`assets/faces/${k}.jpg`, () => { faceTex[k].ok = true; for (const f of faceTex[k].wait || []) f(); faceTex[k].wait = null; }); faceTex[k].colorSpace = THREE.SRGBColorSpace; faceTex[k].anisotropy = 8; } return faceTex[k]; }
