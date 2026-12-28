@@ -15,7 +15,7 @@ function charts() { // two plans side by side: a star chart, and a town
   g.save(); g.translate(256, 0); g.strokeRect(14, 14, 228, 228); for (let y = 24; y < 220; y += 30) for (let x = 24; x < 220;) { const W = 14 + R() * 34; if (R() < 0.82) { g.strokeRect(x, y, Math.min(W, 232 - x), 20); if (R() < 0.4) g.strokeRect(x + 3, y + 4, 6, 6); } x += W + 5; } g.beginPath(); g.moveTo(14, 190); g.bezierCurveTo(90, 150, 150, 240, 242, 170); g.lineWidth = 4; g.stroke(); g.restore();
   chart = new THREE.CanvasTexture(c); chart.colorSpace = THREE.SRGBColorSpace; chart.anisotropy = 4; return chart;
 }
-function starry() {
+export function starry() {
   if (sky) return sky; const c = document.createElement('canvas'); c.width = 512; c.height = 768; const g = c.getContext('2d'), G = g.createLinearGradient(0, 0, 0, 768); G.addColorStop(0, '#0c1a30'); G.addColorStop(0.6, '#1c3850'); G.addColorStop(1, '#3a5c68'); g.fillStyle = G; g.fillRect(0, 0, 512, 768); let s = 77; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 90; i++) { const t = R(), x = t * 512, y = 620 - t * 520 + (R() - 0.5) * 190, r = 30 + R() * 60, H = g.createRadialGradient(x, y, 0, x, y, r); H.addColorStop(0, 'rgba(150,190,215,.07)'); H.addColorStop(1, 'rgba(150,190,215,0)'); g.fillStyle = H; g.fillRect(x - r, y - r, r * 2, r * 2); }
   for (let i = 0; i < 900; i++) { const b = R(); g.fillStyle = `rgba(${215 + R() * 40 | 0},${225 + R() * 25 | 0},255,${0.35 + b * 0.65})`; g.beginPath(); g.arc(R() * 512, R() * 768, b > 0.97 ? 3.2 : b > 0.85 ? 1.9 : 1.1, 0, TAU); g.fill(); } sky = new THREE.CanvasTexture(c); sky.colorSpace = THREE.SRGBColorSpace; return sky;
