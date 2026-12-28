@@ -13,23 +13,6 @@ const sh = (m, c = true, r = true) => { m.castShadow = c; m.receiveShadow = r; r
 Object.assign(PROPS, {
   // A market stall: counter, posts and a canvas awning. Blocks movement at the counter.
   // Hanging chains from the dark above: Penumbra hangs on these.
-  // A bell on a frame. The Pocket Chronometer can rewind it to the moment it last rang.
-  bell(w, p) {
-    const g = new THREE.Group(); const fm = iron();
-    for (const sx of [-1, 1]) { const post = sh(new THREE.Mesh(new THREE.BoxGeometry(0.15, 3, 0.15), fm)); post.position.set(sx * 0.9, 1.5, 0); g.add(post); }
-    const beam = sh(new THREE.Mesh(new THREE.BoxGeometry(2, 0.15, 0.15), fm)); beam.position.y = 3; g.add(beam);
-    const pts = []; for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(new THREE.Vector2(0.15 + Math.pow(t, 2.2) * 0.55, -t * 1.0)); }
-    const bellM = new THREE.MeshStandardMaterial({ color: 0x8a6a3a, roughness: 0.4, metalness: 0.85, side: THREE.DoubleSide });
-    const piv = new THREE.Group(); piv.position.y = 2.95; g.add(piv);
-    const b = sh(new THREE.Mesh(new THREE.LatheGeometry(pts, 20), bellM)); piv.add(b);
-    const crack = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.6, 0.02), new THREE.MeshBasicMaterial({ color: 0x0a0806 })); crack.position.set(0.3, -0.6, 0.38); crack.rotation.z = 0.4; piv.add(crack);
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.04, 6, 30), glowMat(0xd8c8ff, 2.4)); halo.rotation.x = Math.PI / 2; halo.position.y = 2.2; halo.visible = false; g.add(halo);
-    g.position.set(p.x, p.y || 0, p.z); g.rotation.y = p.rot || 0; w.add(g);
-    w.circle(p.x, p.z, 0.8, (p.y || 0) - 1, (p.y || 0) + 3);
-    const o = { id: p.id, type: 'bell', x: p.x, z: p.z, group: g, piv, crack, halo, state: 'aged', ring: -10, label: p.label || 'Cracked bell' };
-    w.objects.set(p.id, o);
-    w.updaters.push((dt, t) => { o.ring -= dt; if (o.ring > 0) { piv.rotation.z = Math.sin(t * 9) * 0.5 * Math.min(1, o.ring); halo.visible = true; halo.scale.setScalar(1 + (1 - (o.ring % 1)) * 2); halo.material.color.setRGB(1.7, 1.6, 2.2); } else { piv.rotation.z *= 0.9; halo.visible = false; } });
-  },
   // Union and Combine banners.
   banner(w, p) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d');
