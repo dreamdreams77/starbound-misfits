@@ -27,6 +27,7 @@ import './render/props22.js';
 import './render/props23.js';
 import './render/props24.js';
 import './render/props25.js';
+import './render/props26.js';
 import { icon } from './game/icons.js';
 import { E, initEngine, updateCamera, render, shake, qualityFor, watchSpeed } from './render/engine.js';
 import { preloadFaces } from './render/figure.js';
@@ -137,7 +138,7 @@ function loadArea(id, spawnKey = 'start', titleOnly = false) {
   const def = AREAS[id];
   const pl = PLACES[id] || {}; G.world = new World(def, { id, avoid: [...(pl.triggers || []), ...(pl.items || []), ...(pl.npcs || []), ...Object.values(def.spawns || {})].map(o => [o.x, o.z]) }); G.areaId = id; CB.C.world = G.world;
   S.meta.area = id; S.meta.epoch = def.epoch || 'now';
-  E.grade.uniforms.past.value = def.epoch === 'winter' || def.past ? 1 : 0;
+  E.grade.uniforms.past.value = def.epoch === 'winter' || def.past ? def.sepia ?? 1 : 0;
   const sp = def.spawns[spawnKey] || def.spawns.start;
   // party
   const ids = titleOnly ? ['sirius'] : S.d.party;

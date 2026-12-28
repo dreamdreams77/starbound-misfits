@@ -1,6 +1,7 @@
 // Props for Act II: the Meridian Observatory, the Coalsack Wood, the Deleted Library,
 // Retrograde and Saltmarch, and the Pleiades Resort. Registered into the shared PROPS table.
 import * as THREE from 'three';
+import { E } from './engine.js';
 import { PROPS, inZone, textSprite } from './world.js';
 import { pilaster, archWindow, BRASS } from './scenery.js';
 import { matFor } from './textures.js';
@@ -81,7 +82,7 @@ Object.assign(PROPS, {
     const col = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 14, 24, 1, true), new THREE.MeshBasicMaterial({ color: p.color ?? 0xfff0c0, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
     col.position.set(p.x, (p.y || 0) + 7, p.z); w.add(col);
     const pool = new THREE.Mesh(new THREE.CircleGeometry(1.4, 30), glowMat(p.color ?? 0xfff0c0, 1.6)); pool.rotation.x = -Math.PI / 2; pool.position.set(p.x, (p.y || 0) + 0.04, p.z); w.add(pool);
-    w.updaters.push((dt, t) => { col.material.opacity = 0.13 + Math.sin(t * 1.7) * 0.04; });
+    w.updaters.push((dt, t) => { const near = Math.hypot(E.camera.position.x - p.x, E.camera.position.z - p.z); col.material.opacity = (0.13 + Math.sin(t * 1.7) * 0.04) * Math.min(1, Math.max(0, (near - 1.6) / 2.4)); });
   },
   // A text label floating over something that matters (dates and epochs in the Library).
   epochSign(w, p) { const t = textSprite(p.text, p.color || '#bff8ff', 44); t.position.set(p.x, p.y ?? 4, p.z); t.scale.multiplyScalar(p.s || 0.7); w.add(t); },
