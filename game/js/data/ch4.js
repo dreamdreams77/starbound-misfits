@@ -165,6 +165,7 @@ export const DLG4 = {
   o_fom: [
     { s: 'fomalhaut', t: 'They\'ve given me this route as well now. I said I don\'t drive locomotives, I conduct. They said the Long Exposure doesn\'t need driving, it needs someone to look disappointed in it.' },
     { s: 'fomalhaut', t: 'Passenger complained there was no trolley service. I said, there\'s no trolley. ~He said, that\'s the complaint. We were at it for an hour. Best conversation I\'ve had since I died.' },
+    { s: 'fomalhaut', t: 'Bloke waves at me from the dark end of that platform every night. It\'s only old light. He\'s been gone three hundred years. ~Every night he\'s a bit closer.' },
     { s: 'fomalhaut', t: 'She\'ll take you anywhere you\'ve already been, mind. She won\'t go anywhere new without a timetable. Neither will I. We\'re very alike.' },
     { if: 'party:mirfak & !flag:fom_apples', s: 'mirfak', t: 'Mr Fomalhaut, I\'ve been practising. She\'ll be... oranges.' },
     { if: 'party:mirfak & !flag:fom_apples', s: 'fomalhaut', t: 'Apples.' },
@@ -196,6 +197,7 @@ export const DLG4 = {
   ],
   o_clerk: [
     { if: '!flag:scope_aimed', s: 'clerk_o', t: 'Night clerk Achird. I issue forms. I\'ve issued them since the Eruption. Before that I issued them by daylight, but there wasn\'t enough of it afterwards.' },
+    { if: '!flag:scope_aimed', s: 'clerk_o', t: 'A lady came in that night for a form, to forget the noise. Lovely manners. ~She\'s been in every night since.' },
     { if: '!flag:scope_aimed', s: 'clerk_o', t: 'Mind the sandwich, please. I\'m saving it.' },
     { if: '!flag:scope_aimed', s: 'clerk_o', t: 'The Act? It\'s pinned up there. You can\'t read it. Nobody can read it. The top of it burned off in the Eruption, the bit with the name on. Nobody\'s been able to read it since, and nobody\'s asked why.' },
     { if: '!flag:scope_aimed', s: 'algol', t: 'Then it was readable on the night itself.' },
@@ -210,6 +212,7 @@ export const DLG4 = {
   o_ledger: [
     { if: '!flag:scope_aimed', s: 'n', t: 'Thousands of Form 9-Bs, every one stamped and certified. Each cites "the Unremembering Act". Pinned above the desk is the Act itself, blackened across the top where the author\'s name would be.' },
     { if: '!flag:scope_aimed', s: 'algol', t: 'Burnt in the Eruption. Convenient, for a fire.' },
+    { if: '!flag:scope_aimed', s: 'n', t: 'The people who couldn\'t write have used a thumb. ~Some of the thumbs are very small.' },
     { if: '!flag:scope_aimed', fx: [['obj', 'The Act\'s preamble burned in the Great Eruption. Old light is strongest here: go back to the night it happened.']] },
     { if: 'flag:scope_aimed & !ev:ev_preamble', s: 'n', t: 'A beam of starlight three hundred years old comes through the window from the great refractor and lands on the Act. Where the page is burnt, the light shows what was there on the night.' },
     { if: 'flag:scope_aimed & !ev:ev_preamble', s: 'n', t: '"Drafted for the Peerage of the Fixed Stars by" and then a space. Not a scorch mark. Not a scratch. Just a space where a name should be, written that way on purpose.', fx: [['evidence', 'ev_preamble']] },
@@ -228,6 +231,9 @@ export const DLG4 = {
     { if: '!flag:met_eta', s: 'eta', t: 'A trombonist. ~Emotionally.' },
     { if: '!flag:met_eta', s: 'algol', t: 'Why a third?' },
     { if: '!flag:met_eta', s: 'eta', t: 'Because that was the third with the Registry in it. They were wiping the eastern sky. The charts, the plates, the lot. I stopped them the only way I could, and then nobody believed me because ~the evidence was in the third I blew up.' },
+    { if: '!flag:met_eta', s: 'eta', t: 'There were people out there. They used to write to me about the weather. The last letter just said, "Can you still see us?"' },
+    { if: '!flag:met_eta', s: 'sirius', t: 'What did you write back?' },
+    { if: '!flag:met_eta', s: 'eta', t: '~I said it was cloudy.' },
     { if: '!flag:met_eta', s: 'eta', t: 'Bring me proof the Registry was there that night and I\'ll come and help you with whatever stupid errand has you wandering round a ruin at this hour.', fx: [['flag', 'met_eta'], ['quest', 'eta', 0]] },
     { if: '!ev:ev_redaction', end: true },
     { if: 'flag:met_eta & ev:ev_redaction & !flag:eta_joined', s: 'sirius', t: 'Clerk of Works Sadachbia. Redact the eastern sky, charts and all. Signed, on the night.' },
@@ -254,6 +260,7 @@ export const DLG4 = {
     { s: 'algol', t: '~They would want it in writing.' },
     { s: 'n', t: 'Men in grey with skull faces are lifting star charts off the walls and feeding them into a machine that hums like a closed mouth.' },
     { s: 'algol', t: 'Registry Redactors. Wiping the eastern sky, chart by chart.' },
+    { s: 'n', t: 'Another chart goes into the machine. In the front row a woman stops talking in the middle of a word. She looks at the empty seat next to her. ~Then she puts her coat on it.' },
     { s: 'sirius', t: 'Look at the Issuing Office. The Act\'s pinned up and it isn\'t burnt yet.' },
     { s: 'capella', t: 'And in three hundred years the refractor\'s pointing nowhere and the office is dark. If that lens was aimed at the window tonight, would the light still be travelling when we get back?' },
     { s: 'algol', t: 'Light doesn\'t care when it arrives. It\'s the most patient thing in the universe. Point the lens at the window and age it where it stands, and it\'ll be shining in there for three centuries.' },
@@ -277,6 +284,8 @@ export const DLG4 = {
     { s: 'mirfak', t: 'Oh, that\'s beautiful drafting. Sorry. It is, though.' },
     { s: 'sirius', t: 'There\'s a borough on those charts.' },
     { s: 'sadachbia', t: 'There was. In a moment there won\'t have been. Please stand clear of the horizon.' },
+    { s: 'sirius', t: 'There are two thousand people living there.' },
+    { s: 'sadachbia', t: 'They won\'t feel a thing, sir. ~They won\'t have had anything to feel it with.' },
     { choices: [
       { t: 'Stop the redaction. (Fight)', fx: [['combat', 'mp_redactors']], end: true },
       { t: 'Not yet.', end: true },
@@ -284,6 +293,7 @@ export const DLG4 = {
   ],
   mp_after: [
     { s: 'n', t: 'The last Redactor goes down in a flutter of blank paper. Sadachbia\'s works order is lying on the desk where he signed it.' },
+    { s: 'n', t: 'One sheet isn\'t blank. It has been folded small and kept in a breast pocket. "If found, please return me to", and then a clean white space.' },
     { s: 'n', t: 'Somewhere under the floor, a fuse starts to fizz. Young Eta runs past with her fingers in her ears.' },
     { s: 'eta_y', t: 'Whoever you are, you\'ve got about a minute and a half, and I\'m rounding down.' },
     { s: 'sirius', t: '...Down?' },
@@ -309,6 +319,7 @@ export const DLG4 = {
     { s: 'algol', t: 'It isn\'t burnt off. There was never a name. The Eruption only burnt the space.' },
     { s: 'algol', t: 'And the date. Look at the date. That\'s before Saltmarch. The Act that let them redact Saltmarch was in force before there was anything to redact.' },
     { s: 'sirius', t: 'Somebody knew they\'d need it.' },
+    { s: 'n', t: 'Capella puts her hand flat on the space where the name should be. ~She takes it away again quite quickly. ~It was warm.' },
   ],
   mp_book: [
     { if: 'flag:vb_done', s: 'n', t: 'The ink is still wet. It has all the time in the world.', end: true },
@@ -343,15 +354,20 @@ export const DLG4 = {
     { s: 'sirius', t: 'It\'s pointing at another telescope.' },
     { s: 'algol', t: 'There\'s a man on the other end of it. ~He\'s looking at us.' },
     { s: 'n', t: 'The man waves. Everybody waves back. It will reach him in eleven hundred years, and he\'ll have run out of pennies by then, but it\'s the thought.' },
+    { s: 'n', t: 'Sirius puts a penny in. For one minute it shows him a small bright star above a lighthouse. A card under the eyepiece says AS IT WAS. ~Then the shutter drops, and the machine keeps the penny.' },
   ],
   o_post: [
     { if: 'ev:ev_redaction', s: 'n', t: 'The letterbox has one letter in it. "Dear Madam. Following a review, the Registry regrets any inconvenience caused by your having been right. This letter does not constitute an apology and ~has not been sent."', end: true },
     { s: 'n', t: 'A letterbox nailed to a crate. The label says APOLOGIES. It is very clean inside. ~Somebody dusts it.' },
+    { s: 'n', t: 'Pinned underneath is an envelope addressed to the eastern sky. It has been stamped RETURN TO SENDER. ~NO SUCH DIRECTION.' },
   ],
   o_depart: [
     { s: 'n', t: 'Vela\'s map of nowhere has a pencil line from the Observatory to a place marked COALSACK, and beside it, in Vela\'s hand: "lives that didn\'t happen, ask for the boy\'s tree".' },
     { s: 'sirius', t: 'The boy\'s tree.' },
     { s: 'n', t: 'His hand itches. He lets it.' },
+    { s: 'algol', t: 'The lines in my notebook. There were two thousand and six of them, and they were empty. Something has started writing on them.' },
+    { s: 'sirius', t: 'Names?' },
+    { s: 'algol', t: '~Ticks.' },
   ],
 };
 
