@@ -178,40 +178,47 @@ export const AREAS = {
 
   // ---------------------------------------------------------------- THE UNDERCROFT
   undercroft: {
-    name: 'Deneb Terminal: the Undercroft', music: 'undercroft', fog: { color: 0x0b1614, density: 0.03 }, ambient: 0.9, key: 0.2, stars: false, hole: null,
+    name: 'Deneb Terminal: the Undercroft', music: 'undercroft', dress: false, fog: { color: 0x10171a, density: 0.026 }, ambient: 1.25, key: 0.2, stars: false, hole: null,
     spawns: { fromConcourse: { x: -27, z: 0, rot: Math.PI / 2 }, start: { x: -27, z: 0, rot: Math.PI / 2 }, bench: { x: 11, z: 7.4, rot: Math.PI / 2 }, reclaim: { x: 20, z: 6, rot: Math.PI / 2 }, lp: { x: -27, z: 0, rot: Math.PI / 2 }, fromMortuary: { x: -24.5, z: 0.2, rot: Math.PI / 2 } },
     props: [
-      { t: 'bench', x: 11, z: 9.2, rot: Math.PI, save: true }, { t: 'floor', x: 0, z: 0, w: 64, d: 64, mat: 'grate', tile: 2 },
-      // entry corridor
-      box(-31, -3.3, -18, -2.7, 5, 'brick'), box(-31, 2.7, -18, 3.3, 5, 'brick'), box(-31.3, -3, -30.7, 3, 5, 'brick'),
-      // outer shell
-      box(-18.3, -15, -17.7, -3, 5, 'brick'), box(-18.3, 3, -17.7, 19, 5, 'brick'), box(-18, -15.3, 30, -14.7, 5, 'brick'), box(-18, 18.7, 30, 19.3, 5, 'brick'), box(29.7, -15, 30.3, 19, 5, 'brick'),
-      // hall | moths divider (gap at x -12..-8), office | corridor
-      box(-18, 1.7, -12, 2.3, 5, 'brick'), box(-8, 1.7, 0, 2.3, 5, 'brick'),
-      box(-0.3, -15, 0.3, -9, 5, 'brick'), box(-0.3, -3, 0.3, 2, 5, 'brick'),
-      box(0, 1.7, 16, 2.3, 5, 'brick'), box(0, 9.7, 16, 10.3, 5, 'brick'), box(-0.3, 10, 0.3, 19, 5, 'brick'),
-      box(15.7, -15, 16.3, 2, 5, 'brick'), box(15.7, 10, 16.3, 19, 5, 'brick'),
+      { t: 'bench', x: 11, z: 9.2, rot: Math.PI, save: true }, { t: 'floor', x: -1, z: 2, w: 68, d: 38, mat: 'concrete', tile: 3.6 },
+      { t: 'floorgrates', x: -17, z: -1.2, w: 32, d: 3.2, steam: 5 }, { t: 'floorgrates', x: 8, z: 6, w: 16, d: 3.2, steam: 3 }, { t: 'floorgrates', x: -9, z: 1.9, w: 3.2, d: 3.2 },
+      // the brick: way in; the shell; what divides the rooms
+      ...[[-33.2, -4.6, -18, -4], [-33.2, 3, -18, 3.6], [-33.8, -4.6, -33.2, 3.6], [-18.3, -15, -17.7, -4], [-18.3, 1.7, -17.7, 19], [-18, -15.3, 30, -14.7], [-18, 18.7, 30, 19.3], [29.7, -15, 30.3, 19],
+        [-18, 1.7, -11, 2.3], [-7, 1.7, 0, 2.3], [-0.3, -15, 0.3, -9], [-0.3, -3, 0.3, 2], [0, 1.7, 16, 2.3], [0, 9.7, 16, 10.3], [-0.3, 10, 0.3, 19], [15.7, -15, 16.3, 2], [15.7, 10, 16.3, 19]].map(([a, b, c, d]) => ({ t: 'wall', x: (a + c) / 2, z: (b + d) / 2, w: c - a, d: d - b, hgt: 5, mat: 'brick', plain: true, tile: 3, tint: 0xa2aca4, fight: true })),
+      // the vaults, and the arches from one to the next
+      { t: 'bagvault', x: -25.6, z: -0.5, len: 15.2, w: 7, y: 2.9, rise: 3.1, ends: [[], [{ c: -0.65, w: 5.1, y: 2.4, rise: 2.1 }]], lamps: [[-4.6], [0.2, 0, 3.3, 0], [5, 0, 3.3]] },
+      { t: 'bagvault', x: -9, z: -6.5, len: 17.4, w: 16.4, y: 4.6, rise: 3.6, lampY: 4, ends: [[{ c: 5.35, w: 5.1, y: 2.4, rise: 2.1 }], [{ c: 0.5, w: 5.6, y: 2.6, rise: 2.1 }]], lamps: [[-4.5, 4.8], [4, 4.8, 4, 0], [2, -3.4]] },
+      { t: 'bagvault', x: -9, z: 10.5, len: 17.4, w: 16.4, y: 4.6, rise: 3.6, lampY: 3.8, ends: [[], [{ c: -4.5, w: 6.4, y: 2.6, rise: 2.1 }]], lamps: [[0, 0, 3.6], [0, 6, 4, 0]] },
+      { t: 'bagvault', x: 8, z: -6.5, len: 15.4, w: 16.4, y: 4.6, rise: 3.6, lampY: 4, ends: [[{ c: 0.5, w: 5.6, y: 2.6, rise: 2.1 }], []], lamps: [[-1, -2], [4, 4, 4, 0]] },
+      { t: 'bagvault', x: 8, z: 6, len: 15.4, w: 7.4, y: 2.9, rise: 3.2, ends: [[{ c: 0, w: 6.4, y: 2.6, rise: 2.1 }], [{ c: 0, w: 6.4, y: 2.6, rise: 2.1 }]], lamps: [[-5], [0], [4.6, 0, 3.3, 0]] },
+      { t: 'bagvault', x: 23, z: 2, len: 33.4, w: 13.4, axis: 'z', y: 4.6, rise: 3.8, lampY: 4.2, lamps: [[-9], [0, 3], [9]] },
+      { t: 'brickarch', x: -18, z: -1.15, w: 5.7, rot: Math.PI / 2, open: { w: 5.1, y: 2.4, rise: 2.1 } }, { t: 'brickarch', x: 0, z: -6, w: 6, rot: Math.PI / 2, open: { w: 5.6, y: 2.6, rise: 2.1 } }, { t: 'brickarch', x: 0, z: 6, w: 8, rot: Math.PI / 2, open: { w: 6.4, y: 2.6, rise: 2.1 } }, { t: 'brickarch', x: 16, z: 6, w: 8, rot: Math.PI / 2, open: { w: 6.4, y: 2.6, rise: 2.1 } }, { t: 'brickarch', x: -9, z: 2, w: 4, open: { w: 3.5, y: 2.2, rise: 1.7 } },
+      // the way in
+      { t: 'stacks', list: [[-30.2, -3.5, 0, 4.6, 4], [-28.4, 2.5, Math.PI, 5, 4], [-19.7, -3.5, 0, 2.2, 3.9, 'ghost'], [-20.4, 2.5, Math.PI, 4, 3.9, 'ghost']], brollies: [[-27.6, -3.4, 3], [-25.75, 2.6, 2]] },
+      { t: 'claims', x: -25.2, z: -3.56 }, { t: 'coathooks', x: -21.9, z: -3.98 }, { t: 'bigvalve', x: -27.3, z: -3.98, y: 2.4 },
+      { t: 'steeldoor', x: -24.5, z: 2.92, rot: Math.PI }, { t: 'sign', text: 'LEFT LUGGAGE (PERSONAL)', x: -24.5, z: 2.5, y: 3.3, s: 0.42 },
       // Lost Luggage Hall (fade: hall)
       { t: 'conveyor', x: -9, z: -6, w: 12, d: 1.4, axis: 'x', fade: 'hall' }, { t: 'luggage', x: -14, z: -10, n: 7, fade: 'hall' }, { t: 'luggage', x: -4, z: -11, n: 5, fade: 'hall' },
-      { t: 'pedestal', id: 'ped_hall', x: -9, z: -12, zone: 'hall' }, { t: 'sign', text: 'LOST LUGGAGE HALL', x: -9, z: -1, y: 4.2, s: 0.7, fade: 'hall' },
-      { t: 'lamp', x: -16, z: -13, h: 3.6, i: 10, color: 'sodium', flicker: true, fade: 'hall' },
+      { t: 'pedestal', id: 'ped_hall', x: -9, z: -12, zone: 'hall' }, { t: 'sign', text: 'LOST LUGGAGE HALL', x: -9, z: -14.5, y: 4.9, s: 0.7, fade: 'hall' },
+      { t: 'stacks', fade: 'hall', list: [[-13.2, -14.15, 0, 5, 4.3], [-4, -14.15, 0, 6, 4.3], [-9, -14.15, 0, 3, 3.3], [-17.1, -8, Math.PI / 2, 5, 4.2], [-0.85, -0.7, -Math.PI / 2, 4, 4], [-14.8, 1.15, Math.PI, 5, 4], [-4, 1.15, Math.PI, 5, 4], [-0.85, -11.8, -Math.PI / 2, 4, 4]], brollies: [[-17, -4.9, 3]] },
       // Moth Archive (fade: moths)
-      { t: 'shelf', x: -14, z: 8, w: 6, hgt: 4.5, rot: Math.PI / 2, fade: 'moths' }, { t: 'shelf', x: -4, z: 8, w: 6, hgt: 4.5, rot: Math.PI / 2, fade: 'moths' }, { t: 'shelf', x: -9, z: 14, w: 7, hgt: 4.5, fade: 'moths' },
-      { t: 'pedestal', id: 'ped_moths', x: -9, z: 17, zone: 'moths' }, { t: 'sign', text: 'MOTH ARCHIVE', x: -9, z: 3, y: 4.2, s: 0.7, fade: 'moths' },
-      { t: 'light', x: -9, z: 10, y: 4, color: 0x6ff3ff, i: 6, dist: 10 },
+      { t: 'stacks', fade: 'moths', list: [[-13.6, 8, Math.PI / 2, 6, 3.9, 'files'], [-4.4, 8, -Math.PI / 2, 6, 3.9, 'files'], [-9, 14, Math.PI, 7, 3.9, 'files'], [-17.1, 13.5, Math.PI / 2, 7, 4.2, 'files'], [-0.85, 14.4, -Math.PI / 2, 6, 4.2, 'files'], [-14, 18.15, Math.PI, 3.6, 4.2, 'files'], [-5, 18.15, Math.PI, 4, 4.2, 'files']] },
+      { t: 'mothsilk', x: -9, y: 3.4, z: 10, fade: 'moths', drapes: [[-13.1, 3, 6.6, 2.4, 2.6, Math.PI / 2], [-4.9, 2.9, 9.4, 2.6, 2.8, -Math.PI / 2], [-10.6, 2.9, 13.5, 2.6, 2.6, 0], [-16.6, 3.2, 15, 2.6, 2.6, Math.PI / 2], [-9, 4.4, 17.9, 4, 2.4, 0]], cocoons: [[-12.4, 3.6, 10.6], [-11.9, 3.2, 11.2], [-6, 3.9, 6.4], [-5.8, 3.3, 11.6], [-16.4, 3.2, 6.2], [-15.9, 2.9, 5.7]] },
+      { t: 'pedestal', id: 'ped_moths', x: -9, z: 17, zone: 'moths' }, { t: 'sign', text: 'MOTH ARCHIVE', x: -9, z: 13.3, y: 4.5, s: 0.6, fade: 'moths' },
+      { t: 'light', x: -9, z: 15.6, y: 3.6, color: 0x6ff3ff, i: 7, dist: 10 },
       // Old Ticket Office (fade: office) behind a dark sector until the lamp is lit
-      { t: 'desk', x: 6, z: -12, w: 4, d: 1.2, fade: 'office' }, { t: 'desk', x: 12, z: -12, w: 4, d: 1.2, fade: 'office' }, { t: 'block', x: 15.5, z: -6, w: 0.9, d: 5 }, { t: 'shelf', x: 14.8, z: -6, w: 5, hgt: 3.5, rot: Math.PI / 2, fade: 'office' },
-      { t: 'pedestal', id: 'ped_office', x: 8, z: -7, zone: 'office' }, { t: 'sign', text: 'OLD TICKET OFFICE', x: 8, z: 1.4, y: 4.2, s: 0.7, fade: 'office' },
+      { t: 'desk', x: 6, z: -12, w: 4, d: 1.2, fade: 'office' }, { t: 'desk', x: 12, z: -12, w: 4, d: 1.2, fade: 'office' }, { t: 'ticketwall', x: 8, z: -14.62, w: 14, fade: 'office' }, { t: 'stacks', fade: 'office', list: [[15.1, -6, -Math.PI / 2, 5, 3.9, 'files'], [6, 1.15, Math.PI, 5, 4], [12.4, 1.15, Math.PI, 5, 4, 'files']] },
+      { t: 'pedestal', id: 'ped_office', x: 8, z: -7, zone: 'office' }, { t: 'sign', text: 'OLD TICKET OFFICE', x: 8, z: -14.3, y: 4.7, s: 0.7, fade: 'office' },
       { t: 'lamp', id: 'lamp_under', x: -3, z: -6, h: 3.6, i: 12, off: true, label: 'Dead service lamp' },
-      { t: 'light', x: 8, z: -8, y: 4, color: 0xffb070, i: 6, dist: 10 },
-      // corridor + Baggage Reclaim (Gienah's arena)
-      { t: 'conduit', x1: 1, z1: 6, x2: 15, z2: 6, y: 0.25 },
+      // the long tunnel + Baggage Reclaim (Gienah's arena)
+      { t: 'stacks', own: true, list: [[3.6, 2.8, 0, 5.4, 4], [9, 2.8, 0, 4.4, 4], [12.9, 2.8, 0, 2.6, 3.9, 'ghost'], [3.6, 9.2, Math.PI, 5.4, 4], [7.7, 9.2, Math.PI, 2.2, 3.9, 'ghost'], [14.1, 9.2, Math.PI, 2, 4]], brollies: [[6.5, 2.75, 2], [12.6, 9.4, 3]] },
+      { t: 'conduit', x1: 1, z1: 9.62, x2: 15, z2: 9.62, y: 4.05 },
       { t: 'turntable', x: 23, z: 5, r: 4.2, h: 0.05 }, { t: 'luggage', x: 25, z: 15, n: 8 }, { t: 'luggage', x: 26, z: -9, n: 6 },
+      { t: 'stacks', own: true, list: [[23, -14.15, 0, 9, 4.3], [21, 18.15, Math.PI, 8, 4.3], [16.85, -6, Math.PI / 2, 7, 4.2]] }, { t: 'stacks', own: true, list: [[29.15, 9.5, -Math.PI / 2, 8, 4.2], [16.85, 14.6, Math.PI / 2, 7, 4.2], [29.15, -8.6, -Math.PI / 2, 7, 4.2]] },
+      ...[[-22.95, 2.5, 0.9], [-2.3, -12.4, 1.2], [-16.2, 3.4, 1.2], [1.6, -13.4, 1.2], [14.3, -1, 1.1], [18.4, -12.4, 1.3], [28.2, 16.6, 1.3], [27.9, -13, 1.1]].map(([x, z, s]) => ({ t: 'crate', x, z, s })),
       { t: 'crate', id: 'crate_rc', x: 19, z: 12, s: 1.3 }, { t: 'pipe', id: 'pipe_sludge', x: 26, z: 0, len: 5, fluid: 'sludge', spill: 3, sz: 2.5, rot: Math.PI / 2 },
-      { t: 'lamp', x: 18, z: -12, h: 4, i: 16, rot: Math.PI / 2 }, { t: 'lamp', x: 28, z: 17, h: 4, i: 16, rot: -Math.PI / 2 },
-      { t: 'sign', text: 'BAGGAGE RECLAIM', x: 23, z: -14, y: 4.4, s: 0.8 },
-      { t: 'conduit', x1: -30, z1: 2.8, x2: -26, z2: 2.8, y: 0.25 },
-      { t: 'steeldoor', x: -24.5, z: 2.62, rot: Math.PI }, { t: 'sign', text: 'LEFT LUGGAGE (PERSONAL)', x: -24.5, z: 1.95, y: 3.45, s: 0.42 },
+      { t: 'sign', text: 'BAGGAGE RECLAIM', x: 23, z: -14.5, y: 5.5, s: 0.8 },
     ],
     sectors: [{ id: 'office_dark', x: 2, z: -6, w: 3.8, d: 6, h: 5 }, { id: 'reclaim_dark', x: 16, z: 6, w: 3, d: 7.4, h: 5 }],
     fade: [{ id: 'hall', x: -9, z: -6.5, w: 18, d: 17 }, { id: 'moths', x: -9, z: 10.5, w: 18, d: 17 }, { id: 'office', x: 8, z: -6.5, w: 16, d: 17 }],
@@ -355,11 +362,15 @@ export const PLACES = {
   undercroft: {
     npcs: [
       { id: 'mira_cr', model: 'mira', x: 23, z: 7.5, rot: -Math.PI / 2, label: 'Mira', sit: true, flicker: true, if: '!flag:mira_safe' },
-      { id: 'ghost', model: 'commuter', x: -16, z: -13, rot: 0.8, label: 'Unclaimed Clerk (shop)', dlg: null, shop: 'ghost', fade: 'hall' },
+      { id: 'ghost', model: 'commuter', x: -15.4, z: -12.6, rot: 0.8, label: 'Unclaimed Clerk (shop)', dlg: null, shop: 'ghost', fade: 'hall' },
     ],
     items: [
       { id: 'lamp_under', x: -3, z: -6, r: 2.2, label: 'Light the dead lamp', action: 'lightLamp', if: '!flag:office_lit' },
       { id: 'power_office', x: 13, z: -3, r: 2, label: 'Route power to the Reclaim', action: 'routeReclaim', if: 'flag:office_lit & !flag:reclaim_power', fade: 'office' },
+      { id: 'claim_bell', x: -25.8, z: -2.7, r: 1.4, label: 'Claims desk: ring for attention', text: 'Ding. ~Attention has been told. It asks if you would mind coming back when there is less of you.' },
+      { id: 'claim_tags', x: -23.3, z: -3, r: 1.2, label: 'Board of unclaimed tickets', text: 'One coat, no owner. One owner, no coat. ~They have been told about each other, by second-class post.' },
+      { id: 'ghost_shelf', x: -20, z: 1.5, r: 1.4, label: 'The outline of a shelf', text: 'Somebody has already tagged it: ONE SHELF, FORGOTTEN. CONTENTS: AS BEFORE, BUT LESS SO.' },
+      { id: 'canary', x: 9, z: 3.7, r: 1.4, label: 'An empty birdcage', text: 'The tag says ONE CANARY. The word ONE has been crossed out, and then, out of respect, the word CANARY.' },
       { id: 'reservation', x: -12, z: 16.5, r: 1.8, label: 'Lectern: an old reservation book', if: '!ev:ev_reservation', evidence: 'ev_reservation', fade: 'moths' },
       { id: 'silk_cache', x: -16, z: 6, r: 1.8, label: 'Nest of moth silk', if: '!flag:silk_cache', give: 'silk', n: 3, flag: 'silk_cache', fade: 'moths' },
       { id: 'photo', x: -3, z: 16, r: 1.6, label: 'A water-stained photograph', if: '!flag:got_photo', give: 'lost_photo', flag: 'got_photo', fade: 'moths' },
@@ -371,8 +382,8 @@ export const PLACES = {
       { id: 'ped_office', x: 8, z: -7, r: 1.8, label: 'Anchor pedestal: Old Ticket Office', action: 'anchor', zone: 'office' },
     ],
     exits: [
-      { x: -30, z: 0, w: 1.5, d: 6, to: 'concourse', spawn: 'fromUnder', label: 'Concourse' },
-      { x: -24.5, z: 2.5, w: 1.4, d: 0.8, to: 'mortuary', spawn: 'start', label: 'Left Luggage (Personal)' },
+      { x: -32.4, z: -0.5, w: 1.5, d: 6, to: 'concourse', spawn: 'fromUnder', label: 'Concourse' },
+      { x: -24.5, z: 2.7, w: 1.4, d: 0.8, to: 'mortuary', spawn: 'start', label: 'Left Luggage (Personal)' },
     ],
     triggers: [
       { id: 't_under', x: -24, z: 0, r: 6, once: true, if: '!flag:under_seen', scene: 'under_enter' },

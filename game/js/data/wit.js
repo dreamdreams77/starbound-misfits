@@ -313,3 +313,25 @@ export const ALL_ABOARD = [
   'No smoking, no spitting, no dying. I know. Somebody always has to show off.',
   'Brakes are still cactus. If you see me jump, that\'s an announcement.',
 ];
+
+// Chapter 1's crates, in the order they get whacked. There is always something in one.
+export const CRATES = [
+  ['Inside: a card reading PLEASE USE THE LID. Under it, tea.', ['give', 'tea', 1]],
+  ['Marked FRAGILE. It was right.', ['money', 'scrip', 6]],
+  ['Packed with last year\'s complaints. Unopened. Until now.', ['give', 'paper', 2]],
+  ['Contents: one slightly smaller crate. Contents of that: oil.', ['give', 'oil', 1]],
+  ['Labelled NOT TEA. It\'s tea.', ['give', 'tea', 1]],
+  ['A crowbar, for opening crates. It didn\'t survive the opening.', ['give', 'brass', 1]],
+  ['The crate has carked it. So has whoever packed it, by the date.', ['money', 'scrip', 8]],
+  ['Best before: yes.', ['give', 'salts', 1]],
+  ['Full of dust. The good kind, that people pay for.', ['money', 'dust', 2]],
+  ['Something flutters out, disappointed in you.', ['give', 'silk', 1]],
+  ['Crate insurance. Void if whacked.', ['money', 'scrip', 10]],
+  ['Left behind by a man who said he\'d only be a minute.', ['give', 'tea', 1]],
+  ['Do Not Open Until Christmas. It doesn\'t say which.', ['money', 'scrip', 6]],
+  ['A spare crate lid. You\'re a bit late with that.', ['give', 'brass', 1]],
+  ['One stern letter about whacking crates, addressed to you.', ['give', 'paper', 1]],
+  ['Emergency supplies. The emergency was Tuesday.', ['give', 'salts', 1]],
+  ['It was empty. It felt bad about that, so here.', ['money', 'scrip', 5]],
+  ['Lamp oil, packed beside matches. Somebody had a plan.', ['give', 'oil', 2]],
+];

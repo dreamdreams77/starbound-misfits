@@ -14,7 +14,7 @@ export class World {
     this.group = new THREE.Group();
     this.walls = []; this.circles = []; this.floors = []; this.ramps = [];
     this.updaters = []; this.objects = new Map(); this.sectors = []; this.fadeZones = [];
-    this.lights = []; this.boards = []; this.anchorsVis = [];
+    this.lights = []; this.boards = []; this.anchorsVis = []; this.smash = [];
     E.scene.add(this.group);
     this.build();
   }
@@ -99,9 +99,9 @@ export class World {
     if (d.weather === 'uprain') this.buildRain(0xb8c8d8, 1100, -9);
     if (d.weather === 'motes') this.buildRain(0xfff0c0, 500, -0.6, true);
     if (d.weather === 'petals') this.buildRain(0xffc8e0, 500, 1.1, true);
+    for (const f of d.fade || []) this.addFade(f); // before the props, which sign up to them
     for (const p of d.props || []) { const fn = PROPS[p.t]; if (fn) fn(this, p); else console.warn('no prop', p.t); }
     for (const s of d.sectors || []) this.addSector(s);
-    for (const f of d.fade || []) this.addFade(f);
     groundFog(this, d);
     try { this.scenery(d); dress(this, d, this.ctx); } catch (e) { console.warn('dressing', e); }
     this.kit.flush(); this.pool = new LightPool(this);
@@ -242,9 +242,10 @@ export const PROPS = {
     if (p.wet) mesh.material.roughness = 0.6;
   },
   wall(w, p) {
-    const m = matFor(p.mat || 'deco', Math.max(1, Math.max(p.w, p.plain ? p.d : 0) / (p.tile || 6)), Math.max(1, (p.hgt || 6) / (p.tile || 6)));
+    const m = matFor(p.mat || 'deco', Math.max(1, Math.max(p.w, p.plain ? p.d : 0) / (p.tile || 6)), Math.max(1, (p.hgt || 6) / (p.tile || 6)), p.tint ? { color: p.tint } : undefined);
     const mesh = shadowy(new THREE.Mesh(new THREE.BoxGeometry(p.w, p.hgt || 6, p.d), m));
     mesh.position.set(p.x, (p.y || 0) + (p.hgt || 6) / 2, p.z); w.add(mesh); inZone(w, p, mesh);
+    if (p.fight) { const k = p.w > p.d ? 'z' : 'x'; w.updaters.push(() => { mesh.visible = !(E.cam.mode === 'arena' && (E.camera.position[k] - p[k]) * (E.cam.look[k] - p[k]) < 0); }); } // steps aside when it stands between the fight and the camera
     if (p.solid !== false) w.wallAbs(p.x, p.z, p.w, p.d, (p.y || 0) - 0.1, (p.y || 0) + (p.hgt || 6));
   },
   block(w, p) { // invisible collider

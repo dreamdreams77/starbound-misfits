@@ -21,10 +21,11 @@ import './render/props16.js';
 import './render/props17.js';
 import './render/props18.js';
 import './render/props19.js';
+import './render/props20.js';
 import { icon } from './game/icons.js';
 import { E, initEngine, updateCamera, render, shake, qualityFor, watchSpeed } from './render/engine.js';
 import { preloadFaces } from './render/figure.js';
-import { World } from './render/world.js';
+import { World, PROPS } from './render/world.js';
 import { Actor, NPC, portraitFor } from './game/actors.js';
 import { S } from './core/state.js';
 import { I, initInput, pollInput } from './core/input.js';
@@ -40,7 +41,7 @@ import * as CB from './game/combat.js';
 import { UI } from './game/ui.js';
 import { runScene, cond, applyFx } from './game/scenes.js';
 import { rollDie } from './game/die.js';
-import { TANNOY, QUIPS, STRAIGHT, HUSHED, CERTIFICATE, ALL_ABOARD } from './data/wit.js';
+import { TANNOY, QUIPS, STRAIGHT, HUSHED, CERTIFICATE, ALL_ABOARD, CRATES } from './data/wit.js';
 
 const G = {
   mode: 'title', world: null, areaId: null, party: {}, leader: null, npcs: [], temps: [], paused: false, busy: false, t: 0,
@@ -150,6 +151,7 @@ function loadArea(id, spawnKey = 'start', titleOnly = false) {
   // persistent map state
   for (const s of def.sectors || []) if (S.flag(`sector_${id}_${s.id}`)) G.world.revealSector(s.id, true);
   for (const [k, v] of Object.entries(S.d.era[id] || {})) if (k.startsWith('o:')) { const o = G.world.objects.get(k.slice(2)); if (o && o.state !== v) CB.applyChrono(o, v === 'aged' ? 'age' : 'rewind', false); }
+  for (const c of G.world.smash) if (S.flag(`crate_${id}_${c.key}`)) clearCrate(c); // whacked on an earlier visit
   AREAS[id].onLoad?.({ G, S, CB, UI });
   if (id === 'undercroft') for (const r of ROOMS) { G.world.applyFade(r, S.d.anchors[r] ? 0 : (S.d.fade[r] || 0)); }
   for (const av of G.world.anchorsVis) if (av.beacon) av.beacon.visible = !!S.d.anchors[av.zone];
@@ -475,6 +477,10 @@ function nearby() {
     if (Math.abs((it.y || 0) - L.pos.y) > 1.6) continue;
     const d = dist(L.pos.x, L.pos.z, it.x, it.z); if (d < (it.r || 1.8) && d < bd) { bd = d; best = { kind: 'item', it, label: it.label }; }
   }
+  if (!best) for (const c of G.world.smash) { // people and evidence first, vandalism second
+    if (c.gone || !c.mesh.visible || Math.abs(c.y - L.pos.y) > 1.2) continue;
+    const d = dist(L.pos.x, L.pos.z, c.x, c.z) - c.s / 2; if (d < 1.5 && d < bd) { bd = d; best = { kind: 'crate', c, label: 'Whack the crate' }; }
+  }
   return best;
 }
 function interactions() {
@@ -489,7 +495,15 @@ function interactions() {
   }
   if (t && I.pressed('interact')) act(t);
 }
+function clearCrate(c) { c.gone = true; c.mesh.visible = false; const i = G.world.walls.indexOf(c.col); if (i >= 0) G.world.walls.splice(i, 1); }
+async function whack(c) { // one swing, and whatever was in it is yours
+  const L = G.leader, W = G.world, area = G.areaId, dx = c.x - L.pos.x, dz = c.z - L.pos.z, d = Math.hypot(dx, dz) || 1; if (c.gone || c.hit) return; c.hit = true;
+  L.vel.set(0, 0, 0); L.wantRot = Math.atan2(dx, dz); L.state = 'attack'; L.rig.animT = 0; L.lock = 0.5; sfx('whiff'); await sleep(170); if (G.world !== W || G.mode !== 'explore') { c.hit = false; L.lock = 0; return; }
+  clearCrate(c); S.setFlag(`crate_${area}_${c.key}`, true, 'whack'); PROPS.cratebits(W, { x: c.x, y: c.y, z: c.z, s: c.s, dx: dx / d, dz: dz / d }); sfx('heavy'); sfx('crack'); shake(0.18);
+  const n = (S.flag('crates_whacked') || 0) + 1; S.setFlag('crates_whacked', n, 'whack'); const [line, fx] = CRATES[(n - 1) % CRATES.length]; UI.toast(line); applyFx([fx], []); await sleep(330); if (L.state === 'attack' && G.mode === 'explore') { L.lock = 0; L.state = 'idle'; }
+}
 async function act(t) {
+  if (t.kind === 'crate') return whack(t.c);
   if (t.kind === 'npc') {
     const n = t.n; n.actor.talking = 3;
     if (n.def.shop) return shopUntilClosed(n.def.shop);
@@ -859,7 +873,7 @@ async function tuneRadio(i) {
 
 // fixed-step logic tick for automated playtests: no rendering, no wall clock
 function simTick(dt) { G.t += dt; if (G.mode === 'combat') combat(dt); for (const n of G.npcs) n.actor.update(dt, G.world, G.leader?.pos); G.world.update(dt, G.t); I.endFrame(); }
-G.dbg = { E, nearby, keep, canKeep, bus, rideTo: (a, s) => rideTo(a, s), simTick, render: () => { render(G.t); UI.update(0.016); }, chrono: (o, m = 'age') => CB.applyChrono(o, m, true), CB, S, enter: (a, sp) => { UI.show('title', false); UI.show('hud'); loadArea(a, sp); G.mode = 'explore'; G.busy = false; }, hurt: e => CB.hurtEnemy(e, 9999, { noBreak: true }), PLACES, UI, cond, loadArea, play, startEncounter, travel, act, ACTIONS, CALLS, moveParty, refreshNpcs, tuneRadio };
+G.dbg = { E, nearby, keep, canKeep, bus, rideTo: (a, s) => rideTo(a, s), simTick, render: () => { render(G.t); UI.update(0.016); }, chrono: (o, m = 'age') => CB.applyChrono(o, m, true), CB, S, enter: (a, sp) => { UI.show('title', false); UI.show('hud'); loadArea(a, sp); G.mode = 'explore'; G.busy = false; }, hurt: e => CB.hurtEnemy(e, 9999, { noBreak: true }), PLACES, UI, cond, loadArea, play, startEncounter, whack, travel, act, ACTIONS, CALLS, moveParty, refreshNpcs, tuneRadio };
 // The Auditor's view: ` on a keyboard, seven taps on the title, or ?audit in the address. Fetched only when asked for.
 const audit = () => import('./dev/auditor.js').then(m => m.toggle(G)).catch(e => { console.error(e); UI.toast('The auditor is not in today.', 'red'); });
 addEventListener('keydown', e => { if (e.code === 'Backquote' && !e.repeat) { e.preventDefault(); audit(); } });
