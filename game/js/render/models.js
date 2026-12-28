@@ -201,6 +201,7 @@ export const LOOKS = {
   pruner: { name: 'Bureau Pruner', height: 1.95, coat: 0x2a3a22, coat2: 0x1e2a18, skull: true, hat: 'hardhat', hatColor: 0x3a4a2a, overalls: true, weapon: 'shears', gloves: 0x222222 },
   guest: { name: 'Resort Guest', height: 1.74, coat: 0xe8e0c8, coat2: 0xd8d0b8, skin: 0xe8c8b0, hat: 'fedora', hatColor: 0xf0e8d8, shirt: 0xf8f0e8, face: { smile: true } },
   lighterman: { name: 'Lighterman', height: 1.82, coat: 0x3a4652, coat2: 0x2a343e, skin: 0xc0a088, hat: 'flatcap', hatColor: 0x2a2a2a, scarf: 0x8a6a3a, face: { stubble: true, tired: true } },
+  diphda: { name: 'Diphda', height: 1.84, broad: 1.12, faceKey: 'diphda', face: { brow: '#c8c4bc' }, coat: 0x333a46, coat2: 0x272c36, long: true, coatLen: 0.34, vest: 0x2c323c, shirt: 0xb8a67c, scarf: 0xb8a67c, trousers: 0x5e5038, gloves: 0x4e3424, hair: 0xc4c2bc, beard: 0xd0cec8, pouches: true, cuffs: 0x5c4030 },
   vindemia: { name: 'Vindemiatrix', height: 1.73, faceKey: 'vindemia', face: { brow: '#4a4440' }, coat: 0x5a5638, coat2: 0x47432c, long: true, vest: 0x73603f, shirt: 0xe0d8c2, trousers: 0x37302a, gloves: 0x5a3a26, hair: 0x5e5c5c, braid: true, pouches: true },
   librarian: { name: 'Unfiled Librarian', height: 1.7, coat: 0x4a3a2a, coat2: 0x3a2a1a, skin: 0xe0d0c0, specs: true, hair: 0x8a8a8a, bun: true, face: { specs: true }, weapon: 'ledger' },
   shade: { name: 'A life that didn\'t happen', height: 1.5, coat: 0x8aa8c8, coat2: 0x6a88a8, skin: 0xc8d8f0, long: 'short', hat: 'hood', hatColor: 0x8aa8c8, glow: 0x9fd8ff, face: { smile: false } },

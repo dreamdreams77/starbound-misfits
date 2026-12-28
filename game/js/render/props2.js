@@ -35,6 +35,7 @@ Object.assign(PROPS, {
     const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d');
     g.fillStyle = p.bg || '#7a1e18'; g.fillRect(0, 0, 256, 512); g.strokeStyle = '#d8b060'; g.lineWidth = 8; g.strokeRect(10, 10, 236, 492);
     g.fillStyle = '#f1dcaa'; g.font = 'bold 44px serif'; g.textAlign = 'center';
+    for (let z = 44; z > 20 && Math.max(...(p.text || '').split('\n').map(l => g.measureText(l).width)) > 214; z -= 2) g.font = `bold ${z}px serif`;
     (p.text || '').split('\n').forEach((l, i) => g.fillText(l, 128, 120 + i * 60));
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(p.w || 2, (p.w || 2) * 2), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9 }));

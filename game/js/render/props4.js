@@ -11,6 +11,7 @@ const brass = () => matFor('brass', 1, 1);
 const iron = () => matFor('iron', 1, 1);
 const wood = () => matFor('planks', 0.6, 0.6);
 
+const worded = PROPS.banner;
 Object.assign(PROPS, {
   // The accretion disc of Cygnus X-1, filling the sky: a hot ring, a black core and light bent round it.
   accretion(w, p) {
@@ -118,7 +119,8 @@ const step = matFor('marble', 1, 1), ry = p.rot || 0; // a plinth under each cha
     g.position.set(p.x, p.y || 0, p.z); g.rotation.y = p.rot || 0; w.add(g);
   },
   // Tall red banners with the seven-star crest.
-  banner(w, p) {
+  banner(w, p) { // a long red one with stars; anything with words on it is painted cloth
+    if (p.text) return worded(w, p);
     const g = new THREE.Group(); const H = p.h || 8;
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 8), brass()); pole.rotation.z = Math.PI / 2; pole.position.y = H; g.add(pole);
     const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.8, H - 1, 1, 8), new THREE.MeshStandardMaterial({ color: p.color ?? 0x6a1a1a, roughness: 0.9, side: THREE.DoubleSide })); cloth.position.y = H - (H - 1) / 2; g.add(cloth);

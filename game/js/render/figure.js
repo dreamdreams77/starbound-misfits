@@ -64,7 +64,7 @@ function put(bag, parent, s, ink = true) {
 // ---------- faces ----------
 const FACES = { sirius: '#b08b6e', algol: '#ae886d', capella: '#a36e52', skull: '#8a7b65',
   // painted from the owner's portraits of each character; loaded the first time that character is built
-  eta: '#ae876f', polaris: '#c29a84', zuben: '#c49a82', fomalhaut: '#c79e89', mira: '#caa990', adhara: '#c7a289', maia: '#c48c80', vela: '#a8784f', antares: '#b8705a', rigel: '#bd8058', achernar: '#b98d6c', keeper: '#a3755f', mirfak: '#c99f86', vindemia: '#d8aa8a' };
+  eta: '#ae876f', polaris: '#c29a84', zuben: '#c49a82', fomalhaut: '#c79e89', mira: '#caa990', adhara: '#c7a289', maia: '#c48c80', vela: '#a8784f', antares: '#b8705a', rigel: '#bd8058', achernar: '#b98d6c', keeper: '#a3755f', diphda: '#bd896a', mirfak: '#c99f86', vindemia: '#d8aa8a' };
 const CORE_FACES = ['sirius', 'algol', 'capella', 'skull'];
 const faceTex = {};
 function face(k) { if (!faceTex[k]) { faceTex[k] = new THREE.TextureLoader().load(`assets/faces/${k}.jpg`, () => { faceTex[k].ok = true; for (const f of faceTex[k].wait || []) f(); faceTex[k].wait = null; }); faceTex[k].colorSpace = THREE.SRGBColorSpace; faceTex[k].anisotropy = 8; } return faceTex[k]; }
@@ -249,6 +249,9 @@ export function humanoid(o) {
     hb.add('leather', headGeo(false, false).clone(), 0x17161a); hb.add('leather', loft([[0, 0.046, 0.05], [0.09, 0.036, 0.036, 0, -0.004], [0.2, 0.02, 0.018, 0, -0.022], [0.29, 0.004, 0.004, 0, -0.052]], { nu: 16, nv: 14 }).rotateX(Math.PI / 2), 0x201d1c, xf(0, -0.03, 0.065)); for (let i = 0; i < 5; i++) hb.add('metal', sphere(0.003), BRASS, xf(0.03 - i * 0.003, -0.012 - i * 0.003, 0.1 + i * 0.026));
     for (const sx of [-1, 1]) { const m = xf(sx * 0.034, 0.02, 0.084, 0, sx * 0.45); hb.add('metal', new THREE.TorusGeometry(0.02, 0.005, 6, 16), BRASS, m); hb.add('glow', new THREE.CircleGeometry(0.017, 14), glowCol(0xff5040, 1.9), m); }
   }
+  if (o.beard) { // full beard: a curved sheet from ear to ear, lowest and thickest at the chin
+    hb.add('cloth', sheet((u, v) => { const a = (u - .5) * 2.9, c = Math.cos(a), k = Math.max(0, c), mid = Math.exp(-((a / 0.42) ** 2)); const y0 = 0.012 - 0.052 * smooth(0.1, 0.75, k) - 0.03 * mid, y1 = -0.075 - 0.072 * smooth(0.1, 1, k), y = y0 + (y1 - y0) * (1 - v), t = 1 - v, low = smooth(0, 1, -y / HH); const r = 1.05 + 0.13 * Math.sin(t * Math.PI * 0.8) + 0.03 * Math.sin(a * 24 + t * 5) * t; return V(Math.sin(a) * HW * (1 - 0.3 * low) * r, y, Math.cos(a) * (0.088 + 0.024 * k * k) * (1 - 0.1 * t * t) * r); }, seg(34), 10, 0.012), o.beard, null, (x, y) => 0.72 + 0.45 * Math.max(0, Math.sin(x * 420 + y * 60)));
+  }
   hat(hb, o); put(hb, head, hs);
 
   // ---- arms ----
@@ -292,12 +295,13 @@ export function humanoid(o) {
     const boot = loft([[-0.072, 0.024, 0.03, 0, 0.012], [-0.05, 0.039, 0.048, 0, 0.008], [0.02, 0.041, 0.052, 0, 0.004], [0.09, 0.047, 0.036, 0, 0.018], [0.145, 0.045, 0.03, 0, 0.022], [0.18, 0.03, 0.022, 0, 0.026], [0.187, 0.01, 0.01, 0, 0.028]], { nu: 16, nv: 16, warp: p => { p.z = Math.min(p.z, 0.044); } }).rotateX(Math.PI / 2); // built along +z, soles down
     K.add('leather', boot, shoe, xf(0, -0.46, 0), (x, y, z) => 0.8 + 0.5 * smooth(0.06, 0.15, z)); K.add('leather', loft([[-0.075, 0.026, 0.008], [-0.04, 0.042, 0.008], [0.03, 0.038, 0.007], [0.1, 0.05, 0.007], [0.16, 0.044, 0.007], [0.192, 0.016, 0.007]], { nu: 14, nv: 12, power: 4 }).rotateX(Math.PI / 2), INK, xf(0, -0.505, 0));
     for (let i = 0; i < 4; i++) K.add('cloth', slab(0.036, 0.004, 0.005), INK, xf(0, -0.425 - i * 0.012, 0.052 + i * 0.012, -0.8));
+    if (o.cuffs) { K.add('leather', loft([[-0.07, 0.066, 0.076], [-0.1, 0.07, 0.08], [-0.17, 0.066, 0.076], [-0.175, 0.052, 0.06]].map(r => [r[0], r[1] * f, r[2] * f, 0, -0.006]), { nu: seg(16), nv: 6 }), o.cuffs); K.add('leather', loft([[-0.16, 0.056, 0.066], [-0.28, 0.054, 0.063], [-0.4, 0.05, 0.062]].map(r => [r[0], r[1] * f, r[2] * f, 0, -0.004]), { nu: seg(16), nv: 6 }), new THREE.Color(o.cuffs).multiplyScalar(0.8)); }
     put(K, kn, s); return { hp, kn };
   }
   rig.parts.legL = leg(-1); rig.parts.legR = leg(1);
 
   // ---- coat tails: two hanging panels, each hinged so it follows its own leg ----
-  const len = long ? 0.66 : jacket ? 0.17 : 0; rig.parts.tails = [];
+  const len = long ? o.coatLen || 0.66 : jacket ? 0.17 : 0; rig.parts.tails = [];
   if (len) for (const side of [-1, 1]) {
     const piv = new THREE.Group(); piv.position.y = 0.04 * s; hips.add(piv); const B = new Bag(), flare = (o.flare || 1), gap = long ? 0.2 : 0.1;
     B.add('cloth', sheet((u, v) => { const uu = side > 0 ? u : 1 - u; const a = gap * (1 + v * 0.9) + uu * (Math.PI + 0.1 - gap); const fl = 1 + v * (long ? 0.5 : 0.16) * flare, fold = 1 + v * 0.05 * Math.sin(uu * 19 + side) + v * v * 0.03 * Math.sin(uu * 43); const hem = v > 0.98 && long ? 0.012 * Math.sin(uu * 31) + 0.008 * Math.sin(uu * 67) : 0;
