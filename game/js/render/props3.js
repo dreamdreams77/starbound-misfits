@@ -12,22 +12,6 @@ const plain = (c, r = 0.85) => new THREE.MeshStandardMaterial({ color: c, roughn
 const sh = (m, c = true, r = true) => { m.castShadow = c; m.receiveShadow = r; return m; };
 
 Object.assign(PROPS, {
-  // The great refractor. A Chronometer object: in the past it can be aged (swung) to point elsewhere.
-  telescope(w, p) {
-    const g = new THREE.Group();
-    const base = sh(new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, 1.2, 16), iron())); base.position.y = 0.6; g.add(base);
-    const yoke = new THREE.Group(); yoke.position.y = 1.4; g.add(yoke);
-    for (const sx of [-1, 1]) { const arm = sh(new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.2, 0.5), brass())); arm.position.set(sx * 0.9, 1.1, 0); yoke.add(arm); }
-    const tube = new THREE.Group(); tube.position.y = 2.0; yoke.add(tube);
-    const t = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.75, 7.5, 20), brass())); t.rotation.x = Math.PI / 2; t.position.z = 1.2; tube.add(t);
-    const lensM = new THREE.Mesh(new THREE.CircleGeometry(0.53, 24), glowMat(0xbfe8ff, 1.6)); lensM.position.z = 4.96; tube.add(lensM);
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 40, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
-    beam.rotation.x = Math.PI / 2; beam.position.z = 25; tube.add(beam);
-    g.position.set(p.x, p.y || 0, p.z); w.add(g); w.circle(p.x, p.z, 1.8, (p.y || 0) - 1, (p.y || 0) + 4);
-    const o = { id: p.id, type: 'telescope', x: p.x, z: p.z, group: g, yoke, tube, beam, state: p.aimed ? 'aged' : 'now', label: p.label || 'Great refractor' };
-    o.lit = !!p.lit; o.paint = () => { yoke.rotation.y = o.state === 'aged' ? (p.aimYaw ?? 1.2) : (p.restYaw ?? 0); tube.rotation.x = o.state === 'aged' ? (p.aimPitch ?? -0.1) : -0.7; beam.visible = o.lit; };
-    o.paint(); w.objects.set(p.id, o);
-  },
   // A tree in the Coalsack Wood: a life that never happened, with a brass plaque.
   // Rows of trees for a forest floor (scenery only).
   grove(w, p) { // planted the same way every visit, so a clear path stays clear

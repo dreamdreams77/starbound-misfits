@@ -240,16 +240,7 @@ export function skyline(w, kind, hor, R, b) {
 // The one big thing on the horizon that says where you are.
 export function landmark(w, id, b) {
   const cx = (b.x0 + b.x1) / 2; let zc = b.z0;
-  if (/observatory/.test(id)) { // the great dome with its telescope and two rings of written starlight
-    const z = zc - 19, g = group(p => {
-      for (const [y, r, h] of [[-6, 17, 8], [2, 15.5, 6], [8, 14.5, 3.5]]) { p.cyl('stone', STONE, 0, y + h / 2, 0, r, h, { seg: 40 }); p.cyl('stone', STONE, 0, y + h, 0, r + 0.5, 0.5, { seg: 40 }); }
-      for (let i = 0; i < 22; i++) { const a = i / 22 * TAU, q = p.at(Math.sin(a) * 15.5, 3, Math.cos(a) * 15.5, a); archWindow(q, 1.7, 3.6, i % 3 ? 0.95 : 0.3); pilaster(p.at(Math.sin(a + 0.143) * 15.45, 2, Math.cos(a + 0.143) * 15.45, a + 0.143), 6, 0.6); const c = p.at(Math.sin(a) * 14.5, 8.6, Math.cos(a) * 14.5, a); c.box('brass', BRASS, 0, 1.3, 0.1, 2.6, 0.3, 0.2, 0, 0, i % 2 ? 0.7 : -0.7); }
-      p.geo('plate', new THREE.SphereGeometry(13.6, 40, 16, 0, TAU, 0, Math.PI / 2), 0x7a9a86, 0, 11.6, 0); for (let i = 0; i < 16; i++) { if (i === 2) continue; p.geo('plate', new THREE.TorusGeometry(13.65, 0.16, 5, 20, Math.PI / 2), RUST, 0, 11.6, 0, 0, i / 16 * TAU, 0); }
-      const t = p.at(2.5, 18.5, 5, 0.5, -0.62); t.cyl('brass', 0xd0b088, 0, 0, 7, 1.7, 9, { rx: Math.PI / 2, seg: 24, top: 1.2 }); t.cyl('brass', 0xb89468, 0, 0, 13, 2.35, 4, { rx: Math.PI / 2, seg: 24 }); for (const q of [3, 7, 11, 14.8]) t.cyl('plate', DARK, 0, 0, q, q > 10 ? 2.55 : 2.0, 0.5, { rx: Math.PI / 2, seg: 24 }); t.cyl('lit', new THREE.Color(0xa8e8f0).multiplyScalar(0.9), 0, 0, 15.1, 2.0, 0.1, { rx: Math.PI / 2, seg: 24 }); t.cyl('brass', BRASS, 1.9, 1.6, 8, 0.45, 7, { rx: Math.PI / 2 }); gearDraw(t.at(2.1, 0, 4, Math.PI / 2), 1.7, 28);
-    }); g.position.set(cx, 0, z); w.add(g);
-    const rings = [[19, 0.24, 0.1], [16.5, 1.15, -0.13]].map(([r, tilt, sp]) => { const o = group(p => { for (const k of [-0.5, 0.5]) p.ring('plasma', CYAN, 0, 0, k, r, 0.07, { seg: 90, ts: 4 }); for (let i = 0; i < 60; i++) { const a = i / 60 * TAU; p.box('lit', new THREE.Color(CYAN).multiplyScalar(0.9), Math.cos(a) * r, Math.sin(a) * r, 0, 0.08, 0.06 + (i * 7 % 5) * 0.12, 0.5 - (i % 3) * 0.12, 0, 0, a); } }); o.position.set(cx, 17, z); o.rotation.set(Math.PI / 2 + tilt, 0, 0); w.add(o); return [o, sp]; });
-    w.updaters.push(dt => { for (const [o, sp] of rings) o.rotateZ(dt * sp); });
-  } else if (/library/.test(id) && b.x1 - b.x0 > 30) { // round stacks rising out of the mist
+  if (/library/.test(id) && b.x1 - b.x0 > 30) { // round stacks rising out of the mist
     for (const [x, z, r, h] of [[cx - 24, zc - 14, 8, 30], [cx + 25, zc - 12, 8.5, 27], [cx + 3, zc - 22, 10, 38], [b.x0 - 13, 0, 8, 28], [b.x1 + 13, 6, 8, 32]]) { const q = w.kit.pen(x, -6, z); q.cyl('wood', 0x6a5040, 0, h / 2, 0, r - 0.5, h, { seg: 28 });
       for (let y = 5; y < h; y += 5.2) { q.cyl('plate', DARK, 0, y, 0, r + 1.1, 0.3, { seg: 32 }); q.ring('plate', IRON, 0, y + 1.2, 0, r + 1.05, 0.05, { rx: Math.PI / 2, seg: 40, ts: 4 }); for (let i = 0; i < 22; i++) { const a = i / 22 * TAU, k = q.at(Math.sin(a) * r, y, Math.cos(a) * r, a); k.box('plate', IRON, 0, 2.6, -0.25, 0.28, 5, 0.5); k.box('plate', DARK, 0, 0.6, 1.05, 0.05, 1.2, 0.05); for (let s = 0; s < 4; s++) k.box('flat', [0x7c4a34, 0x5c5238, 0x6a3830, 0x4c4a40][(i * 3 + s) % 4], r * 0.143, 0.75 + s * 1.05, -0.38, r * 0.22, 0.75, 0.3); if (i % 2) k.halo(WARM, 0.8, 3, 0.1, 3.4, 0.35, { sy: 5 }); } } }
   }
