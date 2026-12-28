@@ -86,7 +86,8 @@ export class World {
     const wet = d.wet ?? (d.weather === 'rain' || d.weather === 'uprain' ? 0.95 : d.weather === 'snow' || d.weather === 'ash' ? 0.3 : 0.5);
     setMood({ wet, rain: d.weather === 'rain' ? 1 : 0, mist: bright ? 0.12 : open ? 0.34 : 0.22, mistCol: haze.clone().multiplyScalar(1.25), mistY: d.spawns?.start?.y || 0, ink: bright ? 0.5 : 0.8 });
     // hemisphere + moon/key light
-    const hemi = new THREE.HemisphereLight(d.sky?.top ?? 0x92a09a, d.sky?.bottom ?? 0x5c4a34, bright ? (d.ambient ?? 0.55) * 1.4 : ((open ? 0.6 : 1.05) + (d.ambient ?? 0.55) * 0.9) * (E.lowfx ? 1.7 : 1.25)); this.add(hemi); // Low has no reflections, so it gets more fill light
+    const fill = (c, base) => new THREE.Color(c ?? base).lerp(new THREE.Color(base), E.lowfx && !bright ? 0.5 : 0); // and a plainer colour of it, or red skies leave Low in the dark
+    const hemi = new THREE.HemisphereLight(fill(d.sky?.top, 0x92a09a), fill(d.sky?.bottom, 0x5c4a34), bright ? (d.ambient ?? 0.55) * 1.4 : ((open ? 0.6 : 1.05) + (d.ambient ?? 0.55) * 0.9) * (E.lowfx ? 2.7 : 1.25)); this.add(hemi); // Low has no reflections, so it gets more fill light
     const key = new THREE.DirectionalLight(d.keyColor ?? 0x9fc8ff, (d.key ?? 0.55) * 1.5);
     key.position.set(-18, 40, 14); key.castShadow = !E.lowfx;
     key.shadow.mapSize.set(E.quality === 'high' ? 2048 : 1024, E.quality === 'high' ? 2048 : 1024); const sc = key.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.far = 120; key.shadow.bias = -0.0005; key.shadow.normalBias = 0.03;
