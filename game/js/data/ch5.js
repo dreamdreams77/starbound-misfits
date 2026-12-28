@@ -13,6 +13,7 @@ export const AREAS5 = {
     sky: { top: 0x8a9c80, bottom: 0x3a3424 }, stars: false, hole: null, weather: 'motes',
     spawns: { start: { x: -24, z: 20, rot: Math.PI * 0.8 }, bench: { x: -20, z: 14, rot: Math.PI } },
     props: [
+      { t: 'crate', x: 5.5, z: -12.5, s: 1.1 }, { t: 'crate', x: -32.5, z: -26, s: 0.95 }, { t: 'crate', x: -20, z: 2, s: 1.2 }, { t: 'crate', x: -16.5, z: 22.5, s: 1.1 }, { t: 'crate', x: 27.5, z: -14, s: 0.95 },
       { t: 'floor', x: 0, z: 0, w: 70, d: 60, mat: 'moss', tile: 8, wet: false, color: 0xd8d0a0 }, { t: 'floor', x: 0, z: 0, w: 110, d: 100, h: -0.03, mat: 'moss', tile: 8, color: 0xb0a880, walk: false },
       { t: 'rails', x1: -46, z1: 25, x2: 0, z2: 25, y: 0 },
       { t: 'train', x: -30, z: 25, cars: 1, color: 0x2a3a4a, engine: true },

@@ -7,6 +7,7 @@ export const AREAS3 = {
     sky: { top: 0x5a1e10, bottom: 0x140806 }, hole: null, stars: true,
     spawns: { start: { x: -16, z: 14, rot: Math.PI * 0.75 }, bench: { x: -14, z: 10, rot: Math.PI }, fromFurnace: { x: 0, z: -22, rot: 0 }, fromDepot: { x: -28, z: 0, rot: Math.PI / 2 } },
     props: [
+      { t: 'crate', x: 15.5, z: 15, s: 1.1 }, { t: 'crate', x: -31.5, z: -13.5, s: 0.95 }, { t: 'crate', x: -23, z: 25.5, s: 1.2 },
       { t: 'sun', dir: [0.15, 0.32, -1], r: 46, color: 0xff3a14 },
       { t: 'floor', x: 0, z: 0, w: 66, d: 54, mat: 'concrete', tile: 4, wet: false },
       { t: 'rails', x1: -34, z1: 22, x2: 34, z2: 22, y: 0 }, { t: 'train', x: -30, z: 22, cars: 2, color: 0x22201e, engine: true, dark: true },
@@ -42,6 +43,7 @@ export const AREAS3 = {
     name: 'Kiln: the Furnace Floor', chapter: 3, district: 'Kiln', music: 'kiln', fog: { color: 0x1e140e, density: 0.019 }, ambient: 0.55, key: 0.25, keyColor: 0xffb080, stars: false, hole: null,
     spawns: { start: { x: 0, z: 13, rot: Math.PI }, fromYard: { x: 0, z: 13, rot: Math.PI } },
     props: [
+      { t: 'crate', x: 22.5, z: 6, s: 1.1 }, { t: 'crate', x: 2, z: 18.5, s: 0.95 },
       { t: 'floor', x: 0, z: -4, w: 50, d: 40, mat: 'flagstone', tile: 3, color: 0x8a7a6c }, { t: 'floor', x: 0, z: 18, w: 6, d: 4, mat: 'flagstone', tile: 3, color: 0x8a7a6c },
       { t: 'wall', x: 0, z: -24.3, w: 50, d: 0.6, hgt: 16, mat: 'brick' }, { t: 'wall', x: -25.3, z: -4, w: 0.6, d: 40, hgt: 16, mat: 'brick' }, { t: 'wall', x: 25.3, z: -4, w: 0.6, d: 40, hgt: 16, mat: 'brick' },
       { t: 'wall', x: -14, z: 16.3, w: 22, d: 0.6, hgt: 16, mat: 'brick' }, { t: 'wall', x: 14, z: 16.3, w: 22, d: 0.6, hgt: 16, mat: 'brick' },
@@ -64,6 +66,7 @@ export const AREAS3 = {
     sky: { top: 0x5a1e10, bottom: 0x140806 }, hole: null, dress: false, wet: 0.6,
     spawns: { start: { x: -22, z: 0, rot: Math.PI / 2 }, fromYard: { x: -22, z: 0, rot: Math.PI / 2 } },
     props: [
+      { t: 'crate', x: 27, z: -11.5, s: 1.1 }, { t: 'crate', x: 8, z: 20.5, s: 0.95 },
       { t: 'sun', dir: [1, 0.4, -0.17], r: 24, color: 0xff4a1c },
       { t: 'floor', x: 0, z: 0, w: 56, d: 44, mat: 'concrete', tile: 4 },
       { t: 'engineshed', x: 0, z: 0, len: 56, half: 14, hoists: [[-20, -1, 1.7], [-4, -1, 1.2], [12, 1, 1.9], [-20, 1, 1.3], [20, -1, 1.5]] }, { t: 'shedend', x: 27.9, z: 0, half: 14, rot: -Math.PI / 2, shut: true }, { t: 'shedend', x: -27.9, z: 0, half: 14, rot: Math.PI / 2 },

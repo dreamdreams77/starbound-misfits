@@ -158,7 +158,7 @@ function loadArea(id, spawnKey = 'start', titleOnly = false) {
   // persistent map state
   for (const s of def.sectors || []) if (S.flag(`sector_${id}_${s.id}`)) G.world.revealSector(s.id, true);
   for (const [k, v] of Object.entries(S.d.era[id] || {})) if (k.startsWith('o:')) { const o = G.world.objects.get(k.slice(2)); if (o && o.state !== v) CB.applyChrono(o, v === 'aged' ? 'age' : 'rewind', false); }
-  for (const c of G.world.smash) if (S.flag(`crate_${id}_${c.key}`)) clearCrate(c); // whacked on an earlier visit
+  for (const c of G.world.smash) if (S.flag(`crate_${id}_${c.key}`)) { if (def.hush) c.gone = true; else clearCrate(c); } // whacked on an earlier visit
   AREAS[id].onLoad?.({ G, S, CB, UI });
   if (id === 'undercroft') for (const r of ROOMS) { G.world.applyFade(r, S.d.anchors[r] ? 0 : (S.d.fade[r] || 0)); }
   for (const av of G.world.anchorsVis) if (av.beacon) av.beacon.visible = !!S.d.anchors[av.zone];
@@ -479,7 +479,7 @@ function nearby() {
   }
   if (!best) for (const c of G.world.smash) { // people and evidence first, vandalism second
     if (c.gone || !c.mesh.visible || Math.abs(c.y - L.pos.y) > 1.2) continue;
-    const d = dist(L.pos.x, L.pos.z, c.x, c.z) - c.s / 2; if (d < 1.5 && d < bd) { bd = d; best = { kind: 'crate', c, label: 'Whack the crate' }; }
+    const d = dist(L.pos.x, L.pos.z, c.x, c.z) - c.s / 2; if (d < 1.5 && d < bd) { bd = d; best = { kind: 'crate', c, label: AREAS[G.areaId].hush ? 'Lift the lid, quietly' : 'Whack the crate' }; }
   }
   return best;
 }
@@ -496,11 +496,16 @@ function interactions() {
   if (t && I.pressed('interact')) act(t);
 }
 function clearCrate(c) { c.gone = true; c.mesh.visible = false; const i = G.world.walls.indexOf(c.col); if (i >= 0) G.world.walls.splice(i, 1); }
+function inCrate(area) { // what the next one here has in it
+  const k = CRATES[area] ? area : AREAS[area].chapter || 1, f = `crates_in_${k}`, n = S.flag(f) || (k === 1 && S.flag('crates_whacked')) || 0;
+  S.setFlag(f, n + 1, 'whack'); S.setFlag('crates_whacked', (S.flag('crates_whacked') || 0) + 1, 'whack'); const [line, fx] = CRATES[k][n % CRATES[k].length]; UI.toast(line); applyFx([fx], []);
+}
 async function whack(c) { // one swing, and whatever was in it is yours
   const L = G.leader, W = G.world, area = G.areaId, dx = c.x - L.pos.x, dz = c.z - L.pos.z, d = Math.hypot(dx, dz) || 1; if (c.gone || c.hit) return; c.hit = true;
+  if (AREAS[area].hush) { c.gone = true; L.wantRot = Math.atan2(dx, dz); S.setFlag(`crate_${area}_${c.key}`, true, 'whack'); inCrate(area); return; } // people are asleep
   L.vel.set(0, 0, 0); L.wantRot = Math.atan2(dx, dz); L.state = 'attack'; L.rig.animT = 0; L.lock = 0.5; sfx('whiff'); await sleep(170); if (G.world !== W || G.mode !== 'explore') { c.hit = false; L.lock = 0; return; }
-  clearCrate(c); S.setFlag(`crate_${area}_${c.key}`, true, 'whack'); PROPS.cratebits(W, { x: c.x, y: c.y, z: c.z, s: c.s, dx: dx / d, dz: dz / d }); sfx('heavy'); sfx('crack'); shake(0.18);
-  const n = (S.flag('crates_whacked') || 0) + 1; S.setFlag('crates_whacked', n, 'whack'); const [line, fx] = CRATES[(n - 1) % CRATES.length]; UI.toast(line); applyFx([fx], []); await sleep(330); if (L.state === 'attack' && G.mode === 'explore') { L.lock = 0; L.state = 'idle'; }
+  clearCrate(c); S.setFlag(`crate_${area}_${c.key}`, true, 'whack'); PROPS.cratebits(W, { x: c.x, y: c.y, z: c.z, s: c.s, tint: c.tint, dx: dx / d, dz: dz / d }); sfx('heavy'); sfx('crack'); shake(0.18);
+  inCrate(area); await sleep(330); if (L.state === 'attack' && G.mode === 'explore') { L.lock = 0; L.state = 'idle'; }
 }
 async function act(t) {
   if (t.kind === 'crate') return whack(t.c);

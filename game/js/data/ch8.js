@@ -9,6 +9,7 @@ export const AREAS8 = {
     spawns: { start: { x: -24, z: 16, rot: Math.PI * 0.75 }, bench: { x: -18, z: 12, rot: Math.PI }, spa: { x: 14, z: -6, rot: Math.PI }, fromBaths: { x: -5, z: -15.6, rot: 0 } },
     onLoad({ S }) { for (const who of ['mirfak', 'capella']) if (S.flag('left_' + who) && S.grudgeScore(who, 'sirius') >= 0 && !S.flag('can_return_' + who)) S.setFlag('can_return_' + who, true, 'grudge'); },
     props: [
+      { t: 'crate', x: -12, z: 19, s: 1.1 }, { t: 'crate', x: 11, z: 1, s: 0.95 }, { t: 'crate', x: 30.5, z: 24, s: 1.2 }, { t: 'crate', x: -32, z: -8, s: 1.1 }, { t: 'crate', x: -9.5, z: -3, s: 0.95 },
       { t: 'floor', x: 0, z: 0, w: 66, d: 50, mat: 'tile', tile: 5, color: 0xffeedd },
       { t: 'rails', x1: -40, z1: 21, x2: -8, z2: 21, y: 0 },
       { t: 'train', x: -30, z: 21, cars: 1, color: 0x2a3a4a, engine: true },
@@ -37,6 +38,7 @@ export const AREAS8 = {
     sky: { top: 0x10181c, bottom: 0x0a0e10 }, stars: false, hole: null, dress: false, wet: 0.35,
     spawns: { start: { x: 0, z: 15, rot: Math.PI } },
     props: [
+      { t: 'crate', x: 12.5, z: 16.5, y: 0.54, s: 1.1 }, { t: 'crate', x: -9.5, z: -7.5, y: 0.54, s: 0.95 },
       { t: 'floor', x: 0, z: 1, w: 27, d: 34, mat: 'flagstone', tile: 5 },
       ...[[0, -16.3, 27, 0.6], [0, 18.3, 27, 0.6], [-13.7, 1, 0.6, 35], [13.7, 1, 0.6, 35]].map(([x, z, w, d]) => ({ t: 'wall', x, z, w, d, hgt: 13, mat: 'ashlar', plain: true, tile: 5 })),
       // two steps up to the side aisles

@@ -9,6 +9,7 @@ export const AREAS6 = {
     sky: { top: 0x12120e, bottom: 0x080806 }, stars: false, hole: null, dress: false,
     spawns: { start: { x: 0, z: 22, rot: Math.PI }, bench: { x: -8, z: 18, rot: Math.PI }, fromPast: { x: -18, z: 0, rot: Math.PI / 2 }, reading: { x: 0, z: -4, rot: Math.PI } },
     props: [
+      { t: 'crate', x: 24, z: -26, s: 1.1 }, { t: 'crate', x: -27, z: 17, s: 0.95 }, { t: 'crate', x: 27, z: 4, s: 1.2 },
       { t: 'floor', x: 0, z: 0, w: 56, d: 54, mat: 'flagstone', tile: 6.4 },
       ...[[0, -27.3, 56, 0.6], [-28.3, 0, 0.6, 54], [28.3, 0, 0.6, 54], [-16, 27.3, 24, 0.6], [16, 27.3, 24, 0.6]].map(([x, z, w, d]) => ({ t: 'wall', x, z, w, d, hgt: 19, mat: 'ashlar', plain: true, tile: 5 })),
       { t: 'wall', x: 0, z: 27.3, w: 8, d: 0.6, y: 8, hgt: 11, mat: 'ashlar', plain: true, tile: 5, solid: false },
@@ -47,6 +48,7 @@ export const AREAS6 = {
     sky: { top: 0x9a8468, bottom: 0x5c4028 }, stars: false, hole: null, dress: false,
     spawns: { start: { x: -6.6, z: 0, rot: Math.PI / 2 }, oldlight: { x: -6.6, z: 0, rot: Math.PI / 2 } },
     props: [
+      { t: 'crate', x: -12, z: -3, s: 1.1 },
       { t: 'floor', x: -1, z: 0, w: 24, d: 10, mat: 'planks', tile: 4 }, { t: 'aisleceiling', x: -1, z: 0, y: 8.6, w: 24, d: 10 },
       { t: 'wall', x: -1, z: -5.3, w: 24, d: 0.6, hgt: 9, mat: 'planks', plain: true }, { t: 'wall', x: -1, z: 5.3, w: 24, d: 0.6, hgt: 9, mat: 'planks', plain: true }, { t: 'wall', x: -13.3, z: 0, w: 0.6, d: 10, hgt: 9, mat: 'planks', plain: true }, { t: 'wall', x: 11.3, z: 0, w: 0.6, d: 10, hgt: 9, mat: 'plaster', plain: true, tint: 0xa8947c },
       { t: 'draftroom', x0: -13, x1: 11, half: 5, h: 8.6, sh: 4.2, ladders: [[0.55, -1], [-6.4, 1]] },

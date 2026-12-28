@@ -9,6 +9,7 @@ export const AREAS7 = {
     onLoad({ G, S }) { G.world.flag = f => S.flag(f); }, // the rain, the roofs and the light follow the Ledger
     spawns: { start: { x: -27, z: -1, rot: Math.PI / 2 }, bench: { x: -18, z: 1.6, rot: Math.PI / 2 }, pier: { x: 14, z: -6, rot: Math.PI / 2 } },
     props: [
+      { t: 'crate', x: -7.5, z: 3.5, s: 1.1 }, { t: 'crate', x: 20.5, z: 6, s: 0.95 }, { t: 'crate', x: -34.5, z: 4, s: 1.2 }, { t: 'crate', x: 8, z: -11, s: 1.1 }, { t: 'crate', x: -21.5, z: -15, s: 0.95 }, { t: 'crate', x: 36.5, z: -16, s: 1.2 },
       { t: 'floor', x: -12, z: 0, w: 46, d: 40, mat: 'cobble', tile: 10, wet: true },
       { t: 'sea', x: 30, z: 0, y: -1.45, w: 260, d: 260 }, { t: 'quaywall', x: 11.4, z: 0, d: 40 },
       // Brine Street, and the platform that runs along it

@@ -9,6 +9,7 @@ export const AREAS9 = {
     sky: { top: 0x6a7470, bottom: 0x2c241a }, hole: null, weather: 'motes',
     spawns: { start: { x: 0, z: 24, rot: Math.PI }, bench: { x: -6, z: 20, rot: Math.PI }, court: { x: 0, z: -12, rot: Math.PI }, chute: { x: -22, z: 18, rot: Math.PI * 0.75 } },
     props: [
+      { t: 'crate', x: 7, z: 17, s: 1.1 }, { t: 'crate', x: -26.5, z: -8.5, s: 0.95 }, { t: 'crate', x: 26.5, z: -10.5, s: 1.2 }, { t: 'crate', x: -24, z: 22.5, s: 1.1 }, { t: 'crate', x: 26.5, z: 8.5, s: 0.95 }, { t: 'crate', x: -7.5, z: -46, s: 1.2 },
       { t: 'stillcity' }, { t: 'indexgate', z: -20.4, door: 'court_door', text: 'THE INDEX OF CORRECTIONS · ALL ENQUIRIES IN WRITING' }, { t: 'inlay', z0: 19, z1: -15 },
       { t: 'floor', x: 0, z: 4, w: 56, d: 48, mat: 'marble', tile: 6 },
       { t: 'wall', x: 0, z: 28.3, w: 56, d: 0.6, hgt: 9, mat: 'deco' }, { t: 'floor', x: 0, z: -20.5, w: 8, d: 1.6, mat: 'marble', tile: 5 },

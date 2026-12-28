@@ -9,6 +9,7 @@ export const AREAS10 = {
     spawns: { start: { x: 0, z: 26, rot: Math.PI }, bench: { x: -8, z: 22, rot: Math.PI }, dock: { x: 0, z: 2, rot: Math.PI } },
     onLoad({ G, S }) { G.world.flag = f => S.flag(f); }, // the engine's speed and the gallery follow the story
     props: [
+      { t: 'crate', x: -10, z: 25, s: 1.1 }, { t: 'crate', x: 22.5, z: -5.5, s: 0.95 }, { t: 'crate', x: 12.5, z: 24, s: 1.2 }, { t: 'crate', x: -21.5, z: 13, s: 1.1 }, { t: 'crate', x: 22, z: 11.5, s: 0.95 },
       { t: 'floor', x: 0, z: 2, w: 52, d: 56, mat: 'marble', tile: 6 },
       { t: 'yearhall', x: 0, z: 2, a: 25.4, b: 27.4, n: 24, eye: -15, hum: 6, text: 'THE RECORD COMPILES AT MIDNIGHT' },
       { t: 'bench', x: -8, z: 23, rot: Math.PI, save: true },

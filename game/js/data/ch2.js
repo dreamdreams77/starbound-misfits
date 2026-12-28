@@ -7,6 +7,7 @@ export const AREAS2 = {
     sky: { top: 0x2a2048, bottom: 0x0a0808 }, hole: [0.3, 0.7, -0.5],
     spawns: { start: { x: -4, z: 20.5, rot: Math.PI }, bench: { x: -10.5, z: 11.4, rot: Math.PI }, fromHospice: { x: 24, z: -18, rot: -Math.PI / 2, y: -4 }, fromClearing: { x: -17, z: -17, rot: Math.PI / 2, y: 4 } },
     props: [
+      { t: 'crate', x: 23.5, z: 13.5, s: 1.1 },
       { t: 'eclipse', dir: [-0.25, 0.5, -1], r: 28, i: 0.8 },
       // arrival deck and the night freight
       { t: 'floor', x: -10, z: 21, w: 40, d: 8, mat: 'planks', tile: 3, th: 0.6 },
@@ -90,10 +91,11 @@ export const AREAS2 = {
   },
 
   penumbra_hospice: {
-    name: 'Penumbra: the Hospice of Last Light', chapter: 2, district: 'Penumbra', music: 'hospice', dress: false, fog: { color: 0x262734, density: 0.014 }, ambient: 1.35, key: 0.15, stars: false, hole: null,
+    name: 'Penumbra: the Hospice of Last Light', chapter: 2, hush: true, district: 'Penumbra', music: 'hospice', dress: false, fog: { color: 0x262734, density: 0.014 }, ambient: 1.35, key: 0.15, stars: false, hole: null,
     onLoad({ G, S }) { G.world.flag = f => S.flag(f); G.world.leaderAt = () => G.leader?.pos; }, // the gates, the glass and the jars all wait on the Engine
     spawns: { start: { x: 0, z: 22.6, rot: Math.PI }, fromMarket: { x: 0, z: 22.6, rot: Math.PI }, chapel: { x: 0, z: 1.6, rot: Math.PI }, bench: { x: 10.4, z: 23.4, rot: Math.PI } },
     props: [
+      { t: 'crate', x: 12.5, z: 10.5, s: 1.1 }, { t: 'crate', x: -3, z: 25.5, s: 0.95 },
       { t: 'floor', x: 0, z: 4, w: 29, d: 47, mat: 'concrete', tile: 4 },
       ...[[0, -18.3, 29, 0.6], [0, 26.9, 29, 0.6], [-14.3, 4.3, 0.6, 46], [14.3, 4.3, 0.6, 46]].map(([x, z, w, d]) => ({ t: 'wall', x, z, w, d, hgt: 15, mat: 'ashlar', plain: true, fight: true, tile: 4, tint: 0xb4b0b0 })),
       { t: 'cathedral', A: 7, B: 14, z0: 4.4, z1: 26.6, zc: -18, n: 5 }, { t: 'chapelgate', z: 4.4, w: 5.2, B: 14 },
@@ -115,6 +117,7 @@ export const AREAS2 = {
     name: 'Penumbra: the Clearing House', chapter: 2, district: 'Penumbra', music: 'undercroft', dress: false, fog: { color: 0x18211f, density: 0.014 }, ambient: 1.15, key: 0.3, stars: false, hole: null,
     spawns: { start: { x: -14.5, z: 0, rot: Math.PI / 2 }, fromMarket: { x: -14.5, z: 0, rot: Math.PI / 2 } },
     props: [
+      { t: 'crate', x: -19, z: 7.5, s: 1.1 },
       { t: 'floor', x: -1, z: 0, w: 40, d: 21, mat: 'marble', tile: 4 },
       ...[[-1, -10.3, 40, 0.6], [-1, 10.3, 40, 0.6], [-20.3, 0, 0.6, 21], [18.3, 0, 0.6, 21]].map(([x, z, w, d]) => ({ t: 'wall', x, z, w, d, hgt: 12.4, mat: 'concrete', plain: true, tile: 6, tint: 0x5c6c66 })),
       { t: 'clearinghall', x0: -20, x1: 18, Z: 10, drain: -11, lamps: [[-13, -4.6], [-13, 4.6], [-3, -4.6], [-3, 4.6], [7, -4.6], [7, 4.6]] },

@@ -8,6 +8,7 @@ export const AREAS4 = {
     sky: { top: 0x101a3a, bottom: 0x05060c }, stars: true, hole: null, weather: 'motes',
     spawns: { start: { x: -4, z: 18, rot: Math.PI }, bench: { x: -10, z: 12, rot: Math.PI }, fromPast: { x: 0, z: 10.5, rot: Math.PI }, office: { x: 15, z: 0, rot: -Math.PI / 2 }, fromCollege: { x: -27.4, z: 10, rot: Math.PI / 2 } },
     props: [
+      { t: 'crate', x: 3.5, z: 14, s: 1.1 }, { t: 'crate', x: -21.5, z: 22, s: 0.95 }, { t: 'crate', x: 30.5, z: 4.5, s: 1.2 },
       { t: 'floor', x: 0, z: 0, w: 64, d: 52, mat: 'concrete', tile: 6, wet: false },
       // the halt and the Long Exposure
       { t: 'floor', x: -6, z: 21, w: 30, d: 5, mat: 'planks', tile: 3, th: 0.5 },
@@ -45,6 +46,7 @@ export const AREAS4 = {
     sky: { top: 0xa8b4b8, bottom: 0x6a6452 }, stars: true, hole: null, dress: false, wet: 0.2,
     spawns: { start: { x: 0, z: 12.6, rot: Math.PI } },
     props: [
+      { t: 'crate', x: -8.5, z: 1, s: 1.1 }, { t: 'crate', x: 14, z: -8.5, s: 0.95 },
       { t: 'floor', x: 0, z: -1, w: 31, d: 36, mat: 'flagstone', tile: 5 },
       { t: 'collegerange', x: -11, z: -1, n: 7, b: 34 / 7, rot: Math.PI / 2, feat: { 4: 'gable', 1: 'chimney' } }, { t: 'collegerange', x: 11, z: -1, n: 7, b: 34 / 7, rot: -Math.PI / 2, feat: { 2: 'gable', 5: 'chimney' }, lit: [2] },
       { t: 'collegerange', x: -7, z: -14, n: 2, b: 4, feat: { 0: 'chimney' } }, { t: 'collegerange', x: 7, z: -14, n: 2, b: 4, feat: { 1: 'chimney' } }, { t: 'collegeporch', x: 0, z: -14, w: 6 },
@@ -63,12 +65,12 @@ export const AREAS4 = {
     spawns: { start: { x: 0, z: 10.5, rot: Math.PI }, oldlight: { x: 0, z: 10.5, rot: Math.PI } },
     props: [
       { t: 'floor', x: 0, z: 0, w: 64, d: 52, mat: 'flagstone', tile: 6 },
-      { t: 'starhall', x: 0, z: -6, slit: 160 },
+      { t: 'starhall', x: 0, z: -6, slit: 160 }, { t: 'crate', x: 5, z: -15.2, s: 1.1 }, { t: 'crate', x: 3.6, z: -15.8, s: 0.8 }, { t: 'crate', x: 9.4, z: -11, s: 0.9 },
       { t: 'telescope', id: 'refractor_p', x: 0, z: -6, restYaw: 2.3, aimYaw: 1.35, aimPitch: -0.05, lit: true, label: 'The great refractor' },
       { t: 'oldlight', x: 6, z: 11, color: 0xffe0b0 },
       { t: 'obsdesk', x: -5.6, z: 0.4, chair: -0.2 }, { t: 'obsdesk', x: 5.8, z: 0.4, chair: false }, { t: 'redactor_machine', x: 8.6, z: -3.4, rot: -0.7 },
       { t: 'oillamps', top: 18, i: 26, at: [[-4.4, 6, -2.6], [4.4, 6.2, -2.6]] },
-      { t: 'obsbits', steps: [2.9, -4.4, 0.9], screen: [7.4, -13, -0.5], crates: [[5, -15.2, 1.1, 0.2], [3.6, -15.8, 0.8, -0.1], [9.4, -11, 0.9, 0.4]], chairs: [[-8.8, -6.4, 1.5], [-8.7, -7.3, 1.4], [-8.5, -8.2, 1.3], [-8.1, -9.1, 1.1], [-7.6, -9.9, 1], [-7, -10.6, 0.9]], coat: 3, rolls: [[-5.4, -15], [-3.8, -16], [2, -16.6]], papers: [[-3.4, 1.8, 1.4, 5], [3.4, 0.4, 1.5, 6], [1.6, 3, 1, 3], [-2.6, -9.8, 2, 5], [6.6, -5.6, 1.4, 4]], books: [[-3.2, 3.4, 0.4], [-4.2, -13, 1], [3.4, -9.6, 2]] },
+      { t: 'obsbits', steps: [2.9, -4.4, 0.9], screen: [7.4, -13, -0.5], crates: [], chairs: [[-8.8, -6.4, 1.5], [-8.7, -7.3, 1.4], [-8.5, -8.2, 1.3], [-8.1, -9.1, 1.1], [-7.6, -9.9, 1], [-7, -10.6, 0.9]], coat: 3, rolls: [[-5.4, -15], [-3.8, -16], [2, -16.6]], papers: [[-3.4, 1.8, 1.4, 5], [3.4, 0.4, 1.5, 6], [1.6, 3, 1, 3], [-2.6, -9.8, 2, 5], [6.6, -5.6, 1.4, 4]], books: [[-3.2, 3.4, 0.4], [-4.2, -13, 1], [3.4, -9.6, 2]] },
       { t: 'forms', x: 0, z: -10, n: 10, spread: 14 },
       { t: 'sign', text: 'REGISTRY WORKS IN PROGRESS · THE EASTERN SKY IS CLOSED', x: 7.2, z: -12.6, y: 2.5, s: 0.26, rot: -0.5 },
       { t: 'floor', x: 22, z: 0, w: 12, d: 12, mat: 'planks', tile: 3, th: 0.3 },

@@ -7,6 +7,7 @@ import '../game/js/data/chapters.js';
 import { AREAS, PLACES } from '../game/js/data/areas.js';
 import { ENCOUNTERS, ENEMIES } from '../game/js/data/enemies.js';
 import { ITEMS, EVIDENCE } from '../game/js/data/items.js';
+import { CRATES } from '../game/js/data/wit.js';
 import { STRETCHES } from '../game/js/dev/chapters.js';
 import { S, replay } from '../game/js/core/state.js';
 
@@ -74,4 +75,15 @@ test('a save is a list of changes: replaying it gives the same game, health incl
   assert.deepEqual(S.d, before);
   assert.equal(replay(save.base, save.log.slice(0, 1)).flags.met_vela, true);
   assert.deepEqual(replay(save.base, []), save.base);
+});
+
+test('every chapter has crates to whack, and no two have the same thing said about them', () => {
+  const bad = [], count = {}, said = new Set();
+  for (const [area, d] of Object.entries(AREAS)) { const k = CRATES[area] ? area : d.chapter || 1, n = (d.props || []).filter(p => p.t === 'crate' && !p.id).length; count[k] = (count[k] || 0) + n; }
+  for (let c = 1; c <= 10; c++) if (!count[c]) bad.push(`chapter ${c} has no crates`);
+  for (const [k, list] of Object.entries(CRATES)) {
+    if ((count[k] || 0) > list.length) bad.push(`${k}: ${count[k]} crates but only ${list.length} things to find`);
+    for (const [line, [kind, id, n]] of list) { if (said.has(line)) bad.push(`said twice: ${line}`); said.add(line); if (kind === 'give' ? !ITEMS[id] : !['scrip', 'dust'].includes(id)) bad.push(`${k}: no such thing as ${id}`); if (!(n > 0)) bad.push(`${k}: nothing in it`); }
+  }
+  none(bad);
 });
