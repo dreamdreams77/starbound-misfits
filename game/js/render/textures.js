@@ -1,4 +1,4 @@
-// Procedural PBR textures, drawn in code at load (no image files): each kind has a colour map,
+// PBR textures. Most are drawn in code; six surfaces start from a picture in assets/surfaces. Each kind has a colour map,
 // a roughness map (puddles and polish read as wet or worn) and a normal map derived from a height field.
 import * as THREE from 'three';
 
@@ -161,10 +161,25 @@ const KINDS = {
   paper: ({ N, set }) => { for (let i = 0; i < N * N; i++) { const x = i % N / N, y = ((i / N) | 0) / N; const line = ((y * 16) % 1) < 0.04 && x > 0.05 && x < 0.95; const n = fbm(x * 8, y * 8, 3, 8); const c = line ? hex(0x8a7a5a) : mix3(hex(0xdccfb2), hex(0xb8a682), n); set(i, c[0], c[1], c[2], n * 0.3, 0.9); } },
 };
 
+// Pictured surfaces: colour comes from the picture, height from its light and dark, and roughness from how wet it should look.
+// If a picture can't be had in time, the drawn kind of the same name stands in for it.
+const PHOTOS = {
+  brick: { tint: [0.8, 0.74, 0.72], rough: 0.86, scale: 2 }, planks: { tint: [0.92, 0.76, 0.6], rough: 0.8, scale: 1.2 }, cobble: { tint: [0.95, 0.98, 1.02], rough: 0.72, wet: 0.55, scale: 4 },
+  moss: { tint: [0.62, 0.82, 1.05], rough: 0.95, scale: 2.4 }, rust: { tint: [0.86, 0.84, 0.84], rough: 0.8, scale: 1 }, whitetile: { tint: [0.74, 0.8, 0.8], rough: 0.3, scale: 1 },
+};
+KINDS.whitetile = KINDS.tile;
+if (typeof Image !== 'undefined') await Promise.race([new Promise(r => setTimeout(r, 6000)), Promise.all(Object.entries(PHOTOS).map(async ([kind, p]) => {
+  const img = new Image(); img.src = `assets/surfaces/${kind}.jpg`; try { await img.decode(); } catch { return; }
+  KINDS[kind] = ({ N, set }) => {
+    const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data;
+    for (let i = 0; i < N * N; i++) { const r = d[i * 4] / 255, gg = d[i * 4 + 1] / 255, b = d[i * 4 + 2] / 255, l = r * 0.35 + gg * 0.5 + b * 0.15; set(i, r * p.tint[0], gg * p.tint[1], b * p.tint[2], l, clamp01(p.rough - (p.wet || 0) * clamp01((l - 0.2) * 2.2))); }
+  };
+}))]);
+
 const cache = new Map();
 function getKind(kind) {
   const k = KINDS[kind] ? kind : 'concrete';
-  if (!cache.has(k)) cache.set(k, build(k, KINDS[k], { bump: { grate: 6, brick: 4, cobble: 5, planks: 3, bark: 5, rust: 3, deco: 2, cloth: 1.2, marble: 1.5 }[k] }));
+  if (!cache.has(k)) cache.set(k, build(k, KINDS[k], { bump: { grate: 6, brick: 4, cobble: 5, planks: 3, bark: 5, rust: 3, moss: 2.5, whitetile: 2, deco: 2, cloth: 1.2, marble: 1.5 }[k] }));
   return cache.get(k);
 }
 // Back-compat: TEX[kind]() returns the colour map.
@@ -172,8 +187,8 @@ export const TEX = new Proxy({}, { get: (_, k) => () => getKind(k).map });
 
 const METAL = { grate: 0.5, rust: 0.45, brass: 1, iron: 0.55, marble: 0.1, plate: 0.35 };
 export function matFor(kind, rx = 1, ry = 1, extra = {}) {
-  const t = getKind(kind);
-  const c = tex => { if (!tex) return null; const x = tex.clone(); x.needsUpdate = true; x.repeat.set(rx, ry); return x; };
+  const t = getKind(kind), k = PHOTOS[kind]?.scale || 1;
+  const c = tex => { if (!tex) return null; const x = tex.clone(); x.needsUpdate = true; x.repeat.set(rx * k, ry * k); return x; };
   const m = new THREE.MeshStandardMaterial({ map: c(t.map), roughnessMap: c(t.roughnessMap), roughness: 1, metalness: METAL[kind] ?? 0.02, ...extra });
   const n = c(t.normalMap); if (n) { m.normalMap = n; m.normalScale.set(1, 1); }
   m.envMapIntensity = kind === 'brass' || kind === 'iron' ? 0.9 : 0.55;

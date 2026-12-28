@@ -25,7 +25,7 @@ export const AREAS = {
   // ---------------------------------------------------------------- DENEB TERMINAL: the Concourse, now
   concourse: {
     name: 'Deneb Terminal: the Concourse', music: 'concourse', fog: { color: 0x0d151a, density: 0.016 }, ambient: 0.62, key: 0.42, weather: 'rain',
-    roofed: [[-40, -36, 40, 30]], hole: [0.25, 0.8, -0.5], fade: [],
+    roofed: [[-40, -48, 40, 30]], hole: [0.25, 0.8, -0.5], fade: [],
     spawns: {
       start: { x: -3, z: 15, rot: Math.PI }, bench: { x: -8, z: 11, rot: Math.PI }, fromDepot: { x: 29, z: 5, rot: -Math.PI / 2 },
       fromUnder: { x: -28, z: 1, rot: Math.PI / 2 }, fromOmega: { x: 27, z: -17, rot: -Math.PI / 2 }, lightwell: { x: 0, z: 8.5, rot: Math.PI }, liftTop: { x: 6, z: 22, rot: Math.PI / 2, y: 5 }, liftBottom: { x: 2, z: 18.5, rot: Math.PI },
@@ -41,7 +41,7 @@ export const AREAS = {
       { t: 'block', x: 12, z: 22.6, w: 16, d: 6.8, y0: -1, y1: 4.4 }, // boarded in under the office
       { t: 'block', x: 3.2, z: 22, w: 0.4, d: 8, y0: 4.6, y1: 7 },
       // outer walls
-      box(-33, -24, -32, 26, 16), box(32, -24, 33, -21, 16), box(32, -13, 33, 2, 16), box(32, 8, 33, 26, 16), box(-33, 26, 33, 27, 16),
+      box(-33, -24, -32, 26, 16, 'brick'), box(32, -24, 33, -21, 16, 'brick'), box(32, -13, 33, 2, 16, 'brick'), box(32, 8, 33, 26, 16, 'brick'), box(-33, 26, 33, 27, 16, 'brick'),
       box(-42, -48, 42, -47, 18, 'brick'), box(-41, -36, -40, -24, 10, 'brick'), box(40, -36, 41, -24, 10, 'brick'),
       box(-33, -2, -32, 4, 0.1, 'concrete'),
       // first-class waiting room (NW)
@@ -60,11 +60,15 @@ export const AREAS = {
       { t: 'arch', x: 32.4, z: 5, w: 6, h: 9, rot: -Math.PI / 2 }, { t: 'sign', text: 'FREIGHT DEPOT →', x: 31, z: 5, y: 7.5, s: 0.9 },
       { t: 'arch', x: 32.4, z: -17, w: 6, h: 9, rot: -Math.PI / 2 }, { t: 'sign', text: 'PLATFORM Ω', x: 31, z: -17, y: 7.5, s: 1 },
       // big arches and columns
-      { t: 'arch', x: 0, z: -24, w: 26, h: 15 },
+      { t: 'arch', x: 0, z: -24, w: 26, h: 11.4 }, { t: 'lunette', x: 0, y: 11.5, z: -24, w: 23, h: 7.2 },
       ...colGrid([-24, -12, 12, 24], [-18, -4, 10]).filter(c => !(c.x === -24 && c.z === -18) && !(c.x === -24 && c.z === 10)),
       { t: 'board', x: 0, z: -23.4, y: 9.8, w: 13 },
-      { t: 'clock', x: 0, z: -23.2, y: 15.5, r: 2.2 },
-      { t: 'roof', x: 0, z: 1, w: 64, d: 50, h: 18 }, { t: 'roof', x: 0, z: -30, w: 80, d: 12, h: 12, broken: true },
+      { t: 'hangclock', x: 0, z: -9, y: 12.7, r: 1.7, top: 18.6 },
+      // the train shed: a nave and two aisles over the hall, and a broken vault over Platform 4 and its track
+      { t: 'vault', x: 0, z: 1, w: 24, d: 50, y: 9.4, rise: 9.4 }, { t: 'vault', x: -22, z: 1, w: 20, d: 50, y: 9.4, rise: 5 }, { t: 'vault', x: 22, z: 1, w: 20, d: 50, y: 9.4, rise: 5 },
+      { t: 'vault', x: 0, z: -36, w: 23, d: 82, y: 9.4, rise: 7.5, axis: 'x', bay: 10, broken: true },
+      { t: 'arcade', x: -12, zs: [-24, -18, -4, 10, 26] }, { t: 'arcade', x: 12, zs: [-24, -18, -4, 10, 26] },
+      { t: 'tactile', x: 0, z: -34.9, w: 80 },
       // lightwell pool under the clock light
       { t: 'spot', x: 0, z: 6, y: 17, tx: 0, tz: 6, color: 0x9ff8ff, i: 70, angle: 0.22 },
       // platform 4 and the 11:52
@@ -73,14 +77,15 @@ export const AREAS = {
       { t: 'sign', text: 'PLATFORM 4', x: -10, z: -28, y: 4.6, s: 0.9 },
       { t: 'sign', text: 'LUGGAGE', x: 18, z: -37.4, y: 3.8, s: 0.6 },
       ...lampRow(-30, 30, 12, -26.5, { h: 4.4, i: 20, rot: -Math.PI / 2 }),
-      ...lampRow(-20, 20, 20, 22, { h: 4.2, i: 14, rot: Math.PI / 2 }),
+      { t: 'lamp', x: -20, z: 22, h: 4.2, i: 14, rot: Math.PI / 2 }, { t: 'twinlamp', x: 0, z: -2.6 }, { t: 'twinlamp', x: 0, z: -14.4 },
       { t: 'lamp', x: -14, z: 2, h: 4.2, i: 14, rot: 0 }, { t: 'lamp', x: 16, z: -12, h: 4.2, i: 14, rot: Math.PI },
       { t: 'light', x: -26, z: -15, y: 3.5, color: 0xffc070, i: 9, dist: 10 }, { t: 'light', x: -24, z: 20, y: 3.5, color: 0xffc070, i: 9, dist: 10 },
       { t: 'light', x: -12, z: -17, y: 3.0, color: 0xffc070, i: 7, dist: 8 },
       // conduits along the floor edges
       { t: 'conduit', x1: -31.6, z1: -23, x2: -31.6, z2: 25, y: 0.3 }, { t: 'conduit', x1: 31.6, z1: 9, x2: 31.6, z2: 25, y: 0.3 }, { t: 'conduit', x1: -30, z1: 25.6, x2: 30, z2: 25.6, y: 0.3 },
       // benches + save bench
-      { t: 'bench', x: -8, z: 14, rot: Math.PI, save: true }, { t: 'bench', x: 6, z: 12, rot: Math.PI }, { t: 'bench', x: 10, z: -10, rot: 0 }, { t: 'bench', x: -6, z: -10, rot: 0 },
+      { t: 'bench', x: -8, z: 14, rot: Math.PI, save: true }, { t: 'bench', x: 6, z: 12, rot: Math.PI }, { t: 'bench', x: 10, z: -10, rot: 0 },
+      ...[-11.8, 0].flatMap(z => [{ t: 'bench', x: 0.42, z, rot: Math.PI / 2 }, { t: 'bench', x: -0.42, z, rot: -Math.PI / 2 }]),
       // mezzanine office + lift
       { t: 'lift', x: 2, z: 22, hgt: 5, counterweight: 'up' },
       { t: 'desk', x: 14, z: 23, w: 3, d: 1.2, y: 5 }, { t: 'shelf', x: 16, z: 25.5, w: 6, hgt: 3, y: 5 },
@@ -174,7 +179,7 @@ export const AREAS = {
   // ---------------------------------------------------------------- THE UNDERCROFT
   undercroft: {
     name: 'Deneb Terminal: the Undercroft', music: 'undercroft', fog: { color: 0x0b1614, density: 0.03 }, ambient: 0.9, key: 0.2, stars: false, hole: null,
-    spawns: { fromConcourse: { x: -27, z: 0, rot: Math.PI / 2 }, start: { x: -27, z: 0, rot: Math.PI / 2 }, bench: { x: 11, z: 7.4, rot: Math.PI / 2 }, reclaim: { x: 20, z: 6, rot: Math.PI / 2 }, lp: { x: -27, z: 0, rot: Math.PI / 2 } },
+    spawns: { fromConcourse: { x: -27, z: 0, rot: Math.PI / 2 }, start: { x: -27, z: 0, rot: Math.PI / 2 }, bench: { x: 11, z: 7.4, rot: Math.PI / 2 }, reclaim: { x: 20, z: 6, rot: Math.PI / 2 }, lp: { x: -27, z: 0, rot: Math.PI / 2 }, fromMortuary: { x: -24.5, z: 0.2, rot: Math.PI / 2 } },
     props: [
       { t: 'bench', x: 11, z: 9.2, rot: Math.PI, save: true }, { t: 'floor', x: 0, z: 0, w: 64, d: 64, mat: 'grate', tile: 2 },
       // entry corridor
@@ -205,10 +210,26 @@ export const AREAS = {
       { t: 'crate', id: 'crate_rc', x: 19, z: 12, s: 1.3 }, { t: 'pipe', id: 'pipe_sludge', x: 26, z: 0, len: 5, fluid: 'sludge', spill: 3, sz: 2.5, rot: Math.PI / 2 },
       { t: 'lamp', x: 18, z: -12, h: 4, i: 16, rot: Math.PI / 2 }, { t: 'lamp', x: 28, z: 17, h: 4, i: 16, rot: -Math.PI / 2 },
       { t: 'sign', text: 'BAGGAGE RECLAIM', x: 23, z: -14, y: 4.4, s: 0.8 },
-      { t: 'conduit', x1: -30, z1: 2.8, x2: -18, z2: 2.8, y: 0.25 },
+      { t: 'conduit', x1: -30, z1: 2.8, x2: -26, z2: 2.8, y: 0.25 },
+      { t: 'steeldoor', x: -24.5, z: 2.62, rot: Math.PI }, { t: 'sign', text: 'LEFT LUGGAGE (PERSONAL)', x: -24.5, z: 1.95, y: 3.45, s: 0.42 },
     ],
     sectors: [{ id: 'office_dark', x: 2, z: -6, w: 3.8, d: 6, h: 5 }, { id: 'reclaim_dark', x: 16, z: 6, w: 3, d: 7.4, h: 5 }],
     fade: [{ id: 'hall', x: -9, z: -6.5, w: 18, d: 17 }, { id: 'moths', x: -9, z: 10.5, w: 18, d: 17 }, { id: 'office', x: 8, z: -6.5, w: 16, d: 17 }],
+  },
+
+  // ---------------------------------------------------------------- LEFT LUGGAGE (PERSONAL): where the passengers leave what they arrived in
+  mortuary: {
+    name: 'Deneb Terminal: Left Luggage (Personal)', music: 'hospice', fog: { color: 0x26322e, density: 0.02 }, ambient: 0.75, key: 0.12, stars: false, hole: null, wet: 0.35, dress: false,
+    spawns: { start: { x: 0, z: 5.6, rot: Math.PI } },
+    props: [
+      { t: 'floor', x: 0, z: 1.5, w: 14, d: 19, mat: 'whitetile', tile: 2.4 },
+      ...[box(-7.6, -8.6, 7.6, -8, 5, 'whitetile'), box(-7.6, 11, 7.6, 11.6, 5, 'whitetile'), box(-7.6, -8, -7, 11, 5, 'whitetile'), box(7, -8, 7.6, 11, 5, 'whitetile')].map(b => ({ ...b, plain: true, tile: 1.7 })),
+      { t: 'tileceiling', x: 0, y: 4.96, z: 1.5, w: 14, d: 19, panels: [[-3.5, -4.2], [3.5, -4.2], [-3.5, 2.8, 2], [3.5, 2.8], [0, 8.4, 0]] },
+      { t: 'drawers', x: 0, z: -7, n: 4 }, { t: 'slab', x: 0, z: -2.4 }, { t: 'surgical', x: 0, z: -2.4, y: 4.96 },
+      { t: 'washbench', x: -6.5, z: -2.4, w: 6, rot: Math.PI / 2, cupboards: true, sink: -1.4 }, { t: 'washbench', x: 6.5, z: -1.6, w: 5, rot: -Math.PI / 2, mirror: true },
+      { t: 'trolley', x: 5.2, z: -5.6, rot: 0.2 }, { t: 'bench', x: -4.4, z: 9.6, rot: Math.PI }, { t: 'desk', x: 4.6, z: 6.4, w: 2.4, d: 1.1, rot: -Math.PI / 2 },
+      { t: 'sign', text: 'PLEASE TAKE A TICKET', x: 5.7, z: -7.8, y: 3.1, s: 0.36 },
+    ],
   },
 
   // ---------------------------------------------------------------- PLATFORM OMEGA
@@ -349,7 +370,10 @@ export const PLACES = {
       { id: 'bench', x: 11, z: 8.4, r: 1.8, label: 'Waiting Bench (save)', action: 'bench' },
       { id: 'ped_office', x: 8, z: -7, r: 1.8, label: 'Anchor pedestal: Old Ticket Office', action: 'anchor', zone: 'office' },
     ],
-    exits: [{ x: -30, z: 0, w: 1.5, d: 6, to: 'concourse', spawn: 'fromUnder', label: 'Concourse' }],
+    exits: [
+      { x: -30, z: 0, w: 1.5, d: 6, to: 'concourse', spawn: 'fromUnder', label: 'Concourse' },
+      { x: -24.5, z: 2.5, w: 1.4, d: 0.8, to: 'mortuary', spawn: 'start', label: 'Left Luggage (Personal)' },
+    ],
     triggers: [
       { id: 't_under', x: -24, z: 0, r: 6, once: true, if: '!flag:under_seen', scene: 'under_enter' },
       { id: 'e_hall', x: -9, z: -6, r: 6, once: true, if: '!flag:e_hall', encounter: 'under_hall', fade: 'hall', fx: [['flag', 'e_hall']] },
@@ -357,6 +381,20 @@ export const PLACES = {
       { id: 'e_auto', x: 8, z: -6, r: 5, once: true, if: '!flag:e_auto', encounter: 'under_auto', fade: 'office', fx: [['flag', 'e_auto']] },
       { id: 't_gienah', x: 20, z: 6, r: 5, once: true, if: '!flag:gienah_done', scene: 'gienah_pre', spawnNpc: { model: 'gienah', x: 26, z: 5, temp: true } },
     ],
+  },
+  mortuary: {
+    npcs: [{ id: 'sadr', model: 'sadr', x: 4.2, z: -3.4, rot: -Math.PI / 2, dlg: 'mo_sadr', label: 'Sadr (attendant)' }],
+    items: [
+      { id: 'mo_twelve', x: 3.2, z: -6, r: 1.3, label: 'Drawer twelve', scene: 'mo_twelve' },
+      { id: 'mo_four', x: -3.2, z: -6, r: 1.3, label: 'Drawer four', scene: 'mo_four' },
+      { id: 'mo_nine', x: 0, z: -6, r: 1.3, label: 'Drawer nine', scene: 'mo_nine' },
+      { id: 'mo_slab', x: 0, z: -0.3, r: 1.3, label: 'Steel table', text: 'A steel table with a drain at one end. There is a card on it. PLEASE DO NOT LIE DOWN ~UNTIL YOU ARE CALLED.' },
+      { id: 'mo_mirror', x: 5.6, z: -0.6, r: 1.4, label: 'Mirror', text: 'A mirror over the sink. You are all in it, and behind you is the steel table. ~In the mirror there is somebody on it.' },
+      { id: 'mo_sink', x: -5.6, z: -2.6, r: 1.6, label: 'Cupboard', if: '!flag:mo_tea', give: 'tea', n: 2, flag: 'mo_tea' },
+      { id: 'mo_ledger', x: 3.6, z: 6.4, r: 1.5, label: 'Collections book', text: 'COLLECTIONS. The book is three hundred years old and the pages are clean. ~On the first one somebody has tried out the pen.' },
+    ],
+    exits: [{ x: 0, z: 10.7, w: 2.4, d: 0.8, to: 'undercroft', spawn: 'fromMortuary', label: 'Undercroft' }],
+    triggers: [{ id: 't_mortuary', x: 0, z: 5, r: 5, once: true, if: '!flag:mo_seen', scene: 'mo_enter', fx: [['flag', 'mo_seen']] }],
   },
   omega: {
     npcs: [

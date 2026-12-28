@@ -41,6 +41,13 @@ export const TANNOY = {
     'Unclaimed passengers will be filed under their most memorable quality. A number of you are under "damp".',
     'There is nobody down here. We asked, and nobody said so.',
   ]],
+  mortuary: ['A card on the wall', [
+    'Please have your ticket ready. If you have lost your ticket, please have somebody identify you.',
+    'Items left for more than a hundred years will be written to.',
+    'Staff must wash their hands. Staff must check that they are their hands.',
+    'If a drawer is open when you come in, please close it. If it opens again, please leave.',
+    'Quiet, please. Some of our customers have only just got off to sleep.',
+  ]],
   omega: [ST, [
     'Platform Omega is suspended pending reconciliation. So is the last man who asked about it. Don\'t look up.',
     'Passengers for the end of the universe should stand behind the yellow line. It is a formality.',

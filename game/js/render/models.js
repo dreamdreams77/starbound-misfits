@@ -169,6 +169,7 @@ export const LOOKS = {
   menkar: { name: 'Stationmaster Menkar', height: 1.92, broad: 1.3, coat: 0x2a2018, coat2: 0x1a140e, skin: 0xd0b29a, hat: 'peaked', hatColor: 0x2a2018, badge: true, long: true, face: { brow: '#555', browTilt: -3 }, tie: 0x7a1a10 },
   gacrux: { name: 'Mrs Gacrux', height: 1.62, broad: 1.15, coat: 0x8a2e28, coat2: 0x6a2420, skin: 0xd8b8a0, long: true, flare: 1.4, hair: 0xb8b0a8, bun: true, shirt: 0xe8e0d0, face: { smile: true, lip: '#9a4a4a' } },
   mira: { name: 'Mira', height: 1.25, faceKey: 'mira', bob: true, headScale: 1.1, coat: 0xd8b030, coat2: 0xb8922a, long: 'short', hair: 0x5a3a22, trousers: 0x3a4a5a },
+  sadr: { name: 'Sadr', height: 1.74, coat: 0xa8b8ae, coat2: 0x8a9a90, skin: 0xcfc4b8, long: true, hair: 0x4a4a4e, specs: true, face: { specs: true, tired: true, brow: '#3a3a3e' }, tie: 0x2a3a38, gloves: 0x5a6a66, shirt: 0xe4e8e0 },
   zaurak: { name: 'Zaurak', height: 1.7, coat: 0x4a4a3a, skin: 0xd8c4b0, hat: 'visor', hair: 0x9a9a9a, specs: true, face: { specs: true, tired: true }, tie: 0x3a2a20 },
   antares: { name: 'Antares', height: 2.35, broad: 1.4, faceKey: 'antares', face: { brow: '#2a1410', smile: false }, coat: 0x6a2a22, coat2: 0x4a1c16, vest: 0x5a4a32, shirt: 0xbcb09a, trousers: 0x2e2820, long: true, flare: 1.1, hair: 0x34302c, gauntlet: true, glow: 0xff5a30 },
   schamali: { name: 'Inspector Zubeneschamali', height: 1.75, coat: 0x1f4a36, coat2: 0x163426, skin: 0xd9c8b0, hat: 'peaked', hatColor: 0x163426, specs: true, face: { specs: true, brow: '#222' }, long: true, badge: true, tie: 0x111111 },

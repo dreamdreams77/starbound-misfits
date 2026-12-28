@@ -502,7 +502,7 @@ function mapHere() {
 function mapLine() {
   const seen = id => S.flag('visited_' + id);
   const D = [
-    ['Deneb Terminal', ['concourse', 'depot', 'undercroft', 'omega'], ['concourse_winter'], 'The Cold Winter, 340 years ago'],
+    ['Deneb Terminal', ['concourse', 'depot', 'undercroft', 'mortuary', 'omega'], ['concourse_winter'], 'The Cold Winter, 340 years ago'],
     ['Penumbra', ['penumbra_market', 'penumbra_hospice', 'clearing_house'], [], ''],
     ['Kiln', ['kiln_yard', 'kiln_furnace', 'kiln_depot'], [], ''],
     ['The Meridian Observatory', ['meridian_observatory'], ['meridian_past'], 'The night of the Great Eruption'], ['The Coalsack Wood', ['coalsack_wood'], [], ''], ['The Deleted Library', ['deleted_library'], ['library_drafting'], 'The Drafting Room, 339 years ago'],

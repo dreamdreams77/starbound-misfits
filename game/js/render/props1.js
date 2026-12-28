@@ -134,7 +134,7 @@ Object.assign(PROPS, {
     const hand = (l, wd, z) => { const s = new THREE.Shape(); s.moveTo(-wd * 0.6, -l * 0.18); s.lineTo(wd * 0.6, -l * 0.18); s.lineTo(wd * 0.35, 0); s.lineTo(wd, l * 0.62); s.lineTo(0, l); s.lineTo(-wd, l * 0.62); s.lineTo(-wd * 0.35, 0); const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: 0x140c06 })); m.position.z = z; g.add(m); return m; };
     const hh = hand(R * 0.52, R * 0.055, 0.04), mh = hand(R * 0.82, R * 0.035, 0.05);
     g.position.set(p.x, p.y ?? 10, p.z); g.rotation.y = p.rot || 0; w.add(g);
-    if (R > 1.4 && !E.lowfx) for (const [x, y, r, s] of [[-1.55, -0.3, 0.95, 1], [1.5, 0.25, 0.8, -1.2], [1.1, -1.35, 0.55, 1.7], [-0.9, 1.35, 0.6, -1.6]]) { const e = group(q => gearDraw(q, R * r, r > 0.7 ? 32 : 20)); e.position.set(x * R, y * R, -0.35 - Math.abs(s) * 0.1); g.add(e); w.updaters.push((dt, t) => { e.rotation.z = t * 0.12 * s; }); }
+    if (R > 1.4 && p.gears !== false && !E.lowfx) for (const [x, y, r, s] of [[-1.55, -0.3, 0.95, 1], [1.5, 0.25, 0.8, -1.2], [1.1, -1.35, 0.55, 1.7], [-0.9, 1.35, 0.6, -1.6]]) { const e = group(q => gearDraw(q, R * r, r > 0.7 ? 32 : 20)); e.position.set(x * R, y * R, -0.35 - Math.abs(s) * 0.1); g.add(e); w.updaters.push((dt, t) => { e.rotation.z = t * 0.12 * s; }); }
     w.updaters.push((dt, t) => { const m = p.stopped ? 0 : t * 0.02; mh.rotation.z = -m * PI * 2 - 1.2; hh.rotation.z = -m / 12 * PI * 2 - 2.9 + (w.ctx?.clockSkip?.() || 0); });
   },
   roof(w, p) { // glazed train-shed roof on lattice girders, with a glass main slung underneath
@@ -205,7 +205,7 @@ Object.assign(PROPS, {
   boiler(w, p) { // riveted boiler with hoops, domes, gauges and a firebox door
     const r = p.r || 1.6, L = p.len || 5, y = p.y || 0;
     w.kit.prop(p, inZone, q => {
-      q.cyl('brass', 0xc8a070, 0, r, 0, r * 0.94, L * 0.92, { rz: PI / 2, seg: 24 }); for (const s of [-1, 1]) { q.geo('brass', new THREE.SphereGeometry(1, 20, 8, 0, PI * 2, 0, PI / 2), 0xb08a5a, s * L * 0.46, r, 0, 0, 0, -s * PI / 2, r * 0.94, r * 0.3, r * 0.94); q.box('plate', DARK, s * L * 0.3, r * 0.3, 0, 0.4, r * 0.6, r * 1.5); }
+      q.cyl('rust', WOOD, 0, r, 0, r * 0.94, L * 0.92, { rz: PI / 2, seg: 24 }); for (const s of [-1, 1]) { q.geo('rust', new THREE.SphereGeometry(1, 20, 8, 0, PI * 2, 0, PI / 2), WOOD, s * L * 0.46, r, 0, 0, 0, -s * PI / 2, r * 0.94, r * 0.3, r * 0.94); q.box('plate', DARK, s * L * 0.3, r * 0.3, 0, 0.4, r * 0.6, r * 1.5); }
       for (let i = 0; i <= 4; i++) { const x = (i / 4 - 0.5) * L * 0.88; q.cyl('plate', RUST, x, r, 0, r, 0.14, { rz: PI / 2, seg: 24 }); if (E.quality === 'high') for (let k = 0; k < 14; k++) { const a = k / 14 * PI * 2; q.ball('brass', BRASS, x, r + Math.cos(a) * r, Math.sin(a) * r, 0.04); } }
       q.cyl('brass', BRASS, -L * 0.18, r * 2.02, 0, 0.32, 0.4, { seg: 14 }); q.ball('brass', BRASS, -L * 0.18, r * 2.02 + 0.2, 0, 0.32, 0.2); pipe(q, V(L * 0.2, r * 1.9, 0), V(L * 0.2, r * 1.9 + 1.6, 0), 0.13, RUST); q.cyl('brass', BRASS, 0.2, r * 1.25, r * 0.97, 0.18, 0.12, { rx: PI / 2 }); q.cyl('lit', 0xcfc09a, 0.2, r * 1.25, r * 0.97 + 0.07, 0.14, 0.01, { rx: PI / 2 });
       const f = q.at(L / 2 + 0.04, r, 0, PI / 2); f.cyl('plate', DARK, 0, 0, 0.1, 0.62, 0.16, { rx: PI / 2, seg: 18 }); f.cyl('lit', new THREE.Color(0xff6a20).multiplyScalar(1.9), 0, 0, 0.2, 0.42, 0.02, { rx: PI / 2, seg: 18 }); for (let i = -2; i <= 2; i++) f.box('plate', DARK, i * 0.16, 0, 0.22, 0.04, 0.84, 0.03); f.halo(0xff6a20, 0, 0, 0.35, 2.6, 0.6);

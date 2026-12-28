@@ -110,7 +110,7 @@ export class World {
     const id = this.ctx.id || ''; let seed = id.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483647, 11) || 1; const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; R(); R();
     const bright = /resort/.test(id), wood = /wood/.test(id), F = this.floors; if (!F.length) return;
     const open = (x, z, y) => { const g = this.groundAt(x, z, y + 3, 0.7); return g !== -Infinity && Math.abs(g - y) < 3; };
-    if (!bright && !wood) for (const p of d.props || []) if (p.t === 'wall' && !p.fade && !p.sector && (p.hgt || 6) > 2.4) facade(this, p, R, { open, lit: d.epoch === 'winter' ? 0.2 : 0.6, windows: d.stars !== false || (p.hgt || 6) > 8, stone: p.mat !== 'planks' && p.mat !== 'rust' });
+    if (!bright && !wood) for (const p of d.props || []) if (p.t === 'wall' && !p.fade && !p.sector && !p.plain && (p.hgt || 6) > 2.4) facade(this, p, R, { open, lit: d.epoch === 'winter' ? 0.2 : 0.6, windows: d.stars !== false || (p.hgt || 6) > 8, stone: p.mat !== 'planks' && p.mat !== 'rust' });
     if (d.stars === false || bright) return;
     const b = { x0: Math.min(...F.map(f => f.minX)), x1: Math.max(...F.map(f => f.maxX)), z0: Math.min(...F.map(f => f.minZ)), z1: Math.max(...F.map(f => f.maxZ)) };
     landmark(this, id, b);
@@ -241,7 +241,7 @@ export const PROPS = {
     if (p.wet) mesh.material.roughness = 0.6;
   },
   wall(w, p) {
-    const m = matFor(p.mat || 'deco', Math.max(1, p.w / 6), Math.max(1, (p.hgt || 6) / 6));
+    const m = matFor(p.mat || 'deco', Math.max(1, Math.max(p.w, p.plain ? p.d : 0) / (p.tile || 6)), Math.max(1, (p.hgt || 6) / (p.tile || 6)));
     const mesh = shadowy(new THREE.Mesh(new THREE.BoxGeometry(p.w, p.hgt || 6, p.d), m));
     mesh.position.set(p.x, (p.y || 0) + (p.hgt || 6) / 2, p.z); w.add(mesh); inZone(w, p, mesh);
     if (p.solid !== false) w.wallAbs(p.x, p.z, p.w, p.d, (p.y || 0) - 0.1, (p.y || 0) + (p.hgt || 6));
@@ -280,8 +280,8 @@ export const PROPS = {
       g.fillStyle = '#0c0d0e'; g.fillRect(0, 0, 1024, 384);
       g.font = "bold 40px 'Barlow Condensed', monospace"; g.textBaseline = 'middle';
       g.fillStyle = '#c9a35a'; g.fillText('DEPARTURES  ·  DENEB TERMINAL', 24, 34);
-      shown.forEach((l, i) => { const y = 100 + i * 82; const xs = [24, 170, 680, 800];
-        l.forEach((s, k) => { for (let ch = 0; ch < s.length; ch++) { g.fillStyle = '#1b1d1f'; g.fillRect(xs[k] + ch * 25, y - 28, 23, 56); g.fillStyle = k === 3 ? (s.includes('DELAY') || s.includes('SUSP') ? '#ff8a5a' : '#8df59a') : '#f1e6c8'; g.fillText(s[ch], xs[k] + ch * 25 + 3, y + 2); } });
+      shown.forEach((l, i) => { const y = 100 + i * 82; const xs = [20, 155, 545, 702];
+        l.forEach((s, k) => { for (let ch = 0; ch < s.length; ch++) { g.fillStyle = '#1b1d1f'; g.fillRect(xs[k] + ch * 23, y - 28, 21, 56); g.fillStyle = k === 3 ? (s.includes('DELAY') || s.includes('SUSP') ? '#ff8a5a' : '#8df59a') : '#f1e6c8'; g.fillText(s[ch], xs[k] + ch * 23 + 3, y + 2); } });
       });
       tex.needsUpdate = true;
     };

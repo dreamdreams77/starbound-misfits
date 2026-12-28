@@ -9,7 +9,7 @@
 //   label: name a node so choices can jump to it; end: true stops the scene
 export const SPEAKERS = {
   n: '', sirius: 'Sirius', capella: 'Capella', algol: 'Algol', mirfak: 'Mirfak', fomalhaut: 'Fomalhaut', menkar: 'Stationmaster Menkar',
-  gacrux: 'Mrs Gacrux', hamal: 'Mr Hamal', mira: 'Mira', zaurak: 'Zaurak', antares: 'Antares', schamali: 'Inspector Zubeneschamali',
+  gacrux: 'Mrs Gacrux', hamal: 'Mr Hamal', mira: 'Mira', zaurak: 'Zaurak', sadr: 'Sadr', antares: 'Antares', schamali: 'Inspector Zubeneschamali',
   zuben: 'Officer Zubenelgenubi', gienah: 'Repossessor Gienah', enforcer: 'Audit Enforcer', tarazed: 'Tarazed, lighterman', mizar: 'Junior archivist',
   passenger: 'Passenger', ventriloquist: 'Ventriloquist', union: 'Union man',
 };
@@ -228,6 +228,48 @@ export const DLG = {
     { s: 'algol', t: 'We do not have enough of them.' },
     { s: 'sirius', t: 'We never have enough of anything.' },
     { fx: [['flag', 'under_seen'], ['obj', 'Find Mira. Anchor the rooms you want to keep: you can\'t keep them all.']] },
+  ],
+  // ---------------- LEFT LUGGAGE (PERSONAL) ----------------
+  mo_enter: [
+    { s: 'n', t: 'White tiles. A steel table. Twelve steel drawers. It is the cleanest room in the station, and it smells of nothing at all.' },
+    { s: 'capella', t: 'Thirty years I\'ve worked next door to this. ~I thought it was the canteen.' },
+    { s: 'algol', t: 'It is where the passengers leave what they arrived in.' },
+    { s: 'n', t: 'Nobody touches anything. ~One of the drawers closes, very quietly, by itself.' },
+  ],
+  mo_sadr: [
+    { if: 'flag:mo_sadr', s: 'sadr', t: 'Still no collections. ~I leave the light on, in case.', end: true },
+    { s: 'sadr', t: 'Sadr. Left Luggage, personal. You leave it with me, I give you a ticket, and you come back for it when you\'re ready. ~Nobody has been ready.' },
+    { s: 'capella', t: 'How long do you keep them?' },
+    { s: 'sadr', t: 'A hundred years. Then we write to the owner.' },
+    { s: 'capella', t: 'And what do they say?' },
+    { s: 'sadr', t: 'We post it to the drawer. ~It saves on stamps.' },
+    { s: 'sirius', t: 'Is mine here?' },
+    { s: 'sadr', t: 'Have you got your ticket?' },
+    { s: 'sirius', t: 'No.' },
+    { s: 'sadr', t: 'Then I couldn\'t possibly say.' },
+    { s: 'n', t: 'Sadr does not look at drawer four. ~It seems to take some effort.', fx: [['flag', 'mo_sadr']] },
+  ],
+  mo_four: [
+    { if: 'flag:mo_four', s: 'n', t: 'Drawer four. DO NOT DISTURB. ~Nobody does.', end: true },
+    { s: 'n', t: 'Drawer four. The card says SIRIUS, and under that, DO NOT DISTURB.' },
+    { s: 'algol', t: 'That is your handwriting.' },
+    { s: 'sirius', t: '~I must have meant it.' },
+    { s: 'n', t: 'He puts his hand flat on the steel for a moment, the way you would on a door. Then he leaves it shut.', fx: [['flag', 'mo_four']] },
+  ],
+  mo_nine: [
+    { s: 'n', t: 'Something in drawer nine is knocking. Two knocks, a gap, and then one.' },
+    { s: 'capella', t: 'There\'s somebody in there.' },
+    { s: 'sadr', t: 'There\'s somebody in all of them.' },
+    { s: 'capella', t: 'Knocking.' },
+    { s: 'sadr', t: 'He was a drummer. ~We had a complaint from drawer eight.' },
+  ],
+  mo_twelve: [
+    { if: 'flag:mo_twelve', s: 'n', t: 'Drawer twelve. HELD FOR COLLECTION BY, and then the hole. Sirius\'s hand is itching again.', end: true },
+    { s: 'n', t: 'Drawer twelve is shorter than the others. The card says HELD FOR COLLECTION BY, and then there is a hole where a name has been cut out, very neatly.' },
+    { s: 'sirius', t: 'Whose is it?' },
+    { s: 'sadr', t: 'It\'s empty. It came down empty, and it was signed for. I\'ve never known what to do about it.' },
+    { s: 'sadr', t: 'The telephone rings about that one, some nights. I say hello, and nobody answers. ~You can hear somebody trying to whistle.' },
+    { s: 'n', t: 'Sirius scratches his hand. He goes on doing it for some time after they have walked away.', fx: [['flag', 'mo_twelve']] },
   ],
   gienah_pre: [
     { s: 'n', t: 'Mira is sitting on the baggage carousel, going round, holding her own luggage tag. Gienah is waiting at the end of it.' },

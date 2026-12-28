@@ -30,12 +30,13 @@ Object.assign(PROPS, {
   },
   // A tree in the Coalsack Wood: a life that never happened, with a brass plaque.
   // Rows of trees for a forest floor (scenery only).
-  grove(w, p) {
+  grove(w, p) { // planted the same way every visit, so a clear path stays clear
+    let sd = p.seed || 4242; const R = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
     for (let i = 0; i < (p.n || 20); i++) {
-      const x = p.x + (Math.random() - .5) * (p.w || 30), z = p.z + (Math.random() - .5) * (p.d || 30);
+      const x = p.x + (R() - .5) * (p.w || 30), z = p.z + (R() - .5) * (p.d || 30);
       if (p.clear && Math.hypot(x - p.clear[0], z - p.clear[1]) < p.clear[2]) continue;
       if (p.keep && p.keep.some(k => Math.hypot(x - k[0], z - k[1]) < (k[2] || 3.2))) continue;
-      PROPS.tree(w, { x, z, h: 5 + Math.random() * 5, s: 0.7 + Math.random() * 0.6, leaf: p.leaf, dead: Math.random() < (p.deadRatio || 0.2) });
+      PROPS.tree(w, { x, z, h: 5 + R() * 5, s: 0.7 + R() * 0.6, leaf: p.leaf, dead: R() < (p.deadRatio || 0.2) });
     }
   },
   // Library shelves: tall, full, solid.
