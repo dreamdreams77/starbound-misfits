@@ -827,7 +827,7 @@ export function applyChrono(o, mode, inCombat) {
         let t = 0; const y0 = o.load.position.y; const fall = () => { t += 0.03; o.load.position.y = Math.max(-0.6, y0 - t * t * 30); if (o.load.position.y <= -0.6) craneImpact(o); else later(fall, 30); }; later(fall, 30);
         return true;
       }
-      if (o.state !== 'aged') return false; o.state = 'now'; o.chain.visible = true; o.load.position.y = 2.4; UI.toast('The chain re-forges itself link by link. The load rises back into place.', 'cyan'); return true;
+      if (o.state !== 'aged') return false; o.state = 'now'; o.chain.visible = true; o.load.position.y = o.hangY ?? 2.4; UI.toast('The chain re-forges itself link by link. The load rises back into place.', 'cyan'); return true;
     case 'bell':
       if (mode !== 'rewind' || o.ring > -4) return false;
       o.ring = 8; sfx('whistle'); sfx('perfect'); UI.flash(0.3);
