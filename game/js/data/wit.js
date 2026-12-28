@@ -130,6 +130,9 @@ export const TANNOY = {
     'Here stands the life in which he learned the cello. The neighbouring trees have asked to be moved.',
     'Here stands the life in which he moved to Australia and shook out his boots every morning. The life in which he forgot is a much smaller tree.',
     'Here stands the life in which he read the instructions first. It is still standing.',
+    'Here stands the life in which the telephone rang. She is still standing next to it.',
+    'Here stands the life in which somebody went back for them. It is the tallest tree in the wood.',
+    'This tree has no plaque. If you have lost somebody, please don\'t look at it for too long. It will do its best.',
   ]],
   deleted_library: ['Library notice', [
     'Silence, please. If you require someone silenced, ask at the desk.',
