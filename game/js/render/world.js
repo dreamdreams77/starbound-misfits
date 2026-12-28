@@ -92,7 +92,7 @@ export class World {
     key.position.set(-18, 40, 14); key.castShadow = !E.lowfx;
     key.shadow.mapSize.set(E.quality === 'high' ? 2048 : 1024, E.quality === 'high' ? 2048 : 1024); const sc = key.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.far = 120; key.shadow.bias = -0.0005; key.shadow.normalBias = 0.03;
     this.add(key); this.add(key.target); this.key = key;
-    if (d.stars !== false) this.buildSky(d);
+    if (d.stars !== false && !d.day) this.buildSky(d);
     if (d.weather === 'rain') this.buildRain(0x9ab8c8, 1100, 22);
     if (d.weather === 'snow') this.buildRain(0xe8f0ff, 1200, 3, true);
     if (d.weather === 'ash') this.buildRain(0xff9a6a, 900, 1.6, true);
@@ -115,7 +115,7 @@ export class World {
     if (d.stars === false || bright || d.skyline === false) return;
     const b = { x0: Math.min(...F.map(f => f.minX)), x1: Math.max(...F.map(f => f.maxX)), z0: Math.min(...F.map(f => f.minZ)), z1: Math.max(...F.map(f => f.maxZ)) };
     landmark(this, id, b);
-    skyline(this, /observatory|wood|college/.test(id) ? 'cliffs' : /kiln|retro|salt|^depot/.test(id) ? 'works' : /penumbra_market/.test(id) ? 'spires' : 'towers', this.haze.clone().multiplyScalar(1.15), R, b);
+    skyline(this, /observatory|wood|college|winter/.test(id) ? 'cliffs' : /kiln|retro|salt|^depot/.test(id) ? 'works' : /penumbra_market/.test(id) ? 'spires' : 'towers', this.haze.clone().multiplyScalar(1.15), R, b);
   }
   buildSky(d) {
     const n = 2600, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
@@ -306,7 +306,7 @@ export const PROPS = {
     const st = p.stars || [[90, 300], [170, 280], [240, 300], [300, 330], [330, 410], [430, 400], [440, 320]];
     g.strokeStyle = '#c9a35a99'; g.lineWidth = 3; g.beginPath(); st.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.lineTo(st[3][0], st[3][1]); g.stroke();
     st.forEach(([x, y], i) => { g.fillStyle = '#fff6d0'; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); g.fillStyle = '#c9a35a'; g.font = "bold 28px 'Barlow Condensed'"; g.fillText(String(i + 1), x + 12, y - 10); });
-    g.fillStyle = '#c9a35a'; g.font = "40px 'Limelight', serif"; g.fillText(p.title || 'THE PLOUGH POINTS HOME', 40, 80);
+    g.fillStyle = '#c9a35a'; g.font = "40px 'Limelight', serif"; g.fillText(p.title || 'THE PLOUGH POINTS HOME', 40, 80, 432);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(p.s || 10, p.s || 10), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
     m.position.set(p.x, p.y ?? 14, p.z); m.rotation.set(p.rx ?? -Math.PI / 2, 0, 0); if (p.ry) m.rotation.y = p.ry; w.add(m);
