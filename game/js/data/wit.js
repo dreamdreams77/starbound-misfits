@@ -54,6 +54,9 @@ export const TANNOY = {
     'Buyers are reminded to check a jar for screaming before they leave the stall.',
     'The chains are inspected every year. The inspector is replaced every year. We don\'t see a pattern.',
     'For sale: one alibi. Never used. The owner was somewhere else.',
+    'Would whoever is crying under the Under-Deck please stop, or tell us which cage.',
+    'Found: one wedding dress, one suit, one cake. Nobody remembers a wedding. The cake is for sale.',
+    'If you have sold your name, please stop answering to it. The new owner has complained.',
     'The pie stall is under new management. Please do not ask about the old management. Please do not ask about the pies.',
   ]],
   penumbra_hospice: [CH, [
@@ -62,6 +65,8 @@ export const TANNOY = {
     'Relatives are asked not to say goodbye. It confuses people who don\'t know you are leaving.',
     'Please do not ask the patients how they feel. Several of them have only just stopped.',
     'Grapes may be left at the desk. So may the person you brought them for.',
+    'Bed nine is free. If you are looking for the patient from bed nine, there has never been a patient in bed nine.',
+    'If you hear somebody call you by name, please tell a member of staff. We thought we had got them all.',
   ]],
   hospice_after: ['Mother Adhara, reading from a card', [
     'Patients collecting their memories should form a queue. It is all right to cry in it. It is mostly crying.',
