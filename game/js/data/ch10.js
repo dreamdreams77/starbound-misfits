@@ -99,6 +99,7 @@ export const DLG10 = {
     { s: 'n', t: 'The Index lift drops for a long time and stops with a bump. Below the Still City is a hall the size of a cathedral, built round a machine: brass rings, turning slowly round a column of cyan light, with words streaming up it too fast to read. The year is compiling.' },
     { s: 'n', t: 'On a curved bench at the near end sit the Peerage of the Fixed Stars, six old men and women in dark coats, with a white star burning over an empty seventh chair.' },
     { s: 'algol', t: 'That\'s the record compiling. At midnight everything on it is true forever. Including the Act.' },
+    { if: 'party:capella', s: 'n', t: 'Along the walls are all the years that have compiled already, bound in black. One of them is humming. ~Capella knows the tune.' },
     { if: 'party:antares', s: 'antares', t: 'My star is very close to going out. I can feel it. Like the last match in a box.' },
     { s: 'sirius', t: 'Then let\'s not waste it.' },
     { fx: [['quest', 'main10', 0], ['obj', 'Get past the Peerage\'s bailiffs and take the dock.']] },
@@ -109,6 +110,7 @@ export const DLG10 = {
   cm_peer: [
     { s: 'n', t: 'The Peer looks at you the way a ledger looks at a rounding error.' },
     { s: 'peer', t: 'I want it known that I was against it. I abstained. ~Quite loudly.' },
+    { s: 'peer', t: 'I\'ve been dead for some time, you know. Most of the bench has. ~You\'re only seeing the light.' },
   ],
   cm_peer2: [
     { s: 'peer', t: 'We did send flowers, you know.' },
@@ -120,6 +122,7 @@ export const DLG10 = {
   ],
   cm_tribunal: [
     { s: 'n', t: 'You take the dock. The Peerage looks down at you from their curve of chairs. Dubhe, the Speaker, folds his hands.' },
+    { s: 'n', t: 'Up in the public gallery, somebody has put out two thousand and six chairs. ~They have all been turned to face the wall.' },
     { s: 'dubhe', t: 'Do you swear to tell the truth?' },
     { s: 'algol', t: 'Which one?' },
     { s: 'dubhe', t: '~The current one.' },
@@ -133,6 +136,7 @@ export const DLG10 = {
   cm_case_broken: [
     { s: 'n', t: 'Dubhe looks along the bench. Nobody looks back. Somewhere in the hall a clerk writes, very quietly, the word "withdrawn".' },
     { s: 'dubhe', t: 'The Peerage... does not contest the petitioners\' evidence. The Peerage notes that it was not asked to contest it before. Nobody ever asked.' },
+    { s: 'n', t: 'Up in the dark of the gallery, a chair turns round. Then the one next to it.' },
     { s: 'dubhe', t: 'For the minutes. What, precisely, is now the condition of the record?' },
     { s: 'algol', t: '~Cactus.' },
     { s: 'dubhe', t: 'I beg your pardon?' },
@@ -143,6 +147,7 @@ export const DLG10 = {
   cm_compile: [
     { if: '!flag:case_broken', s: 'dubhe', t: 'The case is noted. The record stands. It is a quarter to midnight. The year will compile as written.' },
     { s: 'n', t: 'The engine roars. The rings speed up, and the column of light brightens until the hall is all hard shadows. Words pour up it: names, dates, Acts, corrections. Somewhere near the top, a borough is being written out for good.' },
+    { s: 'n', t: 'Algol has his notebook open. He is reading the names out loud, as fast as he can, so that somebody will have said them. ~He starts with the one that\'s underlined.' },
     { if: 'party:antares | reserve:antares', s: 'antares', t: 'It needs something to slow it down. Something with a little light left in it.' },
     { if: 'party:antares | reserve:antares', s: 'sirius', t: 'Antares, no.' },
     { if: 'party:antares | reserve:antares', s: 'antares', t: 'I fired one shot in my whole career, Sirius, and it was into the sea. I should like the second to count. Lay a place for me. You don\'t have to wait.' },

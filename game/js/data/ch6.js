@@ -124,6 +124,7 @@ export const DLG6 = {
     { s: 'algol', t: 'The Deleted Library. Every redaction ends up here, in triplicate. If anybody wrote the Unremembering Act, the draft came through this building.' },
     { s: 'eta', if: 'party:eta', t: 'There are star plates on those shelves I\'ve not seen since I was a student. They told us they\'d been lost in a flood. ~On the fourth floor.' },
     { s: 'capella', t: 'Smells like my nan\'s flat. ~When they finally got the door open.' },
+    { s: 'n', t: 'The visitors\' book is open on the front desk. Today\'s page has already been filled in, with everybody\'s name, in the order they came through the door. ~There is one more line than there are people.' },
     { fx: [['quest', 'main6', 0], ['obj', 'Find the draft of the Unremembering Act. Try the card catalogue.']] },
   ],
   l_zaniah: [
@@ -131,6 +132,7 @@ export const DLG6 = {
     { if: '!flag:l_met_zan', s: 'zaniah', t: 'You may read anything. You may not take anything out. A gentleman tried it in 1903.' },
     { if: '!flag:l_met_zan', s: 'sirius', t: 'What happened to him?' },
     { if: '!flag:l_met_zan', s: 'zaniah', t: 'He\'s under G. You\'re welcome to request him. ~He comes in four volumes.' },
+    { if: '!flag:l_met_zan', s: 'zaniah', t: 'You all have files, of course. Everybody has. Some of them have a last page already. ~I wouldn\'t.' },
     { if: '!flag:l_met_zan', fx: [['flag', 'l_met_zan']], end: true },
     { if: 'flag:l_polaris_done', s: 'zaniah', t: 'You fought in the Reading Room. I had to hold up the SILENCE sign for a hundred seconds. ~My arm has asked to be filed separately.', end: true },
     { if: '!flag:l_polaris_done', s: 'zaniah', t: 'Do shout if you need anything. ~Not out loud.' },
@@ -163,6 +165,7 @@ export const DLG6 = {
     { s: 'n', t: 'He goes to P. One card. ~"PUP. See: SIRIUS."' },
     { s: 'n', t: 'He puts it back exactly where it was.', end: true },
     { label: 'shut', s: 'n', t: 'You step back. Something on the shelf sighs. ~It sounds relieved.' },
+    { s: 'n', t: 'Further along, somebody has cleared a space and measured it. ~It is exactly as wide as everybody you came in with.' },
   ],
   l_trolley: [
     { s: 'n', t: 'A trolley of books waiting to be shelved. HOW TO DISAPPEAR COMPLETELY. ~There is a gap where it should be.' },
@@ -170,6 +173,7 @@ export const DLG6 = {
     { s: 'n', t: 'THE CHILDREN\'S BOOK OF PERFECTLY NORMAL NOISES. Page one: "That is just the pipes." Page two: "That is also the pipes." ~Page three is a photograph of a house with no pipes.' },
     { s: 'capella', t: 'Who\'s this one meant to be for?' },
     { s: 'sirius', t: 'Babysitters.' },
+    { s: 'n', t: 'The last one is called WHAT THEY SAY WHEN THEY THINK THEY ARE ALONE. It\'s a series. ~The newest one has a train on the cover.' },
   ],
   l_dictionary: [
     { s: 'n', t: 'A dictionary on a stand, with the withdrawn words cut out. JUSTICE has gone. MERCY has gone. SORRY has been moved to Finance.' },
@@ -189,6 +193,7 @@ export const DLG6 = {
     { s: 'n', t: 'A wastepaper basket. Three drafts of the same letter.' },
     { s: 'n', t: '"We are sorry." Crossed out. "It is regretted." Crossed out.' },
     { s: 'n', t: '"There is nothing to regret." ~That one has a tick.' },
+    { s: 'n', t: 'Underneath is a child\'s drawing of a lighthouse. It came in with the strikers\' petition. Across it, in the same neat hand: NO REPLY NECESSARY.' },
   ],
   l_catalogue: [
     { s: 'n', t: 'The card for the Unremembering Act is in the wrong drawer, between TEAPOTS, CHIPPED and TEDDY BEARS, EVIDENCE. It says: "Drafting papers: Drafting Room. Epoch: three hundred and thirty-nine years ago. Not to be consulted."' },
@@ -244,6 +249,7 @@ export const DLG6 = {
     { s: 'mirfak', t: 'I know. I know they are. I write them on Sunday nights. I don\'t... I can\'t not. It\'s in the targets. When I\'m told to do something I do it, and nobody\'s ever told me to stop who had the authority to make it stick.' },
     { s: 'algol', t: 'Polaris has been reading about us every week since Kiln.' },
     { s: 'antares', if: 'party:antares', t: 'He reads everything. It\'s how he knows which things to remove.' },
+    { s: 'n', t: 'There is one more report at the bottom of the bundle. It\'s next week\'s. Nobody has filled it in yet, but somebody has typed the heading. ~"Subjects remaining."' },
     { s: 'n', t: 'Everybody is looking at Sirius.', fx: [['evidence', 'ev_reports'], ['flag', 'l_fracture']] },
     { choices: [
       { t: 'Mirfak, I\'m telling you to stop. That\'s an order. It\'ll stick.', go: '@order' },
@@ -262,6 +268,7 @@ export const DLG6 = {
   l_polaris_pre: [
     { s: 'n', t: 'He is standing on a ring of white light in the middle of the Reading Room. The forms in the air around him have stopped drifting. Everything else in the Library moves very slightly, all the time. He doesn\'t.' },
     { s: 'polaris', t: 'Thank you for coming. I have been reading about you for some months, and I find that one learns more about people from their reports than from meeting them. Mr Mirfak writes beautifully. I have kept every one.' },
+    { s: 'polaris', t: 'You talk in your sleep, Mr Sirius. It is always the same word. ~I had it taken out of the transcripts.' },
     { s: 'polaris', t: 'You have found my handwriting. I won\'t pretend it isn\'t mine. I wrote the Unremembering Act, I dated it with care, and I have spent three hundred and thirty-nine years making certain that what happened at Saltmarch was always permitted, and therefore, in every sense that matters, never happened at all.' },
     { s: 'sirius', t: 'There were two thousand people.' },
     { s: 'polaris', t: 'There were. And now there are none, and nobody grieves, and the boilers in Kiln are warm, and the Margins do not freeze. I am not asking you to like it. I am asking you to do the arithmetic.' },

@@ -84,6 +84,7 @@ export const DLG8 = {
   pl_arrive: [
     { s: 'n', t: 'The Pleiades Resort is everything the rest of the universe isn\'t: warm, pastel, gently lit, smelling of sun cream and somebody else\'s money. Petals drift down from nowhere. Every guest is smiling.' },
     { s: 'n', t: 'None of the guests can tell you what they did yesterday. They are very happy about it.' },
+    { s: 'n', t: 'By the gate there is a row of sandcastles. Every one of them has a lighthouse on it. ~A man with a rake is working his way along.' },
     { s: 'sirius', t: 'Somebody\'s died.' },
     { s: 'algol', t: 'How can you tell?' },
     { s: 'sirius', t: '~Free drinks.' },
@@ -99,6 +100,7 @@ export const DLG8 = {
     { s: 'sirius', t: 'Who runs this place?' },
     { s: 'electra', t: 'My eldest sister, Maia. She\'s in the Spa Pavilion. She\'s wonderful. She takes such good care of everyone. I can\'t remember a single bad thing about her. ~I\'ve got a note here saying I\'ve asked.' },
     { s: 'electra', t: 'Ooh, and you\'re Mr Sirius! Suite fourteen! You\'re three hundred and thirty-nine years late, but not to worry. ~We\'ve kept your towels warm.', fx: [['flag', 'pl_met_el']] },
+    { s: 'electra', t: 'If you remember anything during your stay, just ring the bell by the bed. ~Somebody will come and sit with you until it stops.' },
   ],
   pl_guest1: [
     { if: '!flag:saltmarch_restored', s: 'guest1', t: 'Isn\'t it lovely? I think I used to work somewhere wet. I can\'t think where. It doesn\'t matter. Nothing\'s wet here except the pools, and they\'re warm.' },
@@ -137,18 +139,21 @@ export const DLG8 = {
     { s: 'n', t: 'GUEST COMMENTS. Four entries in the same handwriting, a day apart.' },
     { s: 'n', t: '"Where is my husband?" "Who is my husband?" "What is a husband?" ~"Lovely scones."' },
     { s: 'n', t: 'Underneath, the management has drawn a smiley face.' },
+    { s: 'n', t: 'There was a fifth. The page has been torn out, but it has pressed through onto the next one. ~"I had it written on my hand."' },
   ],
   pl_cards: [
     { s: 'n', t: 'A rack of postcards, already written, to save the guests the trouble. HAVING A LOVELY TIME. WISH YOU WERE. ~That\'s the end of the sentence.' },
     { s: 'n', t: 'Another one starts DEAR MUM, and then, in brackets, IF ANY.' },
     { s: 'sirius', t: 'Do they post them?' },
     { s: 'algol', t: 'There\'s a bin with a slot in it.' },
+    { s: 'n', t: 'The bin is emptied every evening. ~By the man who does the boilers.' },
   ],
   pl_troubles: [
     { s: 'n', t: 'The Troubles Desk. Pigeonholes up to the ceiling, every one with a cloakroom ticket pinned to it. ~None of the guests has been given the other half.' },
     { s: 'n', t: '"No. 212. My boy\'s cough." "No. 213. What I said to her before I went out." "No. 214. Did I leave the stove on?"' },
     { s: 'algol', t: 'The house was erased that night. The stove went with it.' },
     { s: 'sirius', t: '~So that\'s one she can have back.' },
+    { s: 'n', t: 'Number one is right at the top, and it\'s so full that the wood has split. The ticket says MAIA. ~Nobody has ever come for it.' },
   ],
   pl_trips: [
     { s: 'n', t: 'DAY TRIPS. Monday, the lighthouse: cancelled. Tuesday, the docks: cancelled. Wednesday, home: cancelled. Thursday, donkey rides.' },
@@ -182,6 +187,7 @@ export const DLG8 = {
   pl_maia_pre: [
     { s: 'n', t: 'Maia is sitting by the spa pool with her feet in the water, a tall woman in pale silk with a smile that makes you want to tell her everything. A guest lies beside her, asleep, with an expression of perfect peace.' },
     { s: 'maia', t: 'Oh, you look so tired. All of you. Come and sit down. You\'ve been carrying things for so long. Let me take some of it.' },
+    { s: 'n', t: 'Everybody takes half a step towards the water. ~Nobody remembers deciding to.' },
     { s: 'sirius', t: 'You took Saltmarch.' },
     { s: 'maia', t: 'I took the night. Only the night. Have you any idea what it\'s like to remember being murdered, every morning, for three hundred years? I do. I\'ve sat with every one of them. I took it away and gave them sun cream and a pool. Tell me which of those is cruel.' },
     { s: 'algol', t: 'You took everything else as well. Their names. Their jobs. Each other.' },
@@ -198,6 +204,8 @@ export const DLG8 = {
     { s: 'maia', t: 'Polaris will come for them, you know. And for you. He doesn\'t lose, he simply waits for the record to catch up with him.' },
     { if: 'flag:saltmarch_restored', s: 'n', t: 'Around the pools, the guests are sitting up. Some are crying. Some are holding hands with people they have not recognised for three centuries. One very old man is saying a single word over and over: hello, hello, hello.' },
     { if: 'flag:saltmarch_sealed', s: 'n', t: 'Around the pools, the guests are still smiling. Without Maia the forgetting will fade, slowly. In a year, perhaps, someone will ask what they did yesterday, and the question will hurt, and it will be theirs.' },
+    { if: 'flag:saltmarch_restored', s: 'algol', t: 'There are names coming up in my notebook, next to the ticks. ~I haven\'t written them.' },
+    { if: 'flag:saltmarch_sealed', s: 'algol', t: 'The names in my notebook are only in pencil, and they\'re fading. I\'m going over them in ink. ~I\'ve done one. I\'ve two thousand and five to go.' },
     { s: 'algol', t: 'The Act, the handwriting, the back-dated draft, the Ledger, and now the alibi. That\'s a case. That\'s an actual case against the Peerage.' },
     { s: 'sirius', t: 'Then we take it to them.' },
     { fx: [['flag', 'pl_maia_done'], ['quest', 'main8', 1], ['call', 'act2End']] },

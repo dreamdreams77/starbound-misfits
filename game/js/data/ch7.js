@@ -81,6 +81,7 @@ export const DLG7 = {
   r_arrive: [
     { s: 'n', t: 'The rain on Retrograde falls up. It lifts off the cobbles in fine grey threads and vanishes into a sky the colour of an old bruise.' },
     { s: 'n', t: 'Along the dock, terraced houses are building themselves out of nothing, brick by brick, from the top down. Somebody is sweeping dust onto a doorstep. A man walks past, lifts his cap, and says goodbye.' },
+    { s: 'n', t: 'There are children\'s chalk drawings all along the platform. The rain is putting them back.' },
     { s: 'antares', t: 'Saltmarch.' },
     { s: 'n', t: 'Antares has stopped at the edge of the platform. Embers are coming off him like a struck fire.' },
     { s: 'antares', t: 'Every night it gets a little closer to the night itself. I carried the Ledger here and dropped it in the dark and I have tried very hard not to think about it since. Somebody has been winding it backwards.' },
@@ -92,6 +93,7 @@ export const DLG7 = {
   r_lt1: [
     { s: 'lt1', t: 'Goodbye, goodbye. You\'ll be off, then. No, you\'ve only just come. Hard to keep track round here. Everything\'s on its way out the way it came in.' },
     { s: 'lt1', t: 'Strike starts tomorrow. Started yesterday. ~One of those. We\'re all very determined about it in both directions.' },
+    { s: 'lt1', t: 'They say the Peerage is sending some people down to talk to us about it. ~That\'s decent of them.' },
   ],
   r_lt2: [
     { if: 'flag:r_lt2', s: 'lt2', t: 'I\'m fine. No, I\'m not, I just haven\'t got to the bit where I\'m not yet.', end: true },
@@ -141,6 +143,7 @@ export const DLG7 = {
     { s: 'keeper', t: 'Number fourteen. He was always on my steps. He was trying to learn to whistle. It was terrible.' },
     { s: 'keeper', t: 'Sundays, mostly. He had a big brother, a clerk up at Deneb, who came home Sundays. He sat on my steps from dinner time so he\'d see the train first.' },
     { s: 'n', t: 'Nobody looks at Sirius.' },
+    { s: 'keeper', t: 'The last day, the boy told me his brother was coming home early. He\'d asked at work if he could go an hour before time. ~They\'d told him there was a queue.' },
     { s: 'keeper', t: 'The night it happened, the brother was at work. Somebody must have told him. He walked out in the middle of his shift and came down the line on foot. Eleven miles, in the dark. He went over on the points at the end there, and he got up, and he kept running on it.' },
     { s: 'sirius', t: 'Did he get here?' },
     { s: 'keeper', t: 'He did.' },
@@ -205,6 +208,7 @@ export const DLG7 = {
     { label: 'seal', s: 'n', t: 'Sirius closes the Ledger. Alphard nods once and goes back to his crank, and the beam goes on turning the wrong way round, a night at a time, towards safe.' },
     { s: 'n', t: 'In the window of number fourteen, a small light goes out, the way it would at bedtime.' },
     { s: 'sirius', t: 'Night, Pup.' },
+    { s: 'n', t: 'Algol looks in his notebook. The name is still there. He will check it every night from now on.' },
     { s: 'capella', if: 'party:capella|reserve:capella', t: 'No. No, I won\'t. I won\'t stand here and help put them back in the cupboard. My dad didn\'t, and he lost his whole life for it, and I am not going to be the one who didn\'t sing.' },
     { s: 'n', if: 'party:capella|reserve:capella', t: 'She walks off down the pier and onto the platform and doesn\'t look back. She takes her spanner. She takes the good brakes.' },
     { s: 'mirfak', if: 'party:mirfak', t: 'Thank you. I know that wasn\'t for me. Thank you anyway.' },
