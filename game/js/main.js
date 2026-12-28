@@ -26,6 +26,7 @@ import './render/props21.js';
 import './render/props22.js';
 import './render/props23.js';
 import './render/props24.js';
+import './render/props25.js';
 import { icon } from './game/icons.js';
 import { E, initEngine, updateCamera, render, shake, qualityFor, watchSpeed } from './render/engine.js';
 import { preloadFaces } from './render/figure.js';
@@ -49,7 +50,7 @@ import { TANNOY, QUIPS, STRAIGHT, HUSHED, CERTIFICATE, ALL_ABOARD, CRATES } from
 
 const G = {
   mode: 'title', world: null, areaId: null, party: {}, leader: null, npcs: [], temps: [], paused: false, busy: false, t: 0,
-  exitCooldown: 0, lockedMsgT: 0, radio: -1, scroll: null,
+  exitCooldown: 0, lockedMsgT: 0, radio: -1,
   partyActors() { return S.d.party.map(id => this.party[id]).filter(Boolean); },
   // when all four seats are taken the dog still walks at heel; he just sits out the fights
   heel() { return (S.d.reserve || []).includes('gomeisa') ? this.party.gomeisa : null; },
@@ -129,7 +130,6 @@ function clearArea() {
   for (const n of G.npcs) n.actor.dispose();
   for (const t of G.temps) t.dispose();
   G.party = {}; G.npcs = []; G.temps = []; G.leader = null;
-  if (G.scroll) { E.scene.remove(G.scroll); G.scroll = null; }
   if (G.world) G.world.dispose();
 }
 function loadArea(id, spawnKey = 'start', titleOnly = false) {
@@ -159,18 +159,12 @@ function loadArea(id, spawnKey = 'start', titleOnly = false) {
   AREAS[id].onLoad?.({ G, S, CB, UI });
   if (id === 'undercroft') for (const r of ROOMS) { G.world.applyFade(r, S.d.anchors[r] ? 0 : (S.d.fade[r] || 0)); }
   for (const av of G.world.anchorsVis) if (av.beacon) av.beacon.visible = !!S.d.anchors[av.zone];
-  if (def.scroll) buildScroll();
   refreshNpcs();
   if (!titleOnly) {
     UI.hudArea(def.name, def.chapter || 1); music(def.music || 'concourse'); if (!S.flag('visited_' + id)) S.setFlag('visited_' + id, true, 'visit'); UI.objective(S.meta.objective || '');
     if (id !== 'freight_prologue') { S.meta.pos = null; S.autosave(); savedLog = S.log.length; savedAt = G.t; settled = 0; }
   }
   G.exitCooldown = 1;
-}
-function buildScroll() { // the night freight: posts and signal lamps rushing past the flatcar
-  const g = new THREE.Group(); const postM = new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 0.9 }); const lampM = new THREE.MeshBasicMaterial({ color: 0xffb860 });
-  for (let i = 0; i < 14; i++) { const side = i % 2 ? 1 : -1; const p = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5, 0.3), postM); p.position.set(-60 + i * 9, 1.5, side * 7.5); const l = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 4), lampM); l.position.y = 2.6; p.add(l); g.add(p); }
-  E.scene.add(g); G.scroll = g;
 }
 function refreshNpcs() {
   const place = PLACES[G.areaId]; if (!place) return;
@@ -398,7 +392,6 @@ function loop(now) {
     for (const n of G.npcs) n.actor.update(dt, G.world, G.leader?.pos);
     for (const t of G.temps) t.update(dt, G.world, G.leader?.pos);
     G.world.update(dt, G.t);
-    if (G.scroll) for (const p of G.scroll.children) { p.position.x -= dt * 24; if (p.position.x < -62) p.position.x += 126; }
     if (G.leader && G.lantern) G.lantern.position.set(G.leader.pos.x + Math.sin(E.cam.yaw) * 2.2, G.leader.pos.y + 3.2, G.leader.pos.z + Math.cos(E.cam.yaw) * 2.2);
     if (G.leader) updateCamera(dt, G.leader.pos, (o, d, m) => Math.max(1.6, G.world.rayDist(o, d, m) - 0.3));
   }

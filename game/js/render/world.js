@@ -79,10 +79,10 @@ export class World {
     // The haze an area's own colour implies, lifted to the slate-green dusk of the concept art.
     const fogC = new THREE.Color(d.fog?.color ?? 0x0b1418), hsl = fogC.getHSL({}); const bright = hsl.l > 0.45, open = d.stars !== false;
     const haze = bright ? fogC.clone() : new THREE.Color().setHSL(hsl.h, Math.min(0.42, hsl.s * 0.62), Math.max(hsl.l, open ? 0.185 : 0.125));
-    if (!bright && !d.past) haze.lerp(new THREE.Color(open ? 0x3a4844 : 0x26302c), 0.45);
+    if (!bright && !d.past) haze.lerp(new THREE.Color(d.night ? 0x222e40 : open ? 0x3a4844 : 0x26302c), 0.45);
     E.scene.fog = new THREE.FogExp2(haze, (d.fog?.density ?? 0.022) * (open ? 0.9 : 0.75));
     E.scene.background = haze.clone(); this.haze = haze;
-    if (open) skyDome(this, haze.clone().multiplyScalar(bright ? 1 : 1.15), bright ? haze.clone().multiplyScalar(0.8) : haze.clone().multiplyScalar(0.34), haze.clone().lerp(new THREE.Color(0xb4c4b4), 0.35));
+    if (open) skyDome(this, haze.clone().multiplyScalar(bright ? 1 : 1.15 * (d.night || 1)), bright ? haze.clone().multiplyScalar(0.8) : haze.clone().multiplyScalar(0.34 * (d.night || 1)), haze.clone().lerp(new THREE.Color(0xb4c4b4), d.night ? 0.12 : 0.35));
     const wet = d.wet ?? (d.weather === 'rain' || d.weather === 'uprain' ? 0.95 : d.weather === 'snow' || d.weather === 'ash' ? 0.3 : 0.5);
     setMood({ wet, rain: d.weather === 'rain' ? 1 : 0, mist: bright ? 0.12 : open ? 0.34 : 0.22, mistCol: haze.clone().multiplyScalar(1.25), mistY: d.spawns?.start?.y || 0, ink: bright ? 0.5 : 0.8 });
     // hemisphere + moon/key light
@@ -112,7 +112,7 @@ export class World {
     const bright = /resort/.test(id), wood = /wood/.test(id), F = this.floors; if (!F.length) return;
     const open = (x, z, y) => { const g = this.groundAt(x, z, y + 3, 0.7); return g !== -Infinity && Math.abs(g - y) < 3; };
     if (!bright && !wood) for (const p of d.props || []) if (p.t === 'wall' && !p.fade && !p.sector && !p.plain && (p.hgt || 6) > 2.4) facade(this, p, R, { open, lit: d.epoch === 'winter' ? 0.2 : 0.6, windows: d.stars !== false || (p.hgt || 6) > 8, stone: p.mat !== 'planks' && p.mat !== 'rust' });
-    if (d.stars === false || bright) return;
+    if (d.stars === false || bright || d.skyline === false) return;
     const b = { x0: Math.min(...F.map(f => f.minX)), x1: Math.max(...F.map(f => f.maxX)), z0: Math.min(...F.map(f => f.minZ)), z1: Math.max(...F.map(f => f.maxZ)) };
     landmark(this, id, b);
     skyline(this, /observatory|wood|college/.test(id) ? 'cliffs' : /kiln|retro|salt|^depot/.test(id) ? 'works' : /penumbra_market/.test(id) ? 'spires' : 'towers', this.haze.clone().multiplyScalar(1.15), R, b);
@@ -135,7 +135,7 @@ export class World {
       const ring = new THREE.Mesh(new THREE.RingGeometry(9, 9.6, 48), new THREE.MeshBasicMaterial({ color: 0x6ff3ff, transparent: true, opacity: 0.18, fog: false, side: THREE.DoubleSide }));
       ring.position.copy(hole.clone().multiplyScalar(170)); ring.lookAt(0, 0, 0); this.add(ring); this.holeRing = ring;
     }
-    this.updaters.push((dt, t) => { stars.rotation.y = t * 0.002; if (this.holeRing) this.holeRing.material.opacity = 0.12 + Math.sin(t * 0.8) * 0.06; });
+    this.updaters.push((dt, t) => { stars.rotation.y = t * 0.002; if (this.holeRing) this.holeRing.material.opacity = (0.12 + Math.sin(t * 0.8) * 0.06) * (d.ring || 1); });
   }
   buildRain(color, count, speed, snow = false) {
     const pos = new Float32Array(count * 6), vel = new Float32Array(count);

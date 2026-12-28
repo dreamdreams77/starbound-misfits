@@ -8,17 +8,17 @@ const box = (x0, z0, x1, z1, hgt = 7, mat = 'deco', y = 0) => ({ t: 'wall', x: (
 export const AREAS = {
   // ---------------------------------------------------------------- PROLOGUE: the night freight
   freight_prologue: {
-    name: 'The Night Freight', music: 'train', fog: { color: 0x07101a, density: 0.018 }, ambient: 0.95, key: 0.75, weather: 'rain',
-    hole: [0.2, 0.6, -0.7], scroll: true,
-    spawns: { start: { x: -8, z: 0, rot: Math.PI / 2 } },
+    name: 'The Night Freight', music: 'train', fog: { color: 0x141b24, density: 0.0085 }, ambient: 1.25, key: 0.75, keyColor: 0xb8c4d8, weather: 'rain', dress: false, skyline: false, night: 0.75, groundFog: false,
+    hole: [0.94, 0.3, 0.24], ring: 4,
+    spawns: { start: { x: -8, z: 0, rot: Math.PI / 2 - 0.16 } },
     props: [
-      { t: 'floor', x: 0, z: 0, w: 40, d: 8, h: 1.4, mat: 'planks', tile: 3, th: 1.4 },
-      { t: 'block', x: 0, z: -4.3, w: 44, d: 0.6 }, { t: 'block', x: 0, z: 4.3, w: 44, d: 0.6 },
-      { t: 'block', x: -20.3, z: 0, w: 0.6, d: 9 }, { t: 'block', x: 20.3, z: 0, w: 0.6, d: 9 },
-      { t: 'crate', x: -2, z: -2.2, s: 1.4, y: 1.4 }, { t: 'crate', x: 6, z: 2.4, s: 1.2, y: 1.4 }, { t: 'crate', x: 12, z: -1.5, s: 1.6, y: 1.4 },
-      { t: 'block', x: 18.1, z: 0, w: 3.6, d: 3 }, { t: 'train', x: 34, z: 0, cars: 1, color: 0x22201e, engine: true, solid: false, dark: true },
-      { t: 'lamp', x: 18, z: 3.6, y: 1.4, h: 2.2, color: 'sodium', i: 10, flicker: true, important: true },
-      { t: 'lamp', x: -18, z: -3.6, y: 1.4, h: 2.2, color: 'sodium', i: 10, rot: Math.PI, important: true },
+      { t: 'nightline', half: 7, other: 18, oy: 2.4 }, { t: 'flatwagon', x0: -17, x1: 14, half: 4, y: 1.4 }, { t: 'flatwagon', x0: 15.6, x1: 25.2, half: 2.9, y: 1.3, side: 0.55, solid: false },
+      { t: 'locomotive', x: 33.6, z: 0 }, { t: 'enginesmoke', x: 38.8, y: 4.1, z: 0, fx: 26.6 },
+      { t: 'goodswagons', x: 36, z: 17.4, y: 2.4, n: 5 }, { t: 'locomotive', x: 84, z: 17.4, y: 2.4 },
+      { t: 'crate', x: -2, z: -2.2, s: 1.4, y: 1.4 }, { t: 'crate', x: 6, z: 2.4, s: 1.2, y: 1.4 }, { t: 'crate', x: 11.6, z: 2.7, s: 1.6, y: 1.4 },
+      { t: 'freightstack', x: 9.6, z: -2.9, y: 1.4 }, { t: 'freightstack', x: 19, z: -1.6, y: 1.3 }, { t: 'freightstack', x: 23, z: 1.4, y: 1.3, kind: 2 },
+      { t: 'roofgear', y: 1.4, coils: [[3.4, -2.9, 0.42], [-11.6, 2.7, 0.4]], chains: [[-6.4, 2.9, 0.2], [2, 3, -0.1]], ropes: [[9.6, -2.9, 2.62]], pools: [[-4, 0.9, 0.9], [2.4, -0.6, 0.8], [-11, -1.8, 1], [8, 0.8, 0.9]] },
+      { t: 'stormlamps', y: 1.4, at: [[-0.4, -4.06], [-0.4, 4.06], [13.4, -4.06], [13.4, 4.06], [-16.4, -4.06], [-16.4, 4.06]] },
     ],
   },
 

@@ -37,8 +37,8 @@ export const DLG = {
   ],
   pro_after: [
     { s: 'n', t: 'It goes quiet. One of them is still holding the form. Under REASON FOR REMOVING ARM he has put "storage".' },
-    { s: 'n', t: 'The saw has gone under a seat. There is something dry in its teeth. ~So his wasn\'t going to be the first arm today.' },
-    { s: 'n', t: 'Something heavy lands on the carriage roof. It has a beak.' },
+    { s: 'n', t: 'The saw has gone under a tarpaulin. There is something dry in its teeth. ~So his wasn\'t going to be the first arm today.' },
+    { s: 'n', t: 'Something heavy lands on the next wagon. It has a beak.' },
     { s: 'gienah', t: 'Item. One clerk, retired. Item. One briefcase, chained. Item. Two enforcers, broken.' },
     { s: 'sirius', t: 'They were like that when I got here.' },
     { s: 'gienah', t: 'Item. One knee, poor condition.' },
