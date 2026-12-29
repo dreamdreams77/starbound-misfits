@@ -43,7 +43,7 @@ export const AREAS3 = {
     name: 'Kiln: the Furnace Floor', chapter: 3, district: 'Kiln', music: 'kiln', fog: { color: 0x1e140e, density: 0.019 }, ambient: 0.55, key: 0.25, keyColor: 0xffb080, stars: false, hole: null,
     spawns: { start: { x: 0, z: 13, rot: Math.PI }, fromYard: { x: 0, z: 13, rot: Math.PI } },
     props: [
-      { t: 'crate', x: 22.5, z: 6, s: 1.1 }, { t: 'crate', x: 2, z: 18.5, s: 0.95 },
+      { t: 'crate', x: 22.5, z: 6, s: 1.1 }, { t: 'crate', x: -6.5, z: -18, s: 0.95 },
       { t: 'floor', x: 0, z: -4, w: 50, d: 40, mat: 'flagstone', tile: 3, color: 0x8a7a6c }, { t: 'floor', x: 0, z: 18, w: 6, d: 4, mat: 'flagstone', tile: 3, color: 0x8a7a6c },
       { t: 'wall', x: 0, z: -24.3, w: 50, d: 0.6, hgt: 16, mat: 'brick' }, { t: 'wall', x: -25.3, z: -4, w: 0.6, d: 40, hgt: 16, mat: 'brick' }, { t: 'wall', x: 25.3, z: -4, w: 0.6, d: 40, hgt: 16, mat: 'brick' },
       { t: 'wall', x: -14, z: 16.3, w: 22, d: 0.6, hgt: 16, mat: 'brick' }, { t: 'wall', x: 14, z: 16.3, w: 22, d: 0.6, hgt: 16, mat: 'brick' },

@@ -12,12 +12,14 @@ export const I = {
   pressed(a) { return this.edge.has(a); },
   held(a) { return this.down.has(a); },
   fire(a) { this.edge.add(a); this.down.add(a); setTimeout(() => this.down.delete(a), 120); },
-  endFrame() { this.edge.clear(); this.look.x = 0; this.look.y = 0; this.look.wheel = 0; },
+  tap: null, // a quick touch or click on the world itself: { x, y } on the screen
+  endFrame() { this.edge.clear(); this.tap = null; this.look.x = 0; this.look.y = 0; this.look.wheel = 0; },
   enabled: true,
 };
 
 let stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, lookTouch = { id: null, x: 0, y: 0 }, drag = { on: false, x: 0, y: 0, moved: 0 };
 
+let lastTouch = -9999; // phones follow a touch with a pretend mouse click
 export function initInput(canvas) {
   addEventListener('keydown', e => {
     const a = KEYS[e.code]; if (!a) return;
@@ -31,7 +33,7 @@ export function initInput(canvas) {
     if (e.button === 2) { I.edge.add('guard'); I.down.add('guard'); }
   });
   addEventListener('mouseup', e => {
-    if (e.button === 0 && drag.on) { drag.on = false; if (drag.moved < 6) { I.edge.add('click'); } }
+    if (e.button === 0 && drag.on) { drag.on = false; if (drag.moved < 6) { I.edge.add('click'); if (performance.now() - lastTouch > 800) I.tap = { x: e.clientX, y: e.clientY }; } }
     if (e.button === 2) I.down.delete('guard');
   });
   addEventListener('mousemove', e => {
@@ -77,6 +79,12 @@ export function initInput(canvas) {
   canvas.addEventListener('touchstart', e => {
     for (const t of e.changedTouches) if (t.clientX > innerWidth * 0.35 && lookTouch.id === null) { lookTouch.id = t.identifier; lookTouch.x = t.clientX; lookTouch.y = t.clientY; }
   }, { passive: true });
+  const taps = new Map();
+  for (const el of [canvas, zone]) el.addEventListener('touchstart', e => { for (const t of e.changedTouches) taps.set(t.identifier, { x: t.clientX, y: t.clientY, at: performance.now() }); }, { passive: true });
+  addEventListener('touchmove', e => { for (const t of e.changedTouches) { const p = taps.get(t.identifier); if (p && Math.hypot(t.clientX - p.x, t.clientY - p.y) > 12) taps.delete(t.identifier); } }, { passive: true });
+  addEventListener('touchend', e => { lastTouch = performance.now(); for (const t of e.changedTouches) { const p = taps.get(t.identifier); taps.delete(t.identifier); if (p && lastTouch - p.at < 300) I.tap = { x: p.x, y: p.y }; } });
+  addEventListener('touchcancel', e => { for (const t of e.changedTouches) taps.delete(t.identifier); });
+  document.getElementById('prompt').addEventListener('click', () => I.fire('interact')); // the label is as good as the button
   for (const b of document.querySelectorAll('#tbtns .tb')) {
     const a = b.dataset.act;
     b.addEventListener('touchstart', e => { e.preventDefault(); I.edge.add(a); I.down.add(a); }, { passive: false });

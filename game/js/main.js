@@ -31,6 +31,7 @@ import './render/props26.js';
 import './render/props27.js';
 import './render/props28.js';
 import { icon } from './game/icons.js';
+import { pickGround, findPath } from './game/path.js';
 import { E, initEngine, updateCamera, render, shake, qualityFor, watchSpeed } from './render/engine.js';
 import { preloadFaces } from './render/figure.js';
 import { World, PROPS } from './render/world.js';
@@ -388,6 +389,7 @@ function loop(now) {
   pollInput();
   if (G.mode !== 'title' && !G.paused) S.meta.playtime += dt;
   if (I.pressed('menu') && (G.mode === 'explore') && !G.busy) { if (!$('menu').classList.contains('hidden')) UI.closeMenu(); else if (!G.paused) UI.openMenu('items'); }
+  if (ring && (G.busy || G.mode !== 'explore')) { trip = null; ring.visible = false; }
   if (!G.paused && G.world) {
     if (G.mode === 'explore') { explore(dt); autoKeep(dt); tannoy(dt); }
     else if (G.mode === 'combat') combat(dt);
@@ -414,6 +416,63 @@ function cameraFollow(dt, moved) { // one thumb should be enough: the camera com
   if (!(I.touch || I.padActive) || S.options.follow === false || G.simMove || moved < 0.5) return;
   const x = I.move.x; E.cam.yaw -= Math.sign(x) * x * x * 1.7 * Math.min(1, moved / 5) * clamp((G.t - lookedAt - 0.6) * 2, 0, 1) * dt;
 }
+// ---------------------------------------------------------------- tap to walk
+let trip = null, ring = null, tapHint = 0;
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+function reach(t, close) { // near enough to use it? `close`: near enough to stop walking
+  const L = G.leader, p = t.kind === 'npc' ? t.n.actor.pos : t.it || t.c, d = dist(L.pos.x, L.pos.z, p.x, p.z);
+  if (Math.abs((p.y || 0) - L.pos.y) > (t.kind === 'crate' ? 1.2 : 1.5)) return false;
+  return t.kind === 'npc' ? d < (close ? 1.7 : 2.4) : t.kind === 'item' ? d < (close ? Math.min(1.2, (t.it.r || 1.8) * 0.7) : t.it.r || 1.8) : d < t.c.s / 2 + (close ? 0.8 : 1.5);
+}
+function tapped(tap) { // the person or thing under the finger, if there is one
+  const r = E.renderer.domElement.getBoundingClientRect(), cam = E.camera, near = I.touch ? 34 : 24; let best = null, bd = 1;
+  const at = (x, y, z) => { const v = V3(x, y, z).project(cam); return v.z > 1 ? null : { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; };
+  const consider = (t, x, y, z, h, wide) => {
+    const a = at(x, y, z), b = at(x, y + h, z); if (!a || !b) return; const D = V3(x, y + h / 2, z).sub(cam.position), len = D.length(); if (len > 34) return;
+    if (G.world.rayDist(cam.position, D.normalize(), len) < len - 1.3 && len > 5) return; // the other side of a wall
+    const k = Math.max(0, Math.min(1, ((tap.x - a.x) * (b.x - a.x) + (tap.y - a.y) * (b.y - a.y)) / ((b.x - a.x) ** 2 + (b.y - a.y) ** 2 || 1)));
+    const px = Math.hypot(tap.x - a.x - (b.x - a.x) * k, tap.y - a.y - (b.y - a.y) * k), d = px / Math.max(near * 0.7, Math.min(near * 1.6, Math.abs(b.y - a.y) * wide)); if (d < bd) { bd = d; best = t; }
+  };
+  for (const n of G.npcs) if (n.def.dlg || n.def.shop) { const p = n.actor.pos; consider({ kind: 'npc', n }, p.x, p.y, p.z, 1.7, 0.35); }
+  for (const it of PLACES[G.areaId]?.items || []) if (cond(it.if) && !(it.fade && (S.d.fade[it.fade] || 0) >= 1 && !S.d.anchors[it.fade])) consider({ kind: 'item', it }, it.x, it.y || 0, it.z, 1.2, 0.5);
+  for (const c of G.world.smash) if (!c.gone && c.mesh.visible) consider({ kind: 'crate', c }, c.x, c.y, c.z, c.s, 0.6);
+  return best;
+}
+function setOff(to, target, again = 0) {
+  const L = G.leader, exits = PLACES[G.areaId]?.exits || [], inExit = (e, x, z, m) => Math.abs(x - e.x) < e.w / 2 + m && Math.abs(z - e.z) < e.d / 2 + m;
+  const door = !target && exits.find(e => inExit(e, to.x, to.z, 1)); if (door) to = { x: door.x, z: door.z, y: door.y ?? to.y };
+  const avoid = (x, z) => { for (const e of exits) if (e !== door && inExit(e, x, z, 0.55) && !inExit(e, L.pos.x, L.pos.z, 0.6)) return Infinity; for (const n of G.npcs) if (n !== target?.n && dist(n.actor.pos.x, n.actor.pos.z, x, z) < 0.8) return 2; return 0; };
+  const { path } = findPath(G.world, L.pos, to, avoid, !!target || !!door);
+  if (!path.length && !(target && reach(target))) { trip = null; return false; }
+  const end = path[path.length - 1] || L.pos; trip = { path, i: 0, target, to, again, w: G.world, still: 0, last: 1e9, x: to.x, z: to.z, mx: target ? to.x : end.x, mz: target ? to.z : end.z, my: target ? to.y : end.y, t: 0 }; return true;
+}
+function startTrip(tap) {
+  const L = G.leader, r = E.renderer.domElement.getBoundingClientRect(), t = tapped(tap), o = E.camera.position; let to;
+  if (t) { const p = t.kind === 'npc' ? t.n.actor.pos : t.it || t.c; to = { x: p.x, y: p.y || 0, z: p.z }; }
+  else { const d = V3((tap.x - r.left) / r.width * 2 - 1, 1 - (tap.y - r.top) / r.height * 2, 0.5).unproject(E.camera).sub(o).normalize(); to = pickGround(G.world, o, d, Math.max(0.5, o.distanceTo(L.pos) * 0.8), L.pos.y); }
+  if (setOff(to, t)) sfx('ui', 0.6);
+}
+function tripStep(dt) { // which way to walk this frame, or null when there is nowhere to be
+  const L = G.leader;
+  if (I.tap) startTrip(I.tap);
+  if (trip && (trip.w !== G.world || Math.hypot(I.move.x, I.move.y) > 0.2 || G.simMove)) trip = null; // the stick always wins
+  if (!ring) { ring = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.4, 28), new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, depthWrite: false, fog: false })); ring.rotation.x = -Math.PI / 2; }
+  ring.visible = !!trip; if (!trip) return null; const T = trip; T.t += dt;
+  if (ring.parent !== E.scene) E.scene.add(ring); ring.position.set(T.mx, T.my + 0.05, T.mz); ring.scale.setScalar((T.target ? 1.5 : 1) * (1 + 0.12 * Math.sin(T.t * 6) + Math.max(0, 0.3 - T.t) * 3)); ring.material.opacity = 0.75;
+  if (T.target?.kind === 'npc') { const p = T.target.n.actor.pos; T.mx = p.x; T.mz = p.z; if (dist(p.x, p.z, T.x, T.z) > 1.2) { setOff({ x: p.x, y: p.y, z: p.z }, T.target, T.again); return null; } } // they have wandered off
+  const arrive = () => { const t = T.target; trip = null; if (t && reach(t)) { const p = t.kind === 'npc' ? t.n.actor.pos : t.it || t.c; if (!t.c?.gone) { L.wantRot = Math.atan2(p.x - L.pos.x, p.z - L.pos.z); act(t); } } return null; };
+  if (T.target && reach(T.target, true)) return arrive();
+  while (T.i < T.path.length && dist(L.pos.x, L.pos.z, T.path[T.i].x, T.path[T.i].z) < (T.i === T.path.length - 1 ? 0.15 : 0.3)) { T.i++; T.last = 1e9; }
+  if (T.i >= T.path.length) return arrive();
+  const p = T.path[T.i], d = dist(L.pos.x, L.pos.z, p.x, p.z); if (d < T.last - 0.02) { T.last = d; T.still = 0; } else T.still += dt;
+  if (T.still > 0.5) { if (T.again < 2 && setOff(T.to, T.target, T.again + 1)) return null; return arrive(); }
+  let left = d; for (let i = T.i + 1; i < T.path.length; i++) left += dist(T.path[i - 1].x, T.path[i - 1].z, T.path[i].x, T.path[i].z); T.left = left;
+  return { x: (p.x - L.pos.x) / d, z: (p.z - L.pos.z) / d, m: 1, sp: Math.min(6.4, 1.6 + left * 2.2, 1.6 + d * 5) };
+}
+function cameraTrip(dt) { // swing round behind on a long walk, unless somebody is looking at something
+  if (!trip || S.options.follow === false || trip.left < 2.5) return; const L = G.leader, a = L.rot + Math.PI - E.cam.yaw, d = Math.atan2(Math.sin(a), Math.cos(a));
+  E.cam.yaw += clamp(d, -1, 1) * 1.1 * clamp((G.t - lookedAt - 0.8) * 2, 0, 1) * dt;
+}
 function cameraInput() {
   E.cam.yaw -= I.look.x * 0.0055; E.cam.pitch = clamp(E.cam.pitch + I.look.y * 0.004, 0.02, 1.15);
   if (I.look.wheel) { E.cam.dist = clamp(E.cam.dist + I.look.wheel * 0.8, 3.2, 13); I.look.wheel = 0; }
@@ -423,9 +482,9 @@ function explore(dt) {
   const L = G.leader; if (!L) return;
   if (!G.busy) {
     cameraInput();
-    const mv = G.simMove || moveVector(E.cam.yaw);
+    const go = tripStep(dt); if (G.busy || G.mode !== 'explore') return; const mv = go || G.simMove || moveVector(E.cam.yaw);
     walkT = mv.m > 0.3 ? walkT + dt : 0; const stick = I.touch || I.padActive, px = L.pos.x, pz = L.pos.z; // a stick goes as fast as you push it; keys break into a run by themselves
-    const sp = stick ? 7 * Math.min(1, mv.m * 1.25) : (I.held('run') ? 7 : 3.6 + 3.4 * clamp((walkT - 0.35) * 2.5, 0, 1)) * mv.m, run = sp > 4.4;
+    const sp = go ? go.sp : stick ? 7 * Math.min(1, mv.m * 1.25) : (I.held('run') ? 7 : 3.6 + 3.4 * clamp((walkT - 0.35) * 2.5, 0, 1)) * mv.m, run = sp > 4.4;
     const want = mv.m > 0.05 ? { x: mv.x / (Math.hypot(mv.x, mv.z) || 1) * sp, z: mv.z / (Math.hypot(mv.x, mv.z) || 1) * sp } : { x: 0, z: 0 };
     if (I.pressed('dodge')) { if (run && mv.m > 0.3) { L.vel.x = want.x * 1.9; L.vel.z = want.z * 1.9; L.state = 'dodge'; L.lock = 0.35; sfx('dodge'); } else { L.jump(); sfx('step'); } }
     L.lock -= dt; if (L.lock <= 0 && L.state === 'dodge') L.state = 'idle';
@@ -435,7 +494,8 @@ function explore(dt) {
       const r = G.world.resolve(a.x + (L.pos.x - a.x) / d * 0.7, a.z + (L.pos.z - a.z) / d * 0.7, L.radius, L.pos.y); if (G.world.groundAt(r.x, r.z, L.pos.y + 0.05) !== -Infinity) { L.pos.x = r.x; L.pos.z = r.z; }
       if (mv.m > 0.3 && !L.air) { const ex = (L.pos.x - a.x) / d, ez = (L.pos.z - a.z) / d, w = Math.hypot(want.x, want.z) || 1; if ((ex * want.x + ez * want.z) / w < -0.5) { const k = (ez * want.x - ex * want.z >= 0 ? 1 : -1) * 2.6 * dt, q = G.world.resolve(L.pos.x + ez * k, L.pos.z - ex * k, L.radius, L.pos.y); if (G.world.groundAt(q.x, q.z, L.pos.y + 0.05) !== -Infinity) { L.pos.x = q.x; L.pos.z = q.z; } } } // excuse me
     }
-    cameraFollow(dt, dist(px, pz, L.pos.x, L.pos.z) / dt);
+    cameraFollow(dt, dist(px, pz, L.pos.x, L.pos.z) / dt); cameraTrip(dt);
+    if (I.touch && !S.options.tapHint && !G.simMove && (tapHint += dt) > 5) { S.options.tapHint = true; S.saveOptions(); UI.toast('Tap where you want to go and Sirius will walk there. Tap a person to talk to them.'); }
     if (L.landed) { L.landed = false; sfx('step', 0.5); }
     L.animate(dt, s);
     if (s > 1 && Math.floor(G.t * (run ? 3.4 : 2.2)) !== Math.floor((G.t - dt) * (run ? 3.4 : 2.2))) sfx('step', 0.25);
@@ -886,7 +946,7 @@ async function tuneRadio(i) {
 
 // fixed-step logic tick for automated playtests: no rendering, no wall clock
 function simTick(dt) { G.t += dt; if (G.mode === 'combat') combat(dt); for (const n of G.npcs) n.actor.update(dt, G.world, G.leader?.pos); G.world.update(dt, G.t); I.endFrame(); }
-G.dbg = { E, nearby, keep, canKeep, bus, rideTo: (a, s) => rideTo(a, s), simTick, render: () => { render(G.t); UI.update(0.016); }, chrono: (o, m = 'age') => CB.applyChrono(o, m, true), CB, S, enter: (a, sp) => { UI.show('title', false); UI.show('hud'); loadArea(a, sp); G.mode = 'explore'; G.busy = false; }, hurt: e => CB.hurtEnemy(e, 9999, { noBreak: true }), PLACES, UI, cond, loadArea, play, startEncounter, whack, travel, act, ACTIONS, CALLS, moveParty, refreshNpcs, tuneRadio };
+G.dbg = { E, nearby, setOff, trip: () => trip, keep, canKeep, bus, rideTo: (a, s) => rideTo(a, s), simTick, render: () => { render(G.t); UI.update(0.016); }, chrono: (o, m = 'age') => CB.applyChrono(o, m, true), CB, S, enter: (a, sp) => { UI.show('title', false); UI.show('hud'); loadArea(a, sp); G.mode = 'explore'; G.busy = false; }, hurt: e => CB.hurtEnemy(e, 9999, { noBreak: true }), PLACES, UI, cond, loadArea, play, startEncounter, whack, travel, act, ACTIONS, CALLS, moveParty, refreshNpcs, tuneRadio };
 // The Auditor's view: ` on a keyboard, seven taps on the title, or ?audit in the address. Fetched only when asked for.
 const audit = () => import('./dev/auditor.js').then(m => m.toggle(G)).catch(e => { console.error(e); UI.toast('The auditor is not in today.', 'red'); });
 addEventListener('keydown', e => { if (e.code === 'Backquote' && !e.repeat) { e.preventDefault(); audit(); } });
