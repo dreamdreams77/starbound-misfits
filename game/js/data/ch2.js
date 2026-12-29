@@ -234,7 +234,7 @@ export const ENEMIES2 = {
     drops: [['brass', .2]],
   },
   quiet_engine: {
-    name: 'The Quiet Engine', model: 'quietEngine', hp: 1700, atk: 20, def: 9, speed: 0, radius: 2.6, xp: 320, scrip: 120, boss: true, tune: { hp: 0.8, dmg: 0.8 }, big: true, hushR: 7.5,
+    name: 'The Quiet Engine', model: 'quietEngine', hp: 1700, atk: 20, def: 9, speed: 0, radius: 2.6, xp: 320, scrip: 120, boss: true, tune: { hp: 0.62, dmg: 0.68 }, big: true, hushR: 7.5,
     weak: ['kinetic', 'ember'], resist: ['frost'],
     rule: { name: 'The Hush', desc: 'Inside the hush nobody can remember an art or a Stellar Burst, and the Engine takes 70% less damage. Rewind a cracked bell (R) to the moment it rang: the hush breaks for eight seconds.', dr: .7 },
     actions: [

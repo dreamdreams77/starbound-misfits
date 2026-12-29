@@ -33,7 +33,7 @@ export function prep({ party, level, items, levels = {}, xp }) {
 
 // ---------------- the players ----------------
 export function makeBot(profile) {
-  const skilled = profile === 'skilled';
+  const skilled = profile === 'skilled', novice = profile === 'novice'; // a novice rarely blocks, and reaches for the tea early
   const memo = new Map(); // per attack instance: decided reaction
   let atkWait = 0, itemCd = 0, mechWait = 0, wanderT = 0, wander = null, lastArt = 0;
   return function think(dt) {
@@ -49,10 +49,10 @@ export function makeBot(profile) {
     let danger = null;
     for (const e of en) {
       const n = e.next; if (!n) continue;
-      if (n.rev) { if (n.rev.some(([p]) => p === L)) { if (!memo.has(n)) memo.set(n, skilled ? { notice: R() < 0.85, early: 0.03 + R() * 0.2 } : { notice: R() < 0.35, early: R() * 0.5 }); const m = memo.get(n); if (m.notice && n.left < m.early + 0.1) press.push('guard'); } continue; }
+      if (n.rev) { if (n.rev.some(([p]) => p === L)) { if (!memo.has(n)) memo.set(n, skilled ? { notice: R() < 0.85, early: 0.03 + R() * 0.2 } : { notice: R() < (novice ? 0.1 : 0.35), early: R() * 0.5 }); const m = memo.get(n); if (m.notice && n.left < m.early + 0.1) press.push('guard'); } continue; }
       const hits = T.inShape(n.def, e, n, L.pos.x, L.pos.z) || n.target === L && n.def.kind !== 'circle' && n.def.kind !== 'line' && n.def.kind !== 'cone';
       if (!hits) continue;
-      if (!memo.has(n)) memo.set(n, skilled ? { notice: R() < 0.9, early: 0.02 + R() * 0.24 } : { notice: R() < 0.45, early: R() * 0.5 });
+      if (!memo.has(n)) memo.set(n, skilled ? { notice: R() < 0.9, early: 0.02 + R() * 0.24 } : { notice: R() < (novice ? 0.15 : 0.45), early: R() * 0.5 });
       const m = memo.get(n); if (!m.notice) continue;
       if (!danger || n.left < danger.n.left) danger = { e, n, m };
     }
@@ -69,7 +69,7 @@ export function makeBot(profile) {
     for (const pr of C.projectiles) {
       if (!pr.hostile || pr.target !== L) continue;
       const d = dist(pr.mesh.position.x, pr.mesh.position.z, L.pos.x, L.pos.z), sp = Math.hypot(pr.vx, pr.vz) || 1;
-      if (!memo.has(pr)) memo.set(pr, skilled ? { notice: R() < 0.85, t: 0.12 + R() * 0.06 } : { notice: R() < 0.3, t: R() * 0.5 });
+      if (!memo.has(pr)) memo.set(pr, skilled ? { notice: R() < 0.85, t: 0.12 + R() * 0.06 } : { notice: R() < (novice ? 0.1 : 0.3), t: R() * 0.5 });
       const m = memo.get(pr); if (m.notice && d / sp < m.t) press.push('guard');
     }
 
@@ -77,8 +77,8 @@ export function makeBot(profile) {
     const low = T.alive(C.party).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
     const downed = C.party.some(p => p.dead);
     const gienahUp = en.some(e => e.type === 'gienah' && e.ruleActive);
-    const itemAt = skilled ? (gienahUp ? 0.25 : 0.38) : 0.25;
-    if (itemCd <= 0 && L.ap >= 1 && ((low && low.hp / low.maxHp < itemAt && S.item('tea')) || (downed && S.item('salts')))) { press.push('item'); itemCd = skilled ? 3 : 5; }
+    const itemAt = skilled ? (gienahUp ? 0.25 : 0.38) : novice ? 0.6 : 0.25;
+    if (itemCd <= 0 && L.ap >= 1 && ((low && low.hp / low.maxHp < itemAt && S.item('tea')) || (downed && S.item('salts')))) { press.push('item'); itemCd = skilled ? 3 : novice ? 2 : 5; }
 
     // ---- boss mechanics ----
     if (!danger || danger.n.left > 0.8) {

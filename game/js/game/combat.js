@@ -22,6 +22,7 @@ import { sparks, tickSparks, clearSparks } from '../render/sparks.js';
 export const BOSS = { hp: 4.2, dmg: 1.55 };
 // ordinary fights: tuned with the same simulator (see the design document's playtest section)
 export const ORD = { hp: 4.0, hpLv: 0.1, dmg: 1.7, dmgLv: 0.07, stag: 0.6, stagElite: 0.45 }; // tuned with the fight simulator
+const TEAS = 6;             // how many teas do their full good in one fight; the bosses are tuned for about this many
 const RED = 0.6;            // seconds before Now that count as the red zone
 const RIBBON = 6;           // seconds shown on the Ribbon
 const DIFF = { story: { wind: 1.35, dmg: 0.7, win: 0.12, ap: 1.2 }, standard: { wind: 1, dmg: 1, win: 0.085, ap: 1.5 }, unfiled: { wind: 0.85, dmg: 1.3, win: 0.055, ap: 1.7 } };
@@ -75,7 +76,7 @@ function ensureFx() {
 export function startCombat(encId, world, leader, followers, center) {
   ensureFx();
   const enc = ENCOUNTERS[encId]; C.enc = { id: encId, ...enc };
-  C.active = true; C.forgotten = new Set(); clearMemory(); C.world = world; C.t = 0; C.invoice = 0; C.combo = null; C.dmgWindow = []; C.tookWindow = [];
+  C.active = true; C.forgotten = new Set(); clearMemory(); C.world = world; C.t = 0; C.teas = 0; C.invoice = 0; C.combo = null; C.dmgWindow = []; C.tookWindow = [];
   const fx = skillFx('sirius'); C.chargesMax = 2 + (fx.charges || 0); C.charges = C.chargesMax; C.focus = 1;
   const cx = center?.x ?? leader.pos.x, cz = center?.z ?? leader.pos.z;
   const toward = angTo(cx, cz, leader.pos.x, leader.pos.z);
@@ -870,7 +871,7 @@ function doItem(p) {
   if (p.ap < 1) return fail(p, 'No AP');
   const down = C.party.find(x => x.dead);
   if (down && S.item('salts')) { S.take('salts', 1, 'combat'); down.dead = false; down.hp = Math.round(down.maxHp * 0.4); down.lock = 0; down.state = 'idle'; float(down, 'REVIVED', 'heal'); p.ap -= 1; bumpInvoiceIf(); return true; }
-  if (S.item('tea')) { S.take('tea', 1, 'combat'); const target = alive(C.party).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]; const h = Math.round(target.maxHp * 0.45 * (target.id === 'capella' && target.stats.fx.hp ? 1.2 : 1)); target.hp = Math.min(target.maxHp, target.hp + h); float(target, '+' + h, 'heal'); sfx('pickup'); p.ap -= 1; if (target.id === 'capella' && target.hp > target.maxHp * 0.3) swapFade(target, false); bumpInvoiceIf(); return true; }
+  if (S.item('tea')) { if (C.teas === TEAS) UI.toast('Everybody is full of tea. It still helps, a bit.'); S.take('tea', 1, 'combat'); const target = alive(C.party).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]; const full = C.teas++ >= TEAS, h = Math.round(target.maxHp * (full ? 0.18 : 0.45) * (target.id === 'capella' && target.stats.fx.hp ? 1.2 : 1)); target.hp = Math.min(target.maxHp, target.hp + h); float(target, '+' + h, 'heal'); sfx('pickup'); p.ap -= 1; if (target.id === 'capella' && target.hp > target.maxHp * 0.3) swapFade(target, false); bumpInvoiceIf(); return true; }
   if (S.item('firebomb')) { const t = currentTarget(p); if (!t) return false; S.take('firebomb', 1, 'combat'); p.ap -= 1; hurtEnemy(t, 40, { elem: 'ember', status: 'burn', from: p }); const m = new THREE.Mesh(new THREE.CircleGeometry(2.2, 24), new THREE.MeshStandardMaterial({ color: 0xff5a1a, emissive: 0xff3a00, transparent: true, opacity: 0.7 })); m.rotation.x = -Math.PI / 2; m.position.set(t.pos.x, t.pos.y + 0.03, t.pos.z); E.scene.add(m); C.zones.push({ type: 'fire', x: t.pos.x, z: t.pos.z, r: 2.2, t: 6, mesh: m }); bumpInvoiceIf(); return true; }
   return fail(p, 'No usable items');
 }

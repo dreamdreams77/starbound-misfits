@@ -1,5 +1,5 @@
 import { loadState, settle, waitFor } from './lib.mjs';
-const CFG = {
+export const CFG = {
   gienah: { state: 'pre_gienah', area: null, party: ['sirius', 'capella', 'algol'], level: 4, items: { tea: 3, salts: 1 } },
   reconciler: { state: 'post_gienah', area: ['omega', 'start'], party: ['sirius', 'capella', 'algol'], level: 5, items: { tea: 4, salts: 1 } },
   quiet_engine: { state: 'ch2_hospice', area: ['penumbra_hospice', 'chapel'], party: ['sirius', 'capella', 'algol'], level: 8, items: { tea: 4, salts: 2 } },
@@ -11,8 +11,8 @@ const CFG = {
   quiet_engine_r: { state: 'ch2_hospice', area: ['penumbra_hospice', 'chapel'], party: ['sirius', 'capella', 'algol'], level: 9, items: { tea: 4, salts: 2 } },
   rigel_c: { state: 'ch3_alcyone', area: ['kiln_depot', 'start'], party: ['sirius', 'capella', 'algol', 'mirfak'], level: 11, items: { tea: 3, salts: 2 } },
   achernar: { state: 'ch9_done', area: ['still_city', 'court'], at: [0, -29], party: ['sirius', 'capella', 'algol', 'antares'], level: 22, items: { tea: 6, salts: 2 } },
-  polaris_final: { state: 'ch10_pre_polaris', area: null, party: ['sirius', 'capella', 'algol', 'eta'], level: 25, items: { tea: 6, salts: 2 }, flags: { case_broken: true } },
-  polaris_final_r: { state: 'ch10_pre_polaris', area: null, party: ['sirius', 'capella', 'algol', 'eta'], level: 25, items: { tea: 6, salts: 2 }, flags: { case_broken: false } },
+  polaris_final: { state: 'ch10_pre_polaris', area: ['compiling_hall', 'start'], at: [0, -2], party: ['sirius', 'capella', 'algol', 'eta'], level: 25, items: { tea: 6, salts: 2 }, flags: { case_broken: true } },
+  polaris_final_r: { state: 'ch10_pre_polaris', area: ['compiling_hall', 'start'], at: [0, -2], party: ['sirius', 'capella', 'algol', 'eta'], level: 25, items: { tea: 6, salts: 2 }, flags: { case_broken: false } },
   maia_seal: { state: 'ch8_start', area: ['pleiades_resort', 'spa'], party: ['sirius', 'algol', 'mirfak', 'antares'], level: 19, items: { tea: 6, salts: 2 } },
   rigel: { state: 'ch3_alcyone', area: ['kiln_depot', 'start'], party: ['sirius', 'capella', 'algol', 'mirfak'], level: 10, items: { tea: 5, salts: 2 } },
 };

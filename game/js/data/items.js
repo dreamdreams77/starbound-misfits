@@ -28,7 +28,7 @@ export const SYNERGY = {
 
 export const ITEMS = {
   // consumables
-  tea: { name: 'Healing tea', kind: 'use', price: 6, desc: 'Mrs Gacrux\'s. Restores 45% health. Tastes of the urn. Not the tea urn.' },
+  tea: { name: 'Healing tea', kind: 'use', price: 6, desc: 'Mrs Gacrux\'s. Restores 45% health. After six in one fight, a good deal less. Tastes of the urn. Not the tea urn.' },
   salts: { name: 'Smelling salts', kind: 'use', price: 10, desc: 'Gets someone back on their feet with 40% health and a list of complaints.' },
   firebomb: { name: 'Lamp-oil firebomb', kind: 'use', desc: 'Thrown. Ember damage and spills burning oil. Strictly forbidden on trains, which is where everyone needs one.' },
   skeleton_key: { name: 'Skeleton key (temporary)', kind: 'key', desc: 'Forged from Redacted Dust. Opens one lock, then forgets how.' },

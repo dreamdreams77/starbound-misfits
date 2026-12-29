@@ -1,7 +1,7 @@
 import { loadState, waitFor } from './lib.mjs';
 const S3 = ['sirius', 'capella', 'algol'], S4 = [...S3, 'mirfak'], SA = [...S3, 'antares'];
 // where each fight happens, who is there, and the level the XP curve gives at that point (every fight on the main path taken once)
-const E = {
+export const E = {
   depot_yard: { xp: 28, state: 'pre_under', area: ['depot', 'start'], at: [6, 2], party: ['sirius', 'capella'], level: 1, items: { tea: 2, salts: 0 } },
   under_hall: { xp: 130, state: 'pre_gienah', area: ['undercroft', 'start'], at: [-9, -6], party: S3, level: 3, levels: { algol: 3 }, items: { tea: 3, salts: 0 } },
   under_moths: { xp: 160, state: 'pre_gienah', area: ['undercroft', 'start'], at: [-9, 9], party: S3, level: 3, levels: { algol: 3 }, items: { tea: 3, salts: 0 } },

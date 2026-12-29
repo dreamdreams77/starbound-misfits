@@ -95,7 +95,7 @@ export const ENEMIES9 = {
     ],
   },
   achernar: {
-    name: 'First Clerk Achernar', model: 'achernar', hp: 3200, atk: 27, def: 13, speed: 2.3, radius: 0.9, xp: 800, scrip: 250, boss: true, tune: { hp: 0.85, dmg: 1.1 },
+    name: 'First Clerk Achernar', model: 'achernar', hp: 3200, atk: 27, def: 13, speed: 2.3, radius: 0.9, xp: 800, scrip: 250, boss: true, tune: { hp: 0.6, dmg: 1.35 },
     weak: ['shock', 'ember'], resist: ['frost'],
     rule: { name: 'One Afternoon', desc: 'In his court the afternoon has not moved for nine billion years: he takes 65% less damage. Age one of the four hourglasses (F) and its sand runs for twelve seconds. While it runs, time moves, he takes full damage and he staggers. The afternoon gives back a Chronometer charge every eighteen seconds.', dr: 0.65, hourglass: true },
     actions: [
@@ -108,9 +108,9 @@ export const ENEMIES9 = {
 };
 
 export const ENCOUNTERS9 = {
-  st_square: { enemies: [['stilled', -3, 4], ['stilled', 3, 4], ['errata', -5, 8], ['errata', 5, 8]], banner: 'The Hall of Desks' },
-  st_index: { enemies: [['stilled', -3, 3], ['stilled', 3, 3], ['stilled', 0, 7]], banner: 'The Index door' },
-  st_reset: { enemies: [['errata', -3, 3], ['errata', 3, 3], ['errata', 0, 6], ['stilled', 0, 9]], banner: 'The afternoon starts again' },
+  st_square: { enemies: [['stilled', -3, 4], ['stilled', 3, 4], ['errata', -5, 8], ['errata', 5, 8]], banner: 'The Hall of Desks', scale: { hp: 1.15, dmg: 1.4 } },
+  st_index: { enemies: [['stilled', -3, 3], ['stilled', 3, 3], ['stilled', 0, 7]], banner: 'The Index door', scale: { hp: 1.1, dmg: 1.35 } },
+  st_reset: { enemies: [['errata', -3, 3], ['errata', 3, 3], ['errata', 0, 6], ['stilled', 0, 9]], banner: 'The afternoon starts again', scale: { hp: 1.15, dmg: 1.4 } },
   achernar: { enemies: [['achernar', 0, 0]], banner: 'First Clerk Achernar', boss: true, music: 'boss', center: { x: 0, z: -34 }, fixed: [[0, -40]], after: 'st_achernar_after' },
 };
 

@@ -62,7 +62,7 @@ export const ENEMIES = {
     drops: [['star_shard', 1], ['anchor', 1]],
   },
   reconciler: {
-    name: 'Officer Zuben in the Reconciler', model: 'reconciler', hp: 1500, atk: 18, def: 8, speed: 1.4, radius: 2.4, xp: 400, scrip: 90, boss: true, tune: { hp: 1, dmg: 0.9 }, big: true,
+    name: 'Officer Zuben in the Reconciler', model: 'reconciler', hp: 1500, atk: 18, def: 8, speed: 1.4, radius: 2.4, xp: 400, scrip: 90, boss: true, tune: { hp: 0.82, dmg: 0.9 }, big: true,
     weak: ['shock', 'kinetic'], resist: ['ember'],
     rule: { name: 'Balanced Books', desc: 'If you deal far more damage than you take, Zuben reconciles and gains armour. Drop something heavy on the other scale-pan to undo it.' },
     actions: [

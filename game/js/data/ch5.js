@@ -94,7 +94,7 @@ export const ENEMIES5 = {
 
 export const ENCOUNTERS5 = {
   w_shades: { enemies: [['shade', -3, 3], ['shade', 3, 3], ['shade', 0, 6]], banner: 'Lives that didn\'t happen', after: 'w_shades_after' },
-  w_pruners: { enemies: [['pruner', -6, 1], ['pruner', 5, -3], ['pruner', 0, -7], ['shade', 7, 1]], banner: 'Head Pruner Wasat\'s crew', center: { x: 17, z: 10 }, after: 'w_pruners_after' },
+  w_pruners: { enemies: [['pruner', -6, 1], ['pruner', 5, -3], ['pruner', 0, -7], ['shade', 7, 1]], banner: 'Head Pruner Wasat\'s crew', scale: { hp: 0.95, dmg: 0.88 }, center: { x: 17, z: 10 }, after: 'w_pruners_after' },
 };
 
 export const ITEMS5 = {

@@ -91,4 +91,4 @@ GAME_ROOT=../../game BOSS=gienah,rigel PROF=skilled,weak SEEDS=5,13,29 node run.
 GAME_ROOT=../../game ENC="under_hall,under_moths,under_auto,rest,gienah" PROF=weak SEEDS=5 node run.mjs ./tenc.mjs | python3 encsum.py /dev/stdin
 ```
 
-`tsim.mjs` runs boss fights from saved states in `states/`; `tenc.mjs` runs ordinary encounters, and chains them (with `rest` for a bench) to check the state the party reaches each boss in. Results from the last pass are in the design document's playtest section.
+`tsim.mjs` runs boss fights from saved states in `states/`; `tenc.mjs` runs ordinary encounters, and chains them (with `rest` for a bench) to check the state the party reaches each boss in. Results from the last pass are in the design document's playtest section. `node tools/playtest/stock.mjs gienah,rigel` (from the top folder, no extra install) runs fights with the supplies they were tuned for and with a hoarder's bag, for a skilled, a weak and a novice player, and says how long each took.

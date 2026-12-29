@@ -61,7 +61,7 @@ export const ENEMIES10 = {
     ],
   },
   polaris_final: {
-    name: 'Commissioner Polaris, Compiled', model: 'polaris', hp: 3400, atk: 28, def: 14, speed: 2.6, radius: 0.85, xp: 1000, scrip: 0, boss: true, tune: { hp: 1.25, dmg: 1.5 },
+    name: 'Commissioner Polaris, Compiled', model: 'polaris', hp: 3400, atk: 28, def: 14, speed: 2.6, radius: 0.85, xp: 1000, scrip: 0, boss: true, tune: { hp: 1.08, dmg: 1.5 },
     weak: ['ember', 'kinetic'], resist: ['frost'],
     ruleUnless: 'case_broken',
     rule: { name: 'The Record Stands', desc: 'The Peerage did not break, so their record shields him: 70% less damage. Present a contradiction (C) that shows the record was back-dated to strike it out.', dr: 0.7, counter: 'c_backdated', alt: 'ev_index' },
