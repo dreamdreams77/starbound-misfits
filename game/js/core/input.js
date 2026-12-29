@@ -103,6 +103,7 @@ export function pollInput() {
     I.look.x += dz(p.axes[2] || 0) * 9; I.look.y += dz(p.axes[3] || 0) * 6;
     p.buttons.forEach((b, i) => { const a = PAD[i]; if (!a) return; const k = p.index + ':' + i; if (b.pressed && !padPrev[k]) { I.edge.add(a); I.down.add(a); if (a === 'interact') I.edge.add('confirm'); } if (!b.pressed && padPrev[k]) I.down.delete(a); padPrev[k] = b.pressed; });
   }
+  I.looking = lookTouch.id !== null;
   const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
   I.move.x = x; I.move.y = y;
 }

@@ -8,6 +8,7 @@
     "test": "node --test tests/",
     "test:content": "node --test tests/content.test.js",
     "test:world": "node --test tests/world.test.js",
+    "test:move": "node --test tests/move.test.js",
     "test:auditor": "node --test tests/auditor.test.js",
     "test:story": "node --test tests/story.test.js"
   },

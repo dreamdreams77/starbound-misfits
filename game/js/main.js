@@ -111,8 +111,8 @@ async function boot() {
   window.claude?.hot?.snapshot?.(() => ({ area: S.meta.area, party: S.d.party, heat: S.d.heat, mode: G.mode }));
   requestAnimationFrame(loop);
 }
-function syncOptForm() { const o = S.options; $('opt-diff').value = o.diff; $('opt-autoparry').checked = o.autoparry; $('opt-quality').value = o.quality || (o.lowfx ? 'low' : 'auto'); $('opt-music').value = o.music; $('opt-sfx').value = o.sfx; $('opt-voice').checked = o.voice; }
-function readOptForm() { const o = S.options; const low = o.quality; o.diff = $('opt-diff').value; o.autoparry = $('opt-autoparry').checked; o.quality = $('opt-quality').value; o.lowfx = o.quality === 'low'; o.music = +$('opt-music').value; o.sfx = +$('opt-sfx').value; o.voice = $('opt-voice').checked; S.saveOptions(); setVolumes(o.music, o.sfx); if (low !== o.quality) UI.toast('The new graphics setting applies the next time the page loads.'); }
+function syncOptForm() { const o = S.options; $('opt-diff').value = o.diff; $('opt-autoparry').checked = o.autoparry; $('opt-quality').value = o.quality || (o.lowfx ? 'low' : 'auto'); $('opt-music').value = o.music; $('opt-sfx').value = o.sfx; $('opt-voice').checked = o.voice; $('opt-follow').checked = o.follow !== false; }
+function readOptForm() { const o = S.options; const low = o.quality; o.diff = $('opt-diff').value; o.autoparry = $('opt-autoparry').checked; o.quality = $('opt-quality').value; o.lowfx = o.quality === 'low'; o.music = +$('opt-music').value; o.sfx = +$('opt-sfx').value; o.voice = $('opt-voice').checked; o.follow = $('opt-follow').checked; S.saveOptions(); setVolumes(o.music, o.sfx); if (low !== o.quality) UI.toast('The new graphics setting applies the next time the page loads.'); }
 
 async function newGame(ng) {
   S.reset(ng);
@@ -408,6 +408,12 @@ function moveVector(yaw) {
   const mx = I.move.x, my = -I.move.y;
   return { x: fx * my + (-fz) * mx, z: fz * my + fx * mx, m: Math.min(1, Math.hypot(I.move.x, I.move.y)) };
 }
+let lookedAt = -9, walkT = 0;
+function cameraFollow(dt, moved) { // one thumb should be enough: the camera comes round as you walk, unless you are steering it yourself
+  if (Math.abs(I.look.x) + Math.abs(I.look.y) > 0 || I.looking) lookedAt = G.t;
+  if (!(I.touch || I.padActive) || S.options.follow === false || G.simMove || moved < 0.5) return;
+  const x = I.move.x; E.cam.yaw -= Math.sign(x) * x * x * 1.7 * Math.min(1, moved / 5) * clamp((G.t - lookedAt - 0.6) * 2, 0, 1) * dt;
+}
 function cameraInput() {
   E.cam.yaw -= I.look.x * 0.0055; E.cam.pitch = clamp(E.cam.pitch + I.look.y * 0.004, 0.02, 1.15);
   if (I.look.wheel) { E.cam.dist = clamp(E.cam.dist + I.look.wheel * 0.8, 3.2, 13); I.look.wheel = 0; }
@@ -418,16 +424,18 @@ function explore(dt) {
   if (!G.busy) {
     cameraInput();
     const mv = G.simMove || moveVector(E.cam.yaw);
-    const run = I.held('run') || (I.touch && mv.m > 0.8);
-    const sp = (run ? 6.4 : 3.4) * mv.m;
+    walkT = mv.m > 0.3 ? walkT + dt : 0; const stick = I.touch || I.padActive, px = L.pos.x, pz = L.pos.z; // a stick goes as fast as you push it; keys break into a run by themselves
+    const sp = stick ? 7 * Math.min(1, mv.m * 1.25) : (I.held('run') ? 7 : 3.6 + 3.4 * clamp((walkT - 0.35) * 2.5, 0, 1)) * mv.m, run = sp > 4.4;
     const want = mv.m > 0.05 ? { x: mv.x / (Math.hypot(mv.x, mv.z) || 1) * sp, z: mv.z / (Math.hypot(mv.x, mv.z) || 1) * sp } : { x: 0, z: 0 };
     if (I.pressed('dodge')) { if (run && mv.m > 0.3) { L.vel.x = want.x * 1.9; L.vel.z = want.z * 1.9; L.state = 'dodge'; L.lock = 0.35; sfx('dodge'); } else { L.jump(); sfx('step'); } }
     L.lock -= dt; if (L.lock <= 0 && L.state === 'dodge') L.state = 'idle';
-    const s = L.step(dt, G.world, L.lock > 0 ? { x: L.vel.x, z: L.vel.z } : want, run ? 30 : 24);
+    const s = L.step(dt, G.world, L.lock > 0 ? { x: L.vel.x, z: L.vel.z } : want, run ? 34 : 30, L.lock <= 0);
     for (const n of G.npcs) { // people are solid too
       const a = n.actor.pos, d = dist(L.pos.x, L.pos.z, a.x, a.z); if (d > 0.7 || d < 0.01 || Math.abs(a.y - L.pos.y) > 1.2) continue;
       const r = G.world.resolve(a.x + (L.pos.x - a.x) / d * 0.7, a.z + (L.pos.z - a.z) / d * 0.7, L.radius, L.pos.y); if (G.world.groundAt(r.x, r.z, L.pos.y + 0.05) !== -Infinity) { L.pos.x = r.x; L.pos.z = r.z; }
+      if (mv.m > 0.3 && !L.air) { const ex = (L.pos.x - a.x) / d, ez = (L.pos.z - a.z) / d, w = Math.hypot(want.x, want.z) || 1; if ((ex * want.x + ez * want.z) / w < -0.5) { const k = (ez * want.x - ex * want.z >= 0 ? 1 : -1) * 2.6 * dt, q = G.world.resolve(L.pos.x + ez * k, L.pos.z - ex * k, L.radius, L.pos.y); if (G.world.groundAt(q.x, q.z, L.pos.y + 0.05) !== -Infinity) { L.pos.x = q.x; L.pos.z = q.z; } } } // excuse me
     }
+    cameraFollow(dt, dist(px, pz, L.pos.x, L.pos.z) / dt);
     if (L.landed) { L.landed = false; sfx('step', 0.5); }
     L.animate(dt, s);
     if (s > 1 && Math.floor(G.t * (run ? 3.4 : 2.2)) !== Math.floor((G.t - dt) * (run ? 3.4 : 2.2))) sfx('step', 0.25);
@@ -448,7 +456,7 @@ function followers(dt) {
     const tx = L.pos.x - Math.sin(L.rot) * back + Math.cos(L.rot) * side, tz = L.pos.z - Math.cos(L.rot) * back - Math.sin(L.rot) * side;
     const d = dist(p.pos.x, p.pos.z, tx, tz);
     if (d > 14 || Math.abs(p.pos.y - L.pos.y) > 2.5 && d > 4) { p.pos.set(tx, L.pos.y, tz); }
-    const sp = d > 4 ? 6.2 : d > 0.9 ? 3.4 : 0;
+    const sp = d > 4 ? 7.8 : d > 2.2 ? 6 : d > 0.9 ? 3.4 : 0;
     const want = sp ? { x: (tx - p.pos.x) / d * sp, z: (tz - p.pos.z) / d * sp } : { x: 0, z: 0 };
     const s = p.step(dt, G.world, want); p.animate(dt, s);
   }

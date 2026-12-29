@@ -34,7 +34,8 @@ export class Actor {
   dispose() { E.scene.remove(this.root); if (this.blob) E.scene.remove(this.blob); }
   face(x, z, k = 12, dt = 1) { this.wantRot = angTo(this.pos.x, this.pos.z, x, z); }
   // Move with acceleration towards a desired planar velocity; handles layers and gravity.
-  step(dt, world, want, accel = 26) {
+  // slip: a walking player who clips a corner or a post is eased round it instead of stopping dead.
+  step(dt, world, want, accel = 26, slip = false) {
     this.vel.x = damp(this.vel.x, want.x, accel * 0.25, dt);
     this.vel.z = damp(this.vel.z, want.z, accel * 0.25, dt);
     // short steps, so a dash on a slow phone can't jump clean over a wall
@@ -43,10 +44,11 @@ export class Actor {
     if (!world) { nx += mx; nz += mz; }
     else {
       for (let i = 0; i < hops; i++) {
-        const r = world.resolve(nx + mx / hops, nz + mz / hops, this.radius, this.pos.y);
-        if (world.groundAt(r.x, r.z, this.pos.y + 0.05, this.air ? 0.15 : 0.7) === -Infinity) break;
-        nx = r.x; nz = r.z;
+        // straight on if there is floor there; otherwise along the edge, one way or the other
+        const r = [[mx, mz], [mx, 0], [0, mz]].map(([x, z]) => (x || z) && world.resolve(nx + x / hops, nz + z / hops, this.radius, this.pos.y)).find(q => q && world.groundAt(q.x, q.z, this.pos.y + 0.05, this.air ? 0.15 : 0.7) !== -Infinity);
+        if (!r) break; nx = r.x; nz = r.z;
       }
+      if (slip) { const s = this.wayRound(world, want, nx, nz, dt); if (s) { nx = s.x; nz = s.z; } }
       const ground = world.groundAt(nx, nz, this.pos.y + 0.05, this.air ? 0.15 : 0.7);
       this.groundY = ground;
       if (this.air || ground < this.pos.y - 0.08) {
@@ -59,6 +61,19 @@ export class Actor {
     if (sp > 0.3 && this.lock <= 0) this.wantRot = Math.atan2(this.vel.x, this.vel.z);
     this.rot = dampAng(this.rot, this.wantRot, 14, dt);
     return sp;
+  }
+  wayRound(world, want, nx, nz, dt) {
+    const sp = Math.hypot(want.x, want.z); if (sp < 1) return null;
+    const ux = want.x / sp, uz = want.z / sp, y = this.pos.y, r = this.radius;
+    if ((nx - this.pos.x) * ux + (nz - this.pos.z) * uz > Math.hypot(this.vel.x, this.vel.z) * dt * 0.35) return null; // getting along fine
+    const clear = (x, z) => { const q = world.resolve(x, z, r, y); return Math.hypot(q.x - x, q.z - z) < 0.02 && Math.abs(world.groundAt(x, z, y + 0.05) - y) < 0.7; };
+    for (let off = 0.15; off <= 0.75; off += 0.15) for (const s of [1, -1]) { // only for things you could lean round; a wall is still a wall
+      const sx = -uz * s, sz = ux * s, x = nx + sx * off, z = nz + sz * off;
+      if (!clear(x, z) || !clear(x + ux * 0.35, z + uz * 0.35) || !clear(x + ux * 0.7, z + uz * 0.7)) continue;
+      const k = Math.min(off, sp * 0.6 * dt), q = world.resolve(nx + sx * k, nz + sz * k, r, y);
+      return world.groundAt(q.x, q.z, y + 0.05) === -Infinity ? null : q;
+    }
+    return null;
   }
   jump() { if (!this.air) { this.air = true; this.vy = 6.0; } }
   animate(dt, sp) {
