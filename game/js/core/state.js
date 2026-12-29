@@ -91,6 +91,8 @@ class State {
   deleteSlot(slot) { if (this.sandbox) return; try { const all = this.slots(); delete all[slot]; localStorage.setItem(SAVE_KEY, JSON.stringify(all)); } catch {} }
   autosave() { return this.writeSlot('auto', 'Autosave'); }
   ngReceipt() { try { return JSON.parse(localStorage.getItem(SAVE_KEY + '-ng') || 'null'); } catch { return null; } }
+  lastReport() { try { return JSON.parse(localStorage.getItem(SAVE_KEY + '-report') || 'null'); } catch { return null; } }
+  writeReport(r) { if (this.sandbox) return; try { localStorage.setItem(SAVE_KEY + '-report', JSON.stringify(r)); } catch {} }
   writeNgReceipt(r) { if (this.sandbox) return; try { localStorage.setItem(SAVE_KEY + '-ng', JSON.stringify(r)); } catch {} }
   saveOptions() { try { localStorage.setItem(SAVE_KEY + '-opt', JSON.stringify(this.options)); } catch {} }
 }

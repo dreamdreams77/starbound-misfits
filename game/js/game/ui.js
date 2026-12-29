@@ -1,5 +1,7 @@
 // HUD, menus, the Ledger (save screen), duels and shops. Plain DOM; all of it readable at a glance.
 import { ERRANDS } from '../data/strangers.js';
+import { shelf, report } from '../data/report.js';
+import { showReport } from './report.js';
 import { $, esc, bus, clamp } from '../core/util.js';
 import { S, xpFor } from '../core/state.js';
 import { toScreen, E } from '../render/engine.js';
@@ -54,6 +56,14 @@ export const QUESTS = {
 };
 const ROOMS = { hall: 'Lost Luggage Hall', moths: 'Moth Archive', office: 'Old Ticket Office' };
 
+const ODD = { // the odd items, drawn small
+  boot: '<path d="M16 6h12v22l12 6q4 2 4 8H16z"/><path d="M16 38h28M20 12h8M20 18h8"/>', queue: '<path d="M8 16h32v5a4 4 0 0 0 0 8v5H8v-5a4 4 0 0 0 0-8z"/><path d="M20 21q4-4 7 0 1 3-7 9h8"/>',
+  medal: '<path d="M16 6l6 16M32 6l-6 16M16 6h16"/><circle cx="24" cy="32" r="10"/><path d="M24 26v12M18 32h12"/>', map: '<path d="M6 12l12-4 12 4 12-4v28l-12 4-12-4-12 4zM18 8v28M30 12v28"/>',
+  tuesday: '<path d="M15 6h18v6H15zM13 12h22q4 4 4 10v16q0 4-4 4H13q-4 0-4-4V22q0-6 4-10z"/><circle cx="24" cy="28" r="7"/><path d="M24 24v4l4 2"/>', teeth: '<path d="M8 18q16-12 32 0v5H8zM8 29h32v2q-16 14-32 0zM14 14v9M20 12v11M28 12v11M34 14v9M16 29v7M24 29v9M32 29v7"/>',
+  clock: '<circle cx="24" cy="27" r="13"/><path d="M24 19v8l6 4M12 10l-5 5M36 10l5 5M15 38l-4 5M33 38l4 5"/>', umbrella: '<path d="M6 8q4 16 18 16T42 8M15 13l9 11 9-11M24 24v14q0 5-5 5t-5-4"/>',
+  page: '<path d="M12 5h24v34l-4-3-4 4-4-4-4 4-4-4-4 3zM17 13h14M17 19h14M17 25h8"/>', sorry: '<path d="M6 12h36v25H6zM6 12l18 15 18-15"/>', echo: '<path d="M10 16v20q0 4 14 4t14-4V16"/><ellipse cx="24" cy="16" rx="14" ry="5"/><path d="M18 9q6-5 12 0M14 5q10-7 20 0"/>',
+  key: '<circle cx="15" cy="16" r="8"/><path d="M21 22l18 18M33 34l4-4M28 29l4-4M9 22l-3 12M12 24l-1 12"/>', minute: '<path d="M14 6h20M14 42h20M16 6q0 12 8 18-8 6-8 18M32 6q0 12-8 18 8 6 8 18M20 38h8"/>', name: '<path d="M5 32q8-26 12-20t-7 22q8-14 12-12t0 10q6-12 8-8t1 7q5-6 12-4M8 41h32"/>',
+};
 export const UI = {
   bind(g, c, api) { G = g; C = c; combatApi = api; },
   show(id, on = true) { $(id).classList.toggle('hidden', !on); },
@@ -261,11 +271,11 @@ export const UI = {
   // ---------------- menus ----------------
   openMenu(tab = 'items', atBench = false) {
     this._bench = atBench; G.paused = true; this.show('menu');
-    const tabs = [['map', 'Surveyor\'s Table'], ...((S.d.reserve || []).length ? [['party', 'Party']] : []), ['items', 'Inventory'], ['gear', 'Gear & gems'], ['skills', 'Constellations'], ['clue', 'Clue Board'], ['journal', 'Journal'], ['grudge', 'Grudges & Alibis'], ['craft', 'Workbench'], ['radio', 'Wireless'], ['ledger', 'Ledger'], ['opts', 'Options'], ['help', 'Controls']];
+    const tabs = [['map', 'Surveyor\'s Table'], ...((S.d.reserve || []).length ? [['party', 'Party']] : []), ['items', 'Inventory'], ['shelf', 'The Shelf'], ['gear', 'Gear & gems'], ['skills', 'Constellations'], ['clue', 'Clue Board'], ['journal', 'Journal'], ['grudge', 'Grudges & Alibis'], ['craft', 'Workbench'], ['radio', 'Wireless'], ['ledger', 'Ledger'], ['opts', 'Options'], ['help', 'Controls']];
     $('menu-tabs').innerHTML = tabs.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('');
     for (const b of $('menu-tabs').children) b.onclick = () => this.openMenu(b.dataset.t, this._bench);
-    $('menu-close').onclick = () => this.closeMenu();
-    this['tab_' + tab]();
+    $('menu-close').onclick = () => this.closeMenu(); $('menu-tabs').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    this['tab_' + tab](); $('menu-body').scrollTop = 0;
   },
   closeMenu() { this.show('menu', false); G.paused = false; bus.emit('menu-closed'); },
   tab_map(view = 'here') {
@@ -295,6 +305,14 @@ export const UI = {
     h += `<div class="card"><h4>Purse</h4><div class="kv"><span>Transit Scrip</span><span>${S.d.money.scrip}: shops and the workbench</span><span>Redacted Dust</span><span>${S.d.money.dust}: forging keys and documents</span><span>Notarized Favors</span><span>${S.d.money.favor}: rigging the Star-Die and leaning on witnesses</span><span>Anchor Beacons</span><span>${S.item('anchor')}</span></div></div></div>`;
     $('menu-body').innerHTML = h;
     for (const b of $('menu-body').querySelectorAll('[data-use]')) b.onclick = () => { if (S.take('tea', 1, 'menu')) { for (const id of S.d.party) { const max = combatApi.statsFor(id).maxHp; S.d.chars[id].hp = Math.min(max, S.d.chars[id].hp + max * 0.45); } sfx('pickup'); this.toast('Everyone has a cup. Health restored.', 'good'); this.tab_items(); } };
+  },
+  tab_shelf(pick) {
+    const all = shelf(S), found = all.filter(x => x.state !== 'gap').length, at = all.find(x => x.k === pick) || all.find(x => x.state !== 'gap') || all[0], was = { ret: 'Returned', fee: 'Returned, for money', have: at.lied ? 'In your bag. Denied.' : 'In your bag', gap: 'Not found' };
+    $('menu-body').innerHTML = `<div class="shelf-wrap"><div class="card shelf-card" aria-live="polite"><h4>${esc(at.name)} <small class="st-${at.state}">${was[at.state]}</small></h4><p class="typed">${esc(at.tag)}</p><p>${esc(at.text)}</p></div>
+      <div class="shelf">${all.map(x => `<button class="odd st-${x.state}${x.k === at.k ? ' on' : ''}" data-k="${x.k}" aria-label="${esc(x.name)}: ${{ ret: 'returned', fee: 'returned, for money', have: 'in your bag', gap: 'not found' }[x.state]}"><svg viewBox="0 0 48 48" aria-hidden="true">${ODD[x.k]}</svg></button>`).join('')}</div></div>
+      <p class="muted">Odd things you've come across: ${found} of ${all.length}.</p><div class="menu-buttons row"><button id="interim">What they've written about you so far</button></div>`;
+    for (const b of $('menu-body').querySelectorAll('.odd')) b.onclick = () => { const y = $('menu-body').scrollTop; sfx('ui'); this.tab_shelf(b.dataset.k); $('menu-body').scrollTop = y; $('menu-body').querySelector('.odd.on').focus(); };
+    $('interim').onclick = () => { sfx('stamp'); showReport(report(S)); };
   },
   tab_gear() {
     let h = '<div class="cols">';

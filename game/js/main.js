@@ -51,6 +51,8 @@ import { UI } from './game/ui.js';
 import { runScene, cond, applyFx } from './game/scenes.js';
 import { rollDie } from './game/die.js';
 import { TANNOY, QUIPS, STRAIGHT, HUSHED, CERTIFICATE, ALL_ABOARD, CRATES } from './data/wit.js';
+import { report } from './data/report.js';
+import { showReport } from './game/report.js';
 import { ODD_CRATES, CRATE_POST } from './data/strangers.js';
 
 const G = {
@@ -76,7 +78,7 @@ async function boot() {
   try { await document.fonts?.ready; } catch {}
   await preloadFaces();
   $('load-progress').textContent = 'The Terminal is open. Mind the gap.';
-  $('btn-ng').classList.toggle('hidden', !S.ngReceipt());
+  $('btn-ng').classList.toggle('hidden', !S.ngReceipt()); $('btn-report').classList.toggle('hidden', !S.lastReport()); $('btn-report').onclick = () => { first(); showReport(S.lastReport()); };
   const anySave = Object.keys(S.slots()).length > 0; $('btn-continue').disabled = !anySave;
   const first = () => { initAudio(S.options); setVolumes(S.options.music, S.options.sfx); resumeAudio(); music('title'); };
   G.wake = first;
@@ -651,6 +653,7 @@ async function finale() {
   for (const [a, b] of lines) await UI.say(a, b);
   UI.closeDialogue();
   S.writeNgReceipt({ ...(S.ngReceipt() || {}), kept: S.flag('lost_itch') ? 'none' : 'itch', heat: S.d.heat, saltmarch: S.flag('saltmarch_restored') ? 'restored' : 'sealed', ending: end, when: Date.now() });
+  const verdict = report(S, end); S.writeReport(verdict);
   S.meta.objective = 'The end. The Second Audit (New Game+) is open on the title screen.'; S.writeSlot('s3', 'The End');
   G.mode = 'end'; await UI.fade(true); UI.show('hud', false);
   const left = w => S.flag('left_' + w) && !S.flag('back_' + w);
@@ -673,7 +676,7 @@ async function finale() {
     ['Starbound Misfits', 'Thank you for travelling with us. Mind the gap. The Second Audit (New Game+) is open on the title screen.'],
   ];
   for (const [a, b] of dossiers) { UI.letterbox(true, a, b); await sleep(readTime(b)); }
-  UI.letterbox(false); await UI.fade(false); location.reload();
+  UI.letterbox(false); await showReport(verdict); await UI.fade(false); location.reload();
 }
 async function chooseLine(text, opts) { G.busy = true; await UI.say('', text); const c = await UI.choose(opts, ''); UI.closeDialogue(); G.busy = false; return c; }
 async function say(lines) { G.busy = true; for (const [s, t] of lines) await UI.say(s, t); UI.closeDialogue(); G.busy = false; }

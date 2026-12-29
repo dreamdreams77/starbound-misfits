@@ -8,6 +8,7 @@ import { AREAS, PLACES } from '../game/js/data/areas.js';
 import { ENCOUNTERS, ENEMIES } from '../game/js/data/enemies.js';
 import { ITEMS, EVIDENCE } from '../game/js/data/items.js';
 import { CRATES } from '../game/js/data/wit.js';
+import { SHELF, VERDICTS, shelf, conduct, lines, verdict, report } from '../game/js/data/report.js';
 import { DLG_S, ITEMS_S, PLACES_S, ODD_CRATES } from '../game/js/data/strangers.js';
 import { STRETCHES } from '../game/js/dev/chapters.js';
 import { S, replay } from '../game/js/core/state.js';
@@ -112,4 +113,19 @@ test('every stranger can be met, helped, charged and refused, and what they lost
   assert.ok(!read('st_nihal_c', { ...all }, {}, []).some(t => t.startsWith('All of them'))); for (const k of things) all['ret_' + k] = all['done_' + k] = true; assert.ok(read('st_nihal_c', all, {}, []).some(t => t.startsWith('All of them')));
   assert.ok(!read('st_nihal_w', { ret_boot: true, done_boot: true }, {}, []).some(t => t.startsWith('All seven')));
   none(bad);
+});
+
+test('the shelf has a place for every odd item, and the Conduct Report always has something to say', () => {
+  assert.deepEqual(Object.keys(SHELF).map(k => 'odd_' + k).sort(), Object.keys(ITEMS_S).sort());
+  const fake = (flags = {}, inv = {}, meta = {}) => ({ flag: k => flags[k], item: k => inv[k] || 0, d: { flags, heat: 0 }, meta });
+  const empty = fake(); assert.ok(shelf(empty).every(x => x.state === 'gap')); assert.equal(report(empty).title, 'Not present');
+  const s = fake({ ret_boot: true, fee_map: true, lied_teeth: true, st_thabit: true, cr_met: true, crates_whacked: 5 }, { odd_teeth: 1 }, { teas: 3, lost: { rigel: 2, gienah: 1 }, playtime: 7500 }), c = conduct(s);
+  assert.deepEqual([c.returned, c.charged, c.kept, c.lies, c.people, c.teas, c.losses, c.crates], [1, 1, 1, 1, 2, 3, 3, 5]);
+  assert.equal(report(s, 'settle').time, '2 h 5 min'); assert.ok(report(s, 'settle').final && !report(s).final);
+  for (const x of [...shelf(s), ...shelf(empty)]) assert.ok(x.name && x.tag && x.text, x.k);
+  // every verdict can be reached, and no number falls through a gap
+  const base = { crates: 1, returned: 1, charged: 0, kept: 0, total: 14, lies: 0, people: 1, everybody: 26, teas: 0, losses: 0, heat: 0 }, got = new Set();
+  for (const extra of [{}, { returned: 14 }, { charged: 6 }, { lies: 5 }, { crates: 50 }, { teas: 60 }, { losses: 9 }, { crates: 0, returned: 0, people: 0 }, { returned: 8 }, { charged: 2 }, { crates: 15 }]) got.add(verdict({ ...base, ...extra }).id);
+  assert.equal(got.size, VERDICTS.length);
+  for (let n = 0; n <= 120; n++) for (const [what, v, says] of lines({ ...base, crates: n, returned: Math.min(n, 14), charged: Math.min(n, 14), lies: Math.min(n, 14), people: Math.min(n, 26), teas: n, losses: n, heat: n })) assert.ok(what && String(v) && says, what);
 });

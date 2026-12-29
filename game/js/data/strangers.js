@@ -94,7 +94,7 @@ function owner(who, thing, { as = 'st_' + who, first, waiting, offer, choice, gi
     L(...(Array.isArray(offer) ? offer : [who, offer]), { choices: [{ t: choice[0], go: '@give' }, { t: choice[1], go: '@fee' }, { t: choice[2], go: '@keep' }] }),
     ...give.map((t, i) => L(...(Array.isArray(t) ? t : [who, t]), { ...(i ? {} : { label: 'give', fx: [['take', it, 1]] }), ...(i === give.length - 1 ? { fx: [...(i ? [] : [['take', it, 1]]), ['flag', 'ret_' + thing], ['flag', 'done_' + thing], ...reward], end: true } : {}) })),
     ...fee.map((t, i) => L(...(Array.isArray(t) ? t : [who, t]), { ...(i ? {} : { label: 'fee', fx: [['take', it, 1]] }), ...(i === fee.length - 1 ? { fx: [...(i ? [] : [['take', it, 1]]), ['flag', 'fee_' + thing], ['flag', 'done_' + thing], ['money', 'scrip', scrip]], end: true } : {}) })),
-    ...keep.map((t, i) => L(...(Array.isArray(t) ? t : [who, t]), { ...(i ? {} : { label: 'keep' }), end: i === keep.length - 1 })),
+    ...keep.map((t, i) => L(...(Array.isArray(t) ? t : [who, t]), { ...(i ? {} : { label: 'keep', fx: [['flag', 'lied_' + thing]] }), end: i === keep.length - 1 })),
   ];
 }
 const rest = names => names.map(([k]) => '!flag:done_' + k).join(' | '), all = names => names.map(([k]) => 'flag:ret_' + k).join(' & ');

@@ -472,3 +472,16 @@ body.touch:not(.in-combat) #party,body.touch:not(.in-combat) #party *{pointer-ev
 }
 /* tapping the label does what it says */
 #prompt:not(.hidden){pointer-events:auto;cursor:pointer}
+
+/* the shelf, and the Conduct Report */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px 0;margin:12px 0}
+.odd{min-height:72px;padding:6px 0 0;background:linear-gradient(#0b0e11 0 calc(100% - 9px),#7a5630 calc(100% - 9px) calc(100% - 6px),#4a321a calc(100% - 6px));border:0;border-radius:0;display:flex;align-items:flex-end;justify-content:center}
+.odd svg{width:50px;height:50px;margin-bottom:8px;fill:none;stroke:#e8c98a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.odd.st-gap svg{stroke:#5a5348;stroke-dasharray:1 5;opacity:.8}.odd.st-fee svg{stroke:#e08a6a}.odd.st-ret svg{stroke:#8fd8b0}
+.odd.on{background:linear-gradient(#2a2416 0 calc(100% - 9px),#b8863c calc(100% - 9px) calc(100% - 6px),#4a321a calc(100% - 6px))}
+.shelf-card{min-height:132px}.shelf-card h4 small{font-size:14px;font-weight:500;margin-left:6px}.shelf-card p{margin:4px 0}.shelf-card .st-ret{color:#8fd8b0}.shelf-card .st-fee{color:#e8a084}.shelf-card .st-have{color:#e8c98a}.shelf-card .st-gap{color:var(--muted)}
+#report{position:fixed;inset:0;z-index:200;background:#07080af2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));pointer-events:auto}
+#report img{flex:0 1 auto;min-height:0;max-width:100%;max-height:calc(100% - 64px);object-fit:contain;box-shadow:0 8px 40px #000}
+#report p{margin:0}#report p:empty{display:none}#report .menu-buttons{margin:0;flex:none}
+@media (min-height:521px){.shelf-card{position:sticky;top:-10px;z-index:1;box-shadow:0 6px 10px #0b0e11}}
+@media (max-height:520px){#menu-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}#menu-tabs button{flex:none}.shelf-wrap{display:grid;grid-template-columns:minmax(220px,2fr) 3fr;gap:12px;align-items:start}.shelf-card{position:sticky;top:0}.shelf{margin:0}.menu-panel>.menu-buttons{margin-top:4px}}
