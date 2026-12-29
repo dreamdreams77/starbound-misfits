@@ -15,6 +15,17 @@ export const LOOKS_S = {
   muscida: { name: 'Miss Muscida', height: 1.62, coat: 0x7a3a4a, coat2: 0x5e2c38, skin: 0x7a5240, long: true, flare: 1.2, hair: 0x14100e, braid: true, specs: true, face: { specs: true, brow: '#14100e' }, shirt: 0xe8e0cc, scarf: 0x3a5a6a },
   zosma: { name: 'Mrs Zosma', height: 1.7, broad: 1.08, coat: 0x8a5a2a, coat2: 0x6c4620, skin: 0xd2a888, long: 'short', hat: 'goggles', hatColor: 0x3a3a2a, hair: 0x6a3a1e, braid: true, gloves: 0x4a3a28, trousers: 0x4a4a34, face: { brow: '#5a3018', browTilt: -1 }, scarf: 0xc8a850 },
   rasalas: { name: 'Mr Rasalas', height: 1.58, coat: 0x4c5636, coat2: 0x3a4228, skin: 0xe0c0a8, long: true, hat: 'flatcap', hatColor: 0x5a4a30, hair: 0xe8e4dc, scarf: 0x8a7a5a, face: { tired: true, brow: '#dcd8d0', browTilt: 2 } },
+  errai: { name: 'Mr Errai', height: 1.72, coat: 0x5c4438, coat2: 0x46332a, skin: 0xe2ccb8, hair: 0xa8703c, specs: true, vest: 0x3a4a3a, tie: 0x7a5a2a, face: { specs: true, tired: true, brow: '#8a5a30', browTilt: 3 }, shirt: 0xeee6d4, long: 'short', gloves: 0xe8e4d8 },
+  kuma: { name: 'Mrs Kuma', height: 1.58, broad: 1.12, coat: 0x6a6a88, coat2: 0x52526c, skin: 0x9a6a50, long: true, flare: 1.4, hair: 0xc0bcb8, bun: true, specs: true, face: { specs: true, brow: '#a8a4a0' }, scarf: 0xc87a6a, shirt: 0xe8e0d0 },
+  tureis: { name: 'Mr Tureis', height: 1.76, coat: 0xa08a5a, coat2: 0x826e46, skin: 0xd8b498, long: true, hat: 'fedora', hatColor: 0x8a7448, tie: 0x2a4a5a, face: { brow: '#5a4430', smile: true }, gloves: 0x5a3e28, shirt: 0xf0e8d8, hair: 0x5a4430 },
+  alya: { name: 'Miss Alya', height: 1.66, coat: 0x2e5a4a, coat2: 0x22463a, skin: 0xe4c8b4, long: true, flare: 1.35, hat: 'hood', hatColor: 0x2e5a4a, hair: 0xb8502a, braid: true, scarf: 0xd8c890, face: { brow: '#9a4424' }, gloves: 0x3a2e24 },
+  sulafat: { name: 'Mrs Sulafat', height: 1.64, broad: 1.1, coat: 0x3a7a8a, coat2: 0x2e626e, skin: 0xd8ac90, long: true, flare: 1.5, hat: 'fedora', hatColor: 0xf0e4c8, hair: 0x9a8a80, bun: true, specs: true, face: { specs: true, brow: '#7a6a60', lip: '#b84a4a' }, scarf: 0xe8c860 },
+  baten: { name: 'Mr Baten', height: 1.78, broad: 1.15, coat: 0xf2ece0, coat2: 0xe0d8c8, skin: 0xe0a890, long: 'short', hair: 0x4a342a, scarf: 0xf8f4ec, trousers: 0xd8a890, face: { brow: '#4a342a', browTilt: 3, stubble: true } },
+  zibal: { name: 'Mr Zibal', height: 1.7, coat: 0xc87a4a, coat2: 0xa8623a, skin: 0xb8866a, tie: 0x3a6a5a, hat: 'fedora', hatColor: 0xe8d8b0, face: { brow: '#2a1c14', browTilt: -3, stubble: true }, shirt: 0xf8f0e0, long: 'short' },
+  keid: { name: 'Mrs Keid', height: 1.6, coat: 0x4a2e4e, coat2: 0x38223c, skin: 0xe4d0c0, long: true, flare: 1.3, hair: 0xe4e0dc, bun: true, face: { brow: '#c8c4c0', browTilt: -4, lip: '#8a3a3a' }, gloves: 0x1c141e, scarf: 0xa88a9a, shirt: 0xe8e0d8 },
+  homam: { name: 'Third Clerk Homam', height: 1.72, coat: 0x4a4436, coat2: 0x3a3428, skin: 0xb88c70, long: 'short', hat: 'visor', hatColor: 0x2a4a3a, hair: 0x2a2018, tie: 0x6a2a1e, vest: 0x5a4a30, face: { tired: true, brow: '#2a2018', browTilt: 2 }, shirt: 0xf0e8d4 },
+  marfik: { name: 'Mr Marfik, usher', height: 2.0, broad: 1.2, coat: 0x5a1a20, coat2: 0x441418, skin: 0xd8b49c, long: true, flare: 1.2, hat: 'peaked', hatColor: 0x2a0e10, badge: true, gloves: 0xf0ece4, hair: 0xb0aaa0, face: { brow: '#8a847c', browTilt: -2 }, shirt: 0xf4f0e8, tie: 0x111111 },
+  azha: { name: 'Miss Azha, notary', height: 1.62, coat: 0x26343c, coat2: 0x1a262c, skin: 0x8a6048, long: true, flare: 1.2, hair: 0x181210, bun: true, specs: true, tie: 0xb89a4a, face: { specs: true, brow: '#181210' }, shirt: 0xf0ead8, gloves: 0x2a2a2a, weapon: 'quill' },
   gianfar: { name: 'Mr Gianfar', height: 1.78, coat: 0x5a4a6a, coat2: 0x463a54, skin: 0xb48a70, long: true, flare: 1.2, hair: 0x3a3030, scarf: 0x9a8ab0, face: { tired: true, brow: '#3a3030' }, shirt: 0xd8d0dc, trousers: 0x3a3440 },
 };
 export const SPEAKERS_S = Object.fromEntries(Object.entries(LOOKS_S).map(([k, l]) => [k, l.name]));
@@ -27,6 +38,13 @@ export const ITEMS_S = {
   odd_map: lost('Map of a place that isn\'t there', 'It\'s blank. Folded with great care, along the coast.', 'Accurate, for somewhere.'),
   odd_tuesday: lost('A jar of somebody\'s Tuesday', 'Lid tight. If you hold it up to the light, it\'s about ten past four.', 'Somebody has a hole in their week.'),
   odd_teeth: lost('A set of false teeth', 'Smiling. They\'ve no reason to.', 'Somebody has stopped being understood.'),
+  odd_umbrella: lost('An umbrella, inside out', 'It has been through something. There\'s a name on the handle: CHERTAN.', 'He\'ll be so upset.'),
+  odd_page: lost('The last page of a detective novel', 'Torn out, neatly. It says who did it. You\'ve read it. You wish you hadn\'t.', 'Somebody is on holiday with the rest of it.'),
+  odd_sorry: lost('An apology, never sent', 'Sealed. No name on the front, only: "You know what for."', 'Somebody is owed it.'),
+  odd_key: lost('Hotel key, Suite 40', 'Pink tassel. Damp. If found, please return to the Pleiades.', 'Somebody can\'t get back into their room.'),
+  odd_echo: lost('An echo, in a tin', 'If you say something to it, it thinks about it.', 'Somebody\'s voice isn\'t coming back.'),
+  odd_minute: lost('A spare minute', 'Small, bright, unused. It\'s warm from somebody\'s pocket.', 'Somebody only ever needed one.'),
+  odd_name: lost('A signature, come loose', 'Very fine. It has kept its loops. It keeps trying to sign the bag.', 'Somebody can\'t put their name to anything.'),
   odd_clock: lost('An alarm clock, set', 'Wound and ready. A tag on it says WAKE ME IN FIVE MINUTES. The tag has faded.', 'Somebody is going to be late.'),
 };
 // One odd thing per chapter is in a crate: the second one you open there, whichever that is.
@@ -34,10 +52,14 @@ export const ODD_CRATES = {
   1: ['odd_boot', 'One left boot. The crate is marked PAIR.'],
   2: ['odd_tuesday', 'A jar. The label says TUESDAY, and then a name, and then a smudge.'],
   3: ['odd_teeth', 'A set of false teeth. They seem pleased to be out.'],
+  6: ['odd_umbrella', 'An umbrella, inside out. It opens by itself, out of nerves.'],
+  7: ['odd_key', 'A hotel key, on a pink tassel. It\'s a long way from its door.'],
+  8: ['odd_minute', 'A spare minute. Somebody was saving it.'],
+  9: ['odd_name', 'A signature, come loose. It curls up when you look at it.'],
   4: ['odd_clock', 'An alarm clock, ticking. It\'s been waiting for somebody to be in charge of it.'],
 };
 // Letters from the Crate Department, by how many you have opened altogether.
-export const CRATE_POST = { 4: 'cr_letter', 10: 'cr_invoice' };
+export const CRATE_POST = { 4: 'cr_letter', 10: 'cr_invoice', 24: 'cr_final', 40: 'cr_card' };
 
 // What the Journal says about people you owe something. Off the list once `done` is set.
 export const ERRANDS = [
@@ -49,18 +71,25 @@ export const ERRANDS = [
   { met: 'st_muscida', done: 'done_tuesday', who: 'Miss Muscida', text: 'At the College. Is missing a Tuesday.' },
   { met: 'st_zosma', done: 'done_map', who: 'Mrs Zosma', text: 'In the Coalsack Wood. Needs a map of somewhere that didn\'t happen.' },
   { met: 'st_rasalas', done: 'done_teeth', who: 'Mr Rasalas', text: 'In the Coalsack Wood. Is trying to tell people something. Has no teeth.' },
+  { met: 'st_chertan7', done: 'done_umbrella', who: 'Mr Chertan', text: 'At Saltmarch, enjoying having lost his umbrella. Nobody has the heart.' },
+  { met: 'st_sulafat', done: 'done_page', who: 'Mrs Sulafat', text: 'At the Pleiades. Has read the same detective novel for forty years. Has no last page.' },
+  { met: 'st_baten', done: 'done_key', who: 'Mr Baten', text: 'At the Pleiades, in his dressing gown, outside Suite 40. Popped out.' },
+  { met: 'st_keid', done: 'done_sorry', who: 'Mrs Keid', text: 'In the Still City. Is owed an apology. Has brought a chair.' },
+  { met: 'st_homam', done: 'done_minute', who: 'Third Clerk Homam', text: 'In the Still City. Says he only needs a minute.' },
+  { met: 'st_marfik', done: 'done_echo', who: 'Mr Marfik', text: 'In the Compiling Hall. Shouts "Order", and nothing comes back.' },
+  { met: 'st_azha', done: 'done_name', who: 'Miss Azha', text: 'In the Compiling Hall. A notary who can\'t find her signature.' },
   { met: 'st_gianfar', done: 'done_clock', who: 'Mr Gianfar', text: 'In the Coalsack Wood, asleep. Asked to be woken in five minutes. Nobody wrote down when.' },
 ];
 
 const L = (s, t, more) => ({ s, t, ...more });
 // Somebody who has lost a thing: meet them, find it (before or after), and decide what sort of person you are about it.
-function owner(who, thing, { first, waiting, offer, choice, give, reward, fee, scrip = 15, keep, after }) {
-  const it = 'odd_' + thing, done = 'flag:done_' + thing, met = `flag:st_${who}`, open = '!' + done;
+function owner(who, thing, { as = 'st_' + who, first, waiting, offer, choice, give, reward, fee, scrip = 15, keep, after }) {
+  const it = 'odd_' + thing, done = 'flag:done_' + thing, met = 'flag:' + as, open = '!' + done;
   return [
     ...after.map((t, i) => L(...(Array.isArray(t) ? t : [who, t]), { if: done, end: i === after.length - 1 })),
     ...waiting.map((t, i) => L(...(Array.isArray(t) ? t : [who, t]), { if: `${met} & !item:${it}`, end: i === waiting.length - 1 })),
     ...first.map(t => L(...(Array.isArray(t) ? t : [who, t]), { if: `${open} & !${met}` })),
-    { fx: [['flag', 'st_' + who]] },
+    { fx: [['flag', as]] },
     { if: '!item:' + it, end: true },
     L(...(Array.isArray(offer) ? offer : [who, offer]), { choices: [{ t: choice[0], go: '@give' }, { t: choice[1], go: '@fee' }, { t: choice[2], go: '@keep' }] }),
     ...give.map((t, i) => L(...(Array.isArray(t) ? t : [who, t]), { ...(i ? {} : { label: 'give', fx: [['take', it, 1]] }), ...(i === give.length - 1 ? { fx: [...(i ? [] : [['take', it, 1]]), ['flag', 'ret_' + thing], ['flag', 'done_' + thing], ...reward], end: true } : {}) })),
@@ -68,6 +97,9 @@ function owner(who, thing, { first, waiting, offer, choice, give, reward, fee, s
     ...keep.map((t, i) => L(...(Array.isArray(t) ? t : [who, t]), { ...(i ? {} : { label: 'keep' }), end: i === keep.length - 1 })),
   ];
 }
+const rest = names => names.map(([k]) => '!flag:done_' + k).join(' | '), all = names => names.map(([k]) => 'flag:ret_' + k).join(' & ');
+const read = names => names.flatMap(([k, n]) => [L('nihal', `${n}: returned.`, { if: 'flag:ret_' + k }), L('nihal', `${n}: returned, for money.`, { if: 'flag:fee_' + k })]);
+const LATER = [['umbrella', 'The umbrella'], ['page', 'The last page'], ['sorry', 'The apology'], ['key', 'The key'], ['echo', 'The echo'], ['minute', 'The minute'], ['name', 'The signature']];
 const NAMES = [['boot', 'The boot'], ['medal', 'The medal'], ['queue', 'Number two'], ['tuesday', 'The Tuesday'], ['map', 'The map'], ['teeth', 'The teeth'], ['clock', 'The clock']];
 
 export const DLG_S = {
@@ -233,9 +265,9 @@ export const DLG_S = {
     L('nihal', 'I got the train. The shelf\'s empty. ~I kept dusting it. It seemed rude to stop.', { if: '!flag:st_nihal_done' }),
     L('nihal', 'Let\'s see how we did.', { if: '!flag:st_nihal_done' }),
     L('nihal', 'It\'s how things stand. I don\'t judge. ~I do underline.', { if: 'flag:st_nihal_done' }),
-    ...NAMES.flatMap(([k, n]) => [L('nihal', `${n}: returned.`, { if: `flag:ret_${k}` }), L('nihal', `${n}: returned, for money.`, { if: `flag:fee_${k}` })]),
-    L('nihal', 'And the rest I\'ve put down as "still out". It\'s what we say. ~It\'s what we say about everybody.', { if: NAMES.map(([k]) => '!flag:done_' + k).join(' | ') }),
-    L('nihal', 'All seven, and not a penny taken. I haven\'t got a stamp for that. ~I\'ll have to draw one.', { if: NAMES.map(([k]) => `flag:ret_${k}`).join(' & ') + ' & !flag:st_nihal_star', fx: [['flag', 'st_nihal_star'], ['give', 'star_shard', 2]] }),
+    ...read(NAMES),
+    L('nihal', 'And the rest I\'ve put down as "still out". It\'s what we say. ~It\'s what we say about everybody.', { if: rest(NAMES) }),
+    L('nihal', 'All seven, and not a penny taken. I haven\'t got a stamp for that. ~I\'ll have to draw one.', { if: all(NAMES) + ' & !flag:st_nihal_star', fx: [['flag', 'st_nihal_star'], ['give', 'star_shard', 2]] }),
     L('sirius', 'What happens to Lost Property now?', { if: '!flag:st_nihal_done' }),
     L('nihal', 'Oh, there\'ll be more. People are very careless. ~I had a man in once who\'d left his whole family on a platform. They were quite happy. They asked me not to say.', { if: '!flag:st_nihal_done', fx: [['flag', 'st_nihal_done'], ['flag', 'st_nihal'], ['give', 'tea', 2]] }),
   ],
@@ -283,7 +315,194 @@ export const DLG_S = {
     L('muphrid', 'I had an invoice for you. I\'ve been sitting on it. ~It\'s quite a small crate.', { if: '!flag:cr_invoice' }),
     L('n', 'He passes you something over the side. It\'s tea. ~Of course it\'s tea.', { fx: [['flag', 'cr_done'], ['give', 'tea', 2], ['money', 'scrip', 12]] }),
   ],
+  // ---------------- CHAPTER 6 ----------------
+  st_errai: [
+    L('errai', 'How did it end? No. ~No, don\'t.', { if: 'flag:st_errai', end: true }),
+    L('n', 'He is tearing the last page out of a book, very gently, along a ruler. There is a pile.'),
+    L('sirius', 'Should you be doing that?'),
+    L('errai', 'I\'m the only one who does. I\'ve seen people finish a book. They go quiet. They look out of the window. ~I won\'t have it in my section.'),
+    L('sirius', 'So nobody knows what happened.'),
+    L('errai', 'They think it was all right. ~Everyone in here thinks it was all right.', { choices: [{ t: 'Do you read them?', go: '@read' }, { t: 'I like to know how things end.', go: '@know' }] }),
+    L('errai', 'Somebody has to check they\'re last. ~I\'ve buried four hundred husbands and a horse.', { label: 'read', go: '@page' }),
+    L('errai', 'You\'re dead. ~How was it?', { label: 'know' }),
+    L('sirius', '...'),
+    L('errai', 'That\'s what I mean.'),
+    L('errai', 'Take this one away, would you? It\'s a detective story. A woman wrote in. ~She\'s been on the second-to-last page since before the flood.', { label: 'page', fx: [['give', 'odd_page', 1], ['flag', 'st_errai']] }),
+  ],
+  st_kuma: [
+    L('kuma', 'No post today. ~There never is. That\'s how you know I\'m doing it right.', { if: 'flag:st_kuma', end: true }),
+    L('kuma', 'Letters Not Sent. Careful, that stack\'s all mothers.'),
+    L('sirius', 'You keep them?'),
+    L('kuma', 'People write it all down, and then they put it in a drawer, and then they\'re dead, and it comes to me. I\'ve three rooms of "I should have said". ~I\'ve half a shelf of "I\'m glad I said".'),
+    L('sirius', 'What\'s in the small box?'),
+    L('kuma', 'Fan mail.', { choices: [{ t: 'Is there one from me?', go: '@me' }, { t: 'Couldn\'t you just post them?', go: '@post' }] }),
+    L('n', 'She looks at you, and then at a particular shelf, and then at you. ~"No," she says.', { label: 'me', go: '@one' }),
+    L('kuma', 'I did one, once. A proposal. They were both a hundred and four. ~She said she\'d think about it.', { label: 'post' }),
+    L('kuma', 'There\'s one here I\'d let go. It isn\'t to anybody. It\'s only sorry. ~It seems a waste, when people are so short of them.', { label: 'one', fx: [['give', 'odd_sorry', 1], ['flag', 'st_kuma']] }),
+  ],
+  // ---------------- CHAPTER 7 ----------------
+  st_chertan_s: owner('chertan', 'umbrella', {
+    as: 'st_chertan7',
+    first: ['Isn\'t it dreadful?', ['sirius', 'The rain?'], 'It\'s going up my trousers. If I only had my umbrella! ~I don\'t. I lost it. It\'s gone for ever.', ['n', 'He is the happiest man in Saltmarch. ~He\'d be the first to say it wasn\'t difficult.']],
+    waiting: ['I was telling a widow about my umbrella. ~She was ever so good about it.'],
+    offer: ['n', 'You\'ve got his umbrella. It\'s got his name on it. ~He\'s telling you what it was like.'], choice: ['Is this it?', 'There\'s a reward, I expect.', 'It sounds like a lovely umbrella.'],
+    give: ['Oh. ~You found it.', ['sirius', 'I thought you\'d be pleased.'], 'I am. I am. It\'s very kind of you. ~I\'d just got people to stop when I came in.', ['n', 'He puts it up. The rain fills it from underneath. ~He stands there, holding a bucket, trying to look grateful.'], 'I could lose it again. ~But it wouldn\'t be the same.'], reward: [['give', 'silk', 2], ['money', 'favor', 1]],
+    fee: ['Fifteen scrip? For my own umbrella?', ['n', 'You watch it come to him. His whole face lifts.'], 'I\'ve been taken advantage of!', ['n', 'He pays at once. He goes off to find the widow. ~She has seen him coming.']],
+    keep: ['It was. It was. It had a duck on the handle. ~You don\'t get over a duck.'],
+    after: ['It\'s behind me, all that. ~I\'ve got a cough now. I\'ve high hopes of it.'],
+  }),
+  st_tureis: [
+    L('tureis', 'Goodbye! ~Sorry. Have we done hello?', { if: 'flag:st_tureis', end: true }),
+    L('tureis', 'Excuse me. Is this the ferry I came on?'),
+    L('sirius', 'When did you get here?'),
+    L('tureis', 'Tomorrow. I came over for the day. I\'ve had a lovely time, I just haven\'t done any of it yet.'),
+    L('algol', 'You can\'t have arrived before you set off.', { if: 'party:algol' }),
+    L('tureis', 'That\'s what my wife said. ~She\'ll be furious. She was.', { if: 'party:algol' }),
+    L('tureis', 'I\'ve a photograph here of me and you, on this very spot. You\'re just giving me a tenner.', { choices: [{ t: 'I don\'t think I am.', go: '@no' }, { t: 'What happens in the next one?', go: '@next' }] }),
+    L('n', 'He shows you. You are. ~You look as if you can\'t believe you\'re doing it.', { label: 'no', go: '@back' }),
+    L('tureis', 'I give it back. Look. ~We\'re both laughing. I\'ve no idea what about.', { label: 'next' }),
+    L('n', 'He hands you ten scrip. He says thank you. ~You\'ve got the strong feeling it\'s your turn.', { label: 'back', fx: [['flag', 'st_tureis'], ['money', 'scrip', 10]] }),
+  ],
+  st_alya: [
+    L('alya', 'Shh. ~I\'ve got one nearly landed.', { if: 'flag:st_alya', end: true }),
+    L('n', 'She has a tin on a string, over the edge of the platform. She lifts a finger. You both listen.'),
+    L('alya', 'Missed it. ~That was a good one, too. That was somebody\'s aunt.'),
+    L('sirius', 'What are you catching?'),
+    L('alya', 'Echoes. It\'s the walls here. Everything anybody\'s shouted comes back in the end. You get a lot of names. ~I put those straight back in.'),
+    L('sirius', 'And the others?'),
+    L('alya', 'Tin them. Halls want them, mostly. You\'d not believe how many big rooms have gone dead. ~Here. This one just says what it\'s told. It\'s no trouble.', { fx: [['give', 'odd_echo', 1], ['flag', 'st_alya']] }),
+    L('sirius', 'Thank you.'),
+    L('n', '"Thank you," says the tin. ~It sounds as if it means it more than you did.'),
+  ],
+  // ---------------- CHAPTER 8 ----------------
+  st_sulafat: owner('sulafat', 'page', {
+    first: ['Don\'t tell me who did it!', ['sirius', 'I don\'t know who did it.'], 'Nor do I. Forty years. There\'s a page gone. I thought it was the butler, and then the butler was shot. ~I thought, well, that\'s a bit much, if it was him.'],
+    waiting: ['I\'ve gone back to the beginning. I\'m being nicer to everybody this time. ~It might be any of them.'],
+    offer: ['n', 'She has one finger on the second-to-last page. It has worn a groove.'], choice: ['I\'ve got the last page.', 'I know who did it. Fifteen scrip.', 'It\'s probably the butler.'],
+    give: [['n', 'She reads it. She reads it again. She shuts the book, and looks out at the painted sea.'], 'It was the narrator.', ['sirius', 'Is that good?'], 'I trusted him. ~Forty years I\'ve been on holiday with that man.', ['n', 'After a while she turns back to page one. ~"Right," she says. "Now, you."']], reward: [['give', 'tea', 2], ['money', 'favor', 1]],
+    fee: ['That\'s blackmail.', ['sirius', 'Does that happen in it?'], '~Chapter nine.', ['n', 'She pays, and reads it, and won\'t tell you what she thinks. ~That\'s extra.']],
+    keep: ['He\'s been shot, dear. Do keep up.'],
+    after: ['Page sixty. "I closed the door behind me." ~I bet you did.'],
+  }),
+  st_baten: owner('baten', 'key', {
+    first: ['Good evening. Lovely weather. ~I\'m in my dressing gown.', ['sirius', 'I\'d noticed.'], 'I put the milk bottles out. I heard the door. You know the noise. ~I thought, "Well. This is who I am now."', ['sirius', 'Couldn\'t you ask at the desk?'], 'They said, could I prove I was the gentleman in Suite 40? I said all my things were in Suite 40. ~They said that\'s just what somebody else would say.'],
+    waiting: ['Still in the dressing gown. People have started nodding. ~A man asked me for more hot water, and I went and got it.'],
+    offer: 'You\'re jingling. ~Are you jingling?', choice: ['Suite 40. Pink tassel.', 'There\'s a small charge for the key.', 'That\'s my knee.'],
+    give: [['n', 'He puts it in the lock. It turns. He stands in the doorway of his own room.'], 'Do you know, it\'s smaller than I remember.', ['n', 'He looks back along the corridor. A guest nods to him. He nods back.'], '~I\'ll just put the bottles out.', ['n', 'The door shuts behind him. You both hear it.']], reward: [['give', 'salts', 2], ['money', 'favor', 1]],
+    fee: ['I haven\'t got anywhere to keep fifteen scrip.', ['n', 'You wait. ~He has got somewhere to keep fifteen scrip.'], ['n', 'You put it in a separate pocket.']],
+    keep: ['It\'s got a tassel on it.', ['sirius', 'It\'s an old injury.']],
+    after: ['Evening! Have you been helped? ~I seem to work here.'],
+  }),
+  st_zibal: [
+    L('zibal', 'You! I want to complain!', { if: 'flag:st_zibal' }),
+    L('sirius', 'What about?', { if: 'flag:st_zibal' }),
+    L('zibal', '...You\'ve got a very kind face.', { if: 'flag:st_zibal', end: true }),
+    L('zibal', 'I want to see the manager. This is a disgrace!'),
+    L('sirius', 'What is?'),
+    L('n', 'He takes a breath. ~His face goes soft. A petal lands on him.'),
+    L('zibal', 'Isn\'t it lovely here?'),
+    L('sirius', 'You were complaining.'),
+    L('zibal', 'Was I? I don\'t think so. I\'ve never been so happy. ~I\'ve got "NEVER AGAIN" written on my arm. Is that a band?', { choices: [{ t: 'It\'s your handwriting.', go: '@hand' }, { t: 'Yes. They\'re very good.', go: '@band' }] }),
+    L('n', 'He looks at his arm for a long time. He turns it over. On the other side it says THEY WILL TELL YOU YOU ARE HAPPY.', { label: 'hand' }),
+    L('zibal', '~...Well, they were right.', { go: '@end' }),
+    L('zibal', 'Oh, good. I\'ll look out for them.', { label: 'band' }),
+    L('n', 'He gives you his complaint form, for safe keeping. It\'s eleven pages. It gets very good round page six. ~The last page says "Super! Thanks!"', { label: 'end', fx: [['flag', 'st_zibal'], ['give', 'paper', 3]] }),
+  ],
+  // ---------------- CHAPTER 9 ----------------
+  st_keid: owner('keid', 'sorry', {
+    first: ['I\'ll wait.', ['sirius', 'What for?'], 'He knows what for.', ['sirius', 'Who?'], '~Don\'t you start.', ['sirius', 'How long have you been here?'], 'I said I\'d sit here until he said sorry. That was the afternoon. ~I hadn\'t been told about the afternoon.'],
+    waiting: ['I\'m not angry. ~I\'ve been not angry since the suns were lit.'],
+    offer: ['n', 'She has seen the envelope. She\'s looking somewhere else, quite hard.'], choice: ['I think this is for you.', 'I\'ve got a sorry here. Fifteen scrip.', 'It\'s a gas bill.'],
+    give: [['n', 'She opens it. It\'s two lines long. She reads it as if it were a book.'], 'It isn\'t his writing.', ['sirius', 'No.'], 'It isn\'t even to me.', ['sirius', '...No.'], ['n', 'She folds it up small and puts it in her glove.'], 'Well. ~It\'s a start.'], reward: [['give', 'star_shard', 1], ['money', 'favor', 1]],
+    fee: ['You want me to pay for it.', ['sirius', 'It\'s a good one.'], ['n', 'She pays. She reads it. She looks up. ~"Now I\'m owed two," she says.']],
+    keep: ['It says SORRY on the back.', ['sirius', 'It\'s a big bill.']],
+    after: ['I\'ve forgotten what he did, you know. ~I\'m not telling him that.'],
+  }),
+  st_homam: owner('homam', 'minute', {
+    first: ['Won\'t be a minute.', ['n', 'He has one arm in his coat. The clock over his desk says one minute to five.'], ['sirius', 'Off home?'], 'As soon as it goes five. ~It\'s been about to go five for a while.', ['sirius', 'You could just leave.'], 'What, early?'],
+    waiting: ['One minute to go. ~I\'ve had my arm in this sleeve so long it\'s voted.'],
+    offer: ['n', 'Something small and bright is ticking in your bag. He has stopped moving altogether.'], choice: ['I\'ve got a spare minute.', 'Time is money. Fifteen scrip.', 'I can\'t stop. Sorry.'],
+    give: [['n', 'You put it on his desk. It rolls to the clock, and goes in, and there\'s a click.'], ['n', '~Five o\'clock.'], 'Oh.', ['n', 'He puts his other arm in the other sleeve. He puts his hat on. He gets as far as the end of the desk.'], 'I don\'t know which way it is.', ['sirius', 'Home?'], 'It\'s been nine billion years. ~There was a bus.', ['n', 'He stands there in his coat, looking at the evening. ~He says he\'ll just enjoy it for a bit.']], reward: [['give', 'star_shard', 1], ['money', 'dust', 4]],
+    fee: ['Fifteen! I\'ve not been paid since the Big Bang.', ['n', 'He finds it, in the end, down the lining. The minute goes in. The clock goes five. ~By then he has to stay late to account for the fifteen.']],
+    keep: ['No, no. ~Nobody ever can.'],
+    after: ['I got as far as the corner. There\'s a tree! ~I might do the other corner on Saturday.'],
+  }),
+  cr_inspector3: [
+    L('muphrid', 'They\'re trying the next address on Thursday. ~I\'ve no complaints. I\'m contents.', { if: 'flag:cr_done3', end: true }),
+    L('n', 'It\'s the crate again. It has a great many more stamps on it.'),
+    L('sirius', 'Inspector?'),
+    L('muphrid', 'Is this Deneb?'),
+    L('sirius', 'It\'s the end of time.'),
+    L('muphrid', 'They\'ve sent me second class. ~They\'ve sent me second class!'),
+    L('muphrid', 'I had a lot of time to think, in transit. I was dropped twice. A man sat on me. Somebody wrote FRAGILE on the side, and I thought, "Yes. ~Yes, I am."', { choices: [{ t: 'I could open you.', go: '@open' }, { t: 'I stopped hitting them. Mostly.', go: '@stop' }] }),
+    L('muphrid', 'You\'re very kind. But I\'m not addressed to you. ~You can\'t go round opening everybody.', { label: 'open', go: '@end' }),
+    L('n', 'He looks at the stick in your hand. There\'s a splinter on it. ~He decides to let you have it.', { label: 'stop' }),
+    L('muphrid', 'Here. It was in here when I got in. I\'ve been sat on it since the forest.', { label: 'end' }),
+    L('n', 'It\'s tea.', { fx: [['flag', 'cr_done3'], ['give', 'tea', 2], ['give', 'star_shard', 1]] }),
+  ],
+  // ---------------- CHAPTER 10 ----------------
+  st_marfik: owner('marfik', 'echo', {
+    first: ['ORDER!', ['n', 'You both wait. ~The hall is the size of a cathedral. There is nothing.'], 'You heard that. Didn\'t you? You heard what it didn\'t do.', ['sirius', 'There\'s no echo.'], 'Sixty years an usher. "ORDER!" Order, order, order. It went on for a week. You could go and have your tea. ~And one morning I shouted it, and I was just a man, shouting.'],
+    waiting: ['order.', ['n', 'He\'s stopped putting the big letters on.']],
+    offer: ['n', '"Order," says something in your bag, very quietly. ~He turns round.'], choice: ['Open the tin.', 'I\'d want fifteen for the tin.', 'I said that.'],
+    give: [['n', 'He opens it at arm\'s length. He clears his throat. He stands up very straight.'], 'ORDER!', ['n', '"Order," says the hall. "Order. Order. Order." Somebody at the far end sits down.'], ['n', '"Thank you," says the hall, a moment later. ~It\'s your voice. Nobody has told it to stop.']], reward: [['give', 'salts', 2], ['money', 'favor', 1]],
+    fee: ['Fifteen.', ['n', '"Fifteen," says the tin. "Fifteen. Fifteen. Fifteen."'], ['n', 'He pays before it can go on. ~It\'s going to be read back at every trial for the rest of time.']],
+    keep: ['You\'ve a very small voice, sir. ~It\'s a nice one, though.'],
+    after: ['ORDER!', ['n', '"Order," says the hall. "Order. Fifteen. Is that a dog? Order." ~He\'s never looked prouder.']],
+  }),
+  st_azha: owner('azha', 'name', {
+    first: ['I can witness it. I can stamp it. I can\'t sign it. ~I\'ve got as far as the dot.', ['sirius', 'You can\'t write your name?'], 'I can write it. It won\'t stay. I signed nine thousand forms in one week, for the year end, and on the Friday it just got up and went. ~I didn\'t blame it.'],
+    waiting: ['I\'ve been doing a cross. ~People think I\'m sending them a kiss.'],
+    offer: ['n', 'Something in your bag has started to loop. It wants to get out. ~It has seen her pen.'], choice: ['I think this is your signature.', 'You\'ll have to sign for it. Fifteen scrip.', 'It\'s a bit of string.'],
+    give: [['n', 'It runs up her sleeve like a cat. She picks up the pen, and there it is, across the page, with a tail on it.'], 'Oh, look at you. ~You\'ve put on weight.', ['n', 'She signs the desk. She signs the wall. She signs a receipt for you, and it\'s the most beautiful thing you own.'], 'I\'m only going to use it for things I agree with. ~That should make it last.'], reward: [['give', 'star_shard', 1], ['money', 'favor', 1]],
+    fee: ['With what?', ['sirius', '...'], 'You want me to sign for my signature. ~With what?', ['n', 'It takes a while to sort out. You come away with fifteen scrip and a headache.']],
+    keep: ['It just did a capital A.', ['sirius', 'It\'s clever string.']],
+    after: ['Somebody brought me an Act to sign. An Unremembering one. ~I told them I\'d run out.'],
+  }),
+  st_sheratan_c: [
+    L('sheratan', 'You go ahead. No, really. ~I\'ll hold it for you.', { if: 'flag:st_sheratan_c', end: true }),
+    L('sheratan', 'Is this the queue?', { if: '!flag:st_sheratan_done' }),
+    L('sheratan', 'It\'s you! I was second at the Terminal. I\'m second here!', { if: 'flag:st_sheratan_done' }),
+    L('sirius', 'It\'s the end of everything. They\'re about to close the books on the whole of time.'),
+    L('sheratan', 'I thought it was moving.'),
+    L('sirius', 'You don\'t want to be at the front of this one.'),
+    L('sheratan', 'You say that. ~But who\'s first?'),
+    L('n', 'He leans out and has a look. You look too. ~It\'s you.', { fx: [['flag', 'st_sheratan_c'], ['give', 'tea', 1]] }),
+  ],
+  st_praecipua_c: [
+    L('praecipua', 'Still. ~Stiller. That\'s it. That\'s the whole trick.', { if: 'flag:st_praecipua_c', end: true }),
+    L('praecipua', 'I got the call! "Stand by." ~I\'ve been standing by for nine hundred years, but they\'ve never asked before.'),
+    L('sirius', 'You\'re Polaris\'s understudy.', { if: 'flag:st_praecipua' }),
+    L('praecipua', 'I\'m understudy for the Pole Star. He\'s never missed a night.', { if: '!flag:st_praecipua' }),
+    L('praecipua', 'You haven\'t seen him, have you? How did he look?', { choices: [{ t: 'I think you might be on tonight.', go: '@on' }, { t: 'Quite well.', go: '@well' }] }),
+    L('n', 'All the colour goes out of him. For a star, that takes a while.', { label: 'on' }),
+    L('praecipua', '~I\'ve forgotten the words.', { go: '@words' }),
+    L('praecipua', 'Oh, good. Good! ~I\'m very happy for him.', { label: 'well', go: '@end' }),
+    L('sirius', 'There aren\'t any words. You stand still.', { label: 'words' }),
+    L('praecipua', '...Which way do I face?'),
+    L('n', 'He asks if you\'d mind watching from the wings. ~He says it helps to have somebody to be north of.', { label: 'end', fx: [['flag', 'st_praecipua_c'], ['money', 'dust', 3]] }),
+  ],
+  st_nihal_c: [
+    L('nihal', 'They\'ve asked me to close the book by midnight. I said, "Which midnight?" ~I thought that might hold them up.', { if: '!flag:st_nihal_c' }),
+    L('nihal', 'Things in, things out. Let\'s see.', { if: '!flag:st_nihal_c' }),
+    L('nihal', 'As it stands.', { if: 'flag:st_nihal_c' }),
+    ...read(LATER),
+    L('nihal', 'And some still out. ~I\'ll leave the light on.', { if: rest(LATER) }),
+    L('nihal', 'All of them. Fourteen things, back where they belong. I didn\'t think there were fourteen things that did.', { if: all([...NAMES, ...LATER]) + ' & !flag:st_nihal_star2', fx: [['flag', 'st_nihal_star2'], ['give', 'star_shard', 3]] }),
+    L('sirius', 'That first day, you wrote "we\'ll see" by my name.', { if: '!flag:st_nihal_c & flag:st_nihal' }),
+    L('nihal', 'I did.', { if: '!flag:st_nihal_c & flag:st_nihal' }),
+    L('n', 'She turns back to the first page, so you can read it. She has crossed that out. ~It says "handed in".', { if: '!flag:st_nihal_c & flag:st_nihal' }),
+    L('n', 'She pours you a tea out of her own flask, which she says she has never done, for insurance reasons.', { if: '!flag:st_nihal_c', fx: [['flag', 'st_nihal_c'], ['give', 'tea', 2]] }),
+  ],
   // ---------------- THE CRATE DEPARTMENT, BY POST ----------------
+  cr_final: [
+    L('n', 'An envelope with a black edge. FINAL WARNING. It\'s marked 3 of 9.'),
+    L('n', '"We regret to inform you that a crate has passed away. It was a crate you knew. ~A collection is being held, in a crate."', { fx: [['flag', 'cr_final']] }),
+  ],
+  cr_card: [
+    L('n', 'It\'s a card this time. There\'s a drawing of a crate on it, with a little hat. Everybody in the Crate Department has signed it.'),
+    L('n', '"Forty! We didn\'t think you had it in you. We\'ve been a bit quiet, since the others stopped hitting them. ~It\'s nice to be thought of." There\'s a scrip in it, stuck down with tape.', { fx: [['flag', 'cr_card'], ['money', 'scrip', 1], ['give', 'star_shard', 1]] }),
+  ],
   cr_letter: [
     L('n', 'There\'s an envelope under the last crate, addressed to THE PERSON HITTING THIS. ~It\'s from the Crate Department.'),
     L('n', '"Dear Sir or Madam. It has come to our attention. Kindly stop. If you have received this letter in error, ~you wouldn\'t have received it."', { fx: [['flag', 'cr_letter']] }),
@@ -305,5 +524,10 @@ export const PLACES_S = {
   meridian_observatory: { npcs: [person('alkes', 12, 10, -0.9), person('praecipua', -6, -6, 0.4)] },
   meridian_college: { npcs: [person('muscida', -7, 8, 1.4)] },
   coalsack_wood: { npcs: [person('nihal', -24, 17, 0.6, 'st_nihal_w'), person('zosma', -13.5, -4, 0.9), person('rasalas', 7.5, 15.5, -1.2), person('gianfar', -4, 14, 0.5, 'st_gianfar', { sit: true }), person('muphrid', 14, -3, -1.2, 'cr_inspector2', { sit: true })] },
+  deleted_library: { npcs: [person('errai', 12, 14, -1.2), person('kuma', -14, 8, 1.5)] },
+  retrograde_saltmarch: { npcs: [person('chertan', -8, -1, 0.3, 'st_chertan_s'), person('tureis', 9, -3, -1.6), person('alya', -24, -1.5, 1.2)] },
+  pleiades_resort: { npcs: [person('sulafat', 22, 14, -1.9), person('baten', -16, -8, 0.3), person('zibal', 10, 14, 2.6)] },
+  still_city: { npcs: [person('keid', 14, 16, -2.6, 'st_keid', { sit: true }), person('homam', -12, -12, 0.6), person('muphrid', -14, 16, 1.9, 'cr_inspector3', { sit: true })] },
+  compiling_hall: { npcs: [person('marfik', -8.5, 14, 0.8), person('azha', 12, 8, -0.8), person('sheratan', -14, 8, 0.9, 'st_sheratan_c'), person('praecipua', 14, -2, -1, 'st_praecipua_c'), person('nihal', 9.5, 25.5, -2.4, 'st_nihal_c')] },
 };
-export const PROPS_S = { coalsack_wood: [{ t: 'openbox', x: 14, z: -3, s: 1.15, rot: 0.3 }] };
+export const PROPS_S = { coalsack_wood: [{ t: 'openbox', x: 14, z: -3, s: 1.15, rot: 0.3 }], still_city: [{ t: 'openbox', x: -14, z: 16, s: 1.15, rot: -0.2 }] };

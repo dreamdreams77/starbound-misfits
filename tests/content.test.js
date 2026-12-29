@@ -108,7 +108,8 @@ test('every stranger can be met, helped, charged and refused, and what they lost
   }
   for (const [id] of Object.values(ODD_CRATES)) got.add(id); for (const p of Object.values(PLACES_S)) for (const it of p.items || []) got.add(it.give);
   for (const k of Object.keys(ITEMS_S)) if (!got.has(k)) bad.push(`${k} is nowhere to be found`);
-  const all = Object.fromEntries(things.flatMap(k => [['ret_' + k, true], ['done_' + k, true]])); assert.ok(read('st_nihal_w', all, {}, []).some(t => t.startsWith('All seven')));
+  const half = ['boot', 'medal', 'queue', 'tuesday', 'map', 'teeth', 'clock'], all = Object.fromEntries(half.flatMap(k => [['ret_' + k, true], ['done_' + k, true]])); assert.ok(read('st_nihal_w', all, {}, []).some(t => t.startsWith('All seven')));
+  assert.ok(!read('st_nihal_c', { ...all }, {}, []).some(t => t.startsWith('All of them'))); for (const k of things) all['ret_' + k] = all['done_' + k] = true; assert.ok(read('st_nihal_c', all, {}, []).some(t => t.startsWith('All of them')));
   assert.ok(!read('st_nihal_w', { ret_boot: true, done_boot: true }, {}, []).some(t => t.startsWith('All seven')));
   none(bad);
 });
