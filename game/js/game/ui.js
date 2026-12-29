@@ -1,4 +1,5 @@
 // HUD, menus, the Ledger (save screen), duels and shops. Plain DOM; all of it readable at a glance.
+import { ERRANDS } from '../data/strangers.js';
 import { $, esc, bus, clamp } from '../core/util.js';
 import { S, xpFor } from '../core/state.js';
 import { toScreen, E } from '../render/engine.js';
@@ -289,7 +290,7 @@ export const UI = {
     let h = '<div class="cols">';
     for (const [g, gn] of Object.entries(groups)) {
       const its = inv.filter(([id]) => ITEMS[id]?.kind === g); if (!its.length) continue;
-      h += `<div class="card"><h4>${gn}</h4>${its.map(([id, n]) => `<div class="item"><div>${esc(ITEMS[id].name)} ×${n}<small>${esc(ITEMS[id].desc)}${ITEMS[id].owner ? ' Someone in the Terminal is missing this.' : ''}</small></div>${id === 'tea' ? `<button data-use="tea">Drink</button>` : ''}</div>`).join('')}</div>`;
+      h += `<div class="card"><h4>${gn}</h4>${its.map(([id, n]) => `<div class="item"><div>${esc(ITEMS[id].name)} ×${n}<small>${esc(ITEMS[id].desc)}${ITEMS[id].owner ? ' Someone in the Terminal is missing this.' : ITEMS[id].hint ? ' ' + esc(ITEMS[id].hint) : ''}</small></div>${id === 'tea' ? `<button data-use="tea">Drink</button>` : ''}</div>`).join('')}</div>`;
     }
     h += `<div class="card"><h4>Purse</h4><div class="kv"><span>Transit Scrip</span><span>${S.d.money.scrip}: shops and the workbench</span><span>Redacted Dust</span><span>${S.d.money.dust}: forging keys and documents</span><span>Notarized Favors</span><span>${S.d.money.favor}: rigging the Star-Die and leaning on witnesses</span><span>Anchor Beacons</span><span>${S.item('anchor')}</span></div></div></div>`;
     $('menu-body').innerHTML = h;
@@ -351,6 +352,7 @@ export const UI = {
   tab_journal() {
     let h = '<div class="cols"><div class="card"><h4>Cases</h4>';
     for (const [id, q] of Object.entries(QUESTS)) { const st = S.questStage(id); if (st < 0) continue; h += `<p class="qline"><b>${esc(q.name)}</b><br>${esc(q.stages[st] || q.stages.filter(Boolean).slice(-1)[0])}</p>`; }
+    const owed = ERRANDS.filter(e => S.flag(e.met)); if (owed.length) h += '</div><div class="card"><h4>People who want something</h4>' + owed.map(e => `<p class="qline${S.flag(e.done) ? ' muted' : ''}"><b>${esc(e.who)}</b>${S.flag(e.done) ? '. Settled.' : '<br>' + esc(e.text)}</p>`).join('');
     h += '</div><div class="card"><h4>Audit residue</h4>';
     h += S.d.residue.length ? S.d.residue.map(r => `<p class="qline">${esc(r.text)}</p>`).join('') : '<p class="muted">Nothing in the record has changed. Yet.</p>';
     h += '</div><div class="card"><h4>The Unremembering Clock</h4>';

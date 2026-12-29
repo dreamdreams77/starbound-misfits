@@ -51,6 +51,7 @@ import { UI } from './game/ui.js';
 import { runScene, cond, applyFx } from './game/scenes.js';
 import { rollDie } from './game/die.js';
 import { TANNOY, QUIPS, STRAIGHT, HUSHED, CERTIFICATE, ALL_ABOARD, CRATES } from './data/wit.js';
+import { ODD_CRATES, CRATE_POST } from './data/strangers.js';
 
 const G = {
   mode: 'title', world: null, areaId: null, party: {}, leader: null, npcs: [], temps: [], paused: false, busy: false, t: 0,
@@ -565,15 +566,22 @@ function interactions() {
 }
 function clearCrate(c) { c.gone = true; c.mesh.visible = false; const i = G.world.walls.indexOf(c.col); if (i >= 0) G.world.walls.splice(i, 1); }
 function inCrate(area) { // what the next one here has in it
+  const ch = AREAS[area].chapter || 1, seen = S.flag('crates_ch' + ch) || 0, odd = ODD_CRATES[ch]; S.setFlag('crates_ch' + ch, seen + 1, 'whack');
+  if (odd && seen >= 1 && !S.flag('got_' + odd[0])) { S.setFlag('got_' + odd[0], true, 'whack'); S.setFlag('crates_whacked', (S.flag('crates_whacked') || 0) + 1, 'whack'); UI.toast(odd[1]); applyFx([['give', odd[0], 1]], []); return; }
   const k = CRATES[area] ? area : AREAS[area].chapter || 1, f = `crates_in_${k}`, n = S.flag(f) || (k === 1 && S.flag('crates_whacked')) || 0;
   S.setFlag(f, n + 1, 'whack'); S.setFlag('crates_whacked', (S.flag('crates_whacked') || 0) + 1, 'whack'); const [line, fx] = CRATES[k][n % CRATES[k].length]; UI.toast(line); applyFx([fx], []);
 }
 async function whack(c) { // one swing, and whatever was in it is yours
   const L = G.leader, W = G.world, area = G.areaId, dx = c.x - L.pos.x, dz = c.z - L.pos.z, d = Math.hypot(dx, dz) || 1; if (c.gone || c.hit) return; c.hit = true;
-  if (AREAS[area].hush) { c.gone = true; L.wantRot = Math.atan2(dx, dz); S.setFlag(`crate_${area}_${c.key}`, true, 'whack'); inCrate(area); return; } // people are asleep
+  if (AREAS[area].hush) { c.gone = true; L.wantRot = Math.atan2(dx, dz); S.setFlag(`crate_${area}_${c.key}`, true, 'whack'); inCrate(area); cratePost(W); return; } // people are asleep
   L.vel.set(0, 0, 0); L.wantRot = Math.atan2(dx, dz); L.state = 'attack'; L.rig.animT = 0; L.lock = 0.5; sfx('whiff'); await sleep(170); if (G.world !== W || G.mode !== 'explore') { c.hit = false; L.lock = 0; return; }
   clearCrate(c); S.setFlag(`crate_${area}_${c.key}`, true, 'whack'); PROPS.cratebits(W, { x: c.x, y: c.y, z: c.z, s: c.s, tint: c.tint, dx: dx / d, dz: dz / d }); sfx('heavy'); sfx('crack'); shake(0.18);
   inCrate(area); await sleep(330); if (L.state === 'attack' && G.mode === 'explore') { L.lock = 0; L.state = 'idle'; }
+  cratePost(W);
+}
+async function cratePost(W) { // the Crate Department has noticed
+  const n = S.flag('crates_whacked') || 0, id = Object.keys(CRATE_POST).filter(k => n >= +k).map(k => CRATE_POST[k]).find(f => !S.flag(f)); if (!id) return;
+  await sleep(900); if (G.world === W && G.mode === 'explore' && !G.busy && !S.flag(id)) play(id);
 }
 async function act(t) {
   if (t.kind === 'crate') return whack(t.c);

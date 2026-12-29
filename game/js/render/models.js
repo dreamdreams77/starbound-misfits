@@ -1,6 +1,7 @@
 // Procedural, cel-shaded characters and creatures. Every model is built from code:
 // a jointed rig (hips, torso, head, arms, legs, coat skirt) with toon materials and an
 // inverted-hull outline, animated procedurally (walk, run, swing, guard, dodge, hit, sit, down).
+import { LOOKS_S } from '../data/strangers.js';
 import * as THREE from 'three';
 import { clothMaps } from './textures.js';
 import { humanoid, outlineMat } from './figure.js';
@@ -212,6 +213,8 @@ export const LOOKS = {
   steward: { name: 'Shop steward Nashira', height: 1.66, coat: 0x5a4a32, skin: 0x9a6a50, hat: 'hardhat', hatColor: 0x8a2a20, overalls: true, hair: 0x1a1010, bun: true, face: { brow: '#1a1010', smile: true }, weapon: 'clipboard' },
   union: { name: 'Union man', height: 1.8, coat: 0x4a3e32, skin: 0xc8a890, hat: 'flatcap', hatColor: 0x3a2e24, overalls: true, face: { stubble: true } },
 };
+
+Object.assign(LOOKS, LOOKS_S);
 
 export function buildModel(key) {
   if (key === 'unclaimed') return unclaimed();

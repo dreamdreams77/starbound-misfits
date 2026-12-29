@@ -8,6 +8,7 @@ import { AREAS, PLACES } from '../game/js/data/areas.js';
 import { ENCOUNTERS, ENEMIES } from '../game/js/data/enemies.js';
 import { ITEMS, EVIDENCE } from '../game/js/data/items.js';
 import { CRATES } from '../game/js/data/wit.js';
+import { DLG_S, ITEMS_S, PLACES_S, ODD_CRATES } from '../game/js/data/strangers.js';
 import { STRETCHES } from '../game/js/dev/chapters.js';
 import { S, replay } from '../game/js/core/state.js';
 
@@ -53,7 +54,7 @@ test('the comic pause mark (~) is only used where it is a pause and not printed'
   for (const file of readdirSync(dir)) {
     const seen = new Set();
     const walk = (v, at) => {
-      if (typeof v === 'string') { if (v.includes('~') && !(/^DLG\d*\..*\.t$/.test(at) && !at.includes('choices') || /^PLACES\d*\..*items\.\d+\.text$/.test(at))) bad.push(`${file} ${at}`); }
+      if (typeof v === 'string') { if (v.includes('~') && !(/^DLG\w*\..*\.t$/.test(at) && !at.includes('choices') || /^PLACES\d*\..*items\.\d+\.text$/.test(at))) bad.push(`${file} ${at}`); }
       else if (v && typeof v === 'object' && !seen.has(v)) { seen.add(v); for (const k in v) walk(v[k], at + '.' + k); }
     };
     for (const [k, v] of Object.entries(await import(new URL(file, dir)))) walk(v, k);
@@ -85,5 +86,29 @@ test('every chapter has crates to whack, and no two have the same thing said abo
     if ((count[k] || 0) > list.length) bad.push(`${k}: ${count[k]} crates but only ${list.length} things to find`);
     for (const [line, [kind, id, n]] of list) { if (said.has(line)) bad.push(`said twice: ${line}`); said.add(line); if (kind === 'give' ? !ITEMS[id] : !['scrip', 'dust'].includes(id)) bad.push(`${k}: no such thing as ${id}`); if (!(n > 0)) bad.push(`${k}: nothing in it`); }
   }
+  none(bad);
+});
+
+// Read a scene the way the game does, taking every road through it, and see what comes out.
+test('every stranger can be met, helped, charged and refused, and what they lost can be found', () => {
+  const bad = [], got = new Set(), said = new Set();
+  const read = (id, flags, inv, picks) => {
+    const test1 = t => { t = t.trim(); if (t[0] === '!') return !test1(t.slice(1)); const [k, v] = t.split(':'); return k === 'flag' ? !!flags[v] : k === 'item' ? inv[v] > 0 : false; };
+    const cond = s => !s || s.split('&').every(p => p.split('|').some(test1)), nodes = DLG[id], out = []; let i = 0, n = 0;
+    const fx = l => { for (const [k, a, b = 1] of l || []) { if (k === 'flag') flags[a] = true; if (k === 'give') { inv[a] = (inv[a] || 0) + b; got.add(a); } if (k === 'take') { if (!(inv[a] > 0)) bad.push(`${id} takes ${a} from somebody without one`); inv[a] -= b; } } };
+    while (i < nodes.length) { if (++n > 200) { bad.push(`${id} goes round for ever`); break; } const x = nodes[i]; if (!cond(x.if)) { i++; continue; } if (x.t) { out.push(x.t); said.add(x); } fx(x.fx); if (x.choices) { const c = x.choices[picks.shift() ?? 0]; fx(c.fx); if (c.go) { i = nodes.findIndex(y => y.label === c.go.slice(1)); continue; } } if (x.end) break; if (x.go) { i = nodes.findIndex(y => y.label === x.go.slice(1)); continue; } i++; }
+    if (!out.length) bad.push(`${id} says nothing`); return out;
+  };
+  for (const id of Object.keys(DLG_S)) for (const p of [0, 1, 2]) { const f = {}, inv = {}; for (let k = 0; k < 3; k++) if (DLG[id].every(n => !n.choices || n.choices[p])) read(id, f, inv, [p, p]); }
+  const things = Object.keys(ITEMS_S).map(k => k.slice(4)), owners = Object.entries(DLG_S).filter(([, n]) => n.some(x => x.label === 'fee'));
+  assert.equal(owners.length, things.length);
+  for (const [id, nodes] of owners) {
+    const item = nodes.find(n => n.label === 'give').fx[0][1], k = item.slice(4);
+    for (const [p, flag] of [[0, 'ret_' + k], [1, 'fee_' + k], [2, null]]) for (const early of [true, false]) { const f = {}, inv = early ? { [item]: 1 } : {}; if (!early) { read(id, f, inv, []); read(id, f, inv, []); inv[item] = 1; } read(id, f, inv, [p]); if (flag ? !f[flag] || inv[item] : inv[item] !== 1) bad.push(`${id}: choice ${p} goes wrong`); read(id, f, inv, [2]); }
+  }
+  for (const [id] of Object.values(ODD_CRATES)) got.add(id); for (const p of Object.values(PLACES_S)) for (const it of p.items || []) got.add(it.give);
+  for (const k of Object.keys(ITEMS_S)) if (!got.has(k)) bad.push(`${k} is nowhere to be found`);
+  const all = Object.fromEntries(things.flatMap(k => [['ret_' + k, true], ['done_' + k, true]])); assert.ok(read('st_nihal_w', all, {}, []).some(t => t.startsWith('All seven')));
+  assert.ok(!read('st_nihal_w', { ret_boot: true, done_boot: true }, {}, []).some(t => t.startsWith('All seven')));
   none(bad);
 });

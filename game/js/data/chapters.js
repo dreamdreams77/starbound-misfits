@@ -12,6 +12,7 @@ import { AREAS7, PLACES7, DLG7, ENEMIES7, ENCOUNTERS7, EVIDENCE7, RADIO7 } from 
 import { AREAS8, PLACES8, DLG8, ENEMIES8, ENCOUNTERS8, RADIO8 } from './ch8.js';
 import { AREAS9, PLACES9, DLG9, ENEMIES9, ENCOUNTERS9, EVIDENCE9 } from './ch9.js';
 import { AREAS10, PLACES10, DLG10, ENEMIES10, ENCOUNTERS10, DUELS10 } from './ch10.js';
+import { PLACES_S, PROPS_S, DLG_S, ITEMS_S, SPEAKERS_S } from './strangers.js';
 
 for (const a of Object.values(AREAS)) a.chapter = a.chapter || 1, a.district = a.district || (a.name.startsWith('Platform') ? 'Deneb Terminal' : 'Deneb Terminal');
 Object.assign(AREAS, AREAS2, AREAS3); Object.assign(PLACES, PLACES2, PLACES3);
@@ -30,6 +31,9 @@ Object.assign(SPEAKERS, {
   polaris: 'Commissioner Polaris', polaris_y: 'A man in a naval greatcoat', keeper: 'Alphard, the Lighthouse Keeper', keeper_npc: 'The Lighthouse Keeper', diphda: 'Diphda', kochab: 'Kochab', canopus: 'Canopus', lt1: 'Lighterman', lt2: 'Lighterman',
   sweeper: 'Woman with a broom', striker_s: 'Picket', electra: 'Concierge Electra', taygeta: 'Taygeta', merope: 'Merope', porrima: 'Professor Porrima', raker: 'Man with a rake', guest1: 'Guest', guest2: 'Guest', guest3: 'Guest', maia: 'Maia', gomeisa: 'Gomeisa',
 });
+Object.assign(DLG, DLG_S); Object.assign(ITEMS, ITEMS_S); Object.assign(SPEAKERS, SPEAKERS_S);
+for (const [area, p] of Object.entries(PLACES_S)) { PLACES[area].npcs.push(...p.npcs || []); PLACES[area].items.push(...p.items || []); }
+for (const [area, p] of Object.entries(PROPS_S)) AREAS[area].props.push(...p);
 for (const st of RADIO) for (const R of [RADIO2, RADIO3, RADIO4, RADIO5, RADIO6, RADIO7, RADIO8]) if (R[st.id]) st.lines.push(R[st.id]);
 Object.assign(DEFEAT, {
   penumbra_market: { title: 'Sold as seen', text: 'You wake up on a stall with a price tag on your coat. Vela buys you back for a very reasonable sum and says you were overpriced. Bureaucracy Heat rises.', heat: 1, scrip: 8 },
