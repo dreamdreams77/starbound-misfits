@@ -5,6 +5,7 @@ import { S, xpFor } from '../core/state.js';
 import { DLG, SPEAKERS } from '../data/dialogue.js';
 import { EVIDENCE, ITEMS, GEMS } from '../data/items.js';
 import { CHARS } from '../data/characters.js';
+import { remark } from '../data/banter.js';
 import { UI } from './ui.js';
 import { sfx } from '../core/audio.js';
 
@@ -59,6 +60,15 @@ export function applyFx(list, queue, cause = 'scene') {
   }
 }
 
+// When a stranger has said their piece, somebody who's walking with you says theirs.
+async function chipIn(id, hooks) {
+  const here = S.d.party.concat((S.d.reserve || []).filter(p => p === 'gomeisa')), last = S.meta.chips ||= {}; // the dog is always at heel
+  const x = remark(id, { party: here, cond, said: k => S.flag(k), last }); if (!x) return;
+  for (const w of x.who) last[w] = Math.max(0, ...Object.values(last)) + 1;
+  S.setFlag(x.key, true, 'banter');
+  for (const [s, t] of x.r.say) { hooks.onLine?.(s); await UI.say(s === 'n' ? '' : (SPEAKERS[s] ?? s), t, s); }
+}
+
 // Runs a scene. Returns the queue of deferred effects.
 export async function runScene(id, hooks = {}) {
   const nodes = DLG[id]; if (!nodes) { console.warn('no scene', id); return []; }
@@ -83,6 +93,7 @@ export async function runScene(id, hooks = {}) {
     if (n.go) { const j = jump(nodes, n.go); if (j >= 0) { i = j; continue; } }
     i++;
   }
+  await chipIn(id, hooks);
   UI.closeDialogue();
   hooks.onEnd?.(id);
   return queue;

@@ -79,10 +79,10 @@ export function initInput(canvas) {
   canvas.addEventListener('touchstart', e => {
     for (const t of e.changedTouches) if (t.clientX > innerWidth * 0.35 && lookTouch.id === null) { lookTouch.id = t.identifier; lookTouch.x = t.clientX; lookTouch.y = t.clientY; }
   }, { passive: true });
-  const taps = new Map();
-  for (const el of [canvas, zone]) el.addEventListener('touchstart', e => { for (const t of e.changedTouches) taps.set(t.identifier, { x: t.clientX, y: t.clientY, at: performance.now() }); }, { passive: true });
+  const taps = new Map(); // timed by when the finger moved, not when a stuttering game got round to it
+  for (const el of [canvas, zone]) el.addEventListener('touchstart', e => { for (const t of e.changedTouches) taps.set(t.identifier, { x: t.clientX, y: t.clientY, at: e.timeStamp }); }, { passive: true });
   addEventListener('touchmove', e => { for (const t of e.changedTouches) { const p = taps.get(t.identifier); if (p && Math.hypot(t.clientX - p.x, t.clientY - p.y) > 12) taps.delete(t.identifier); } }, { passive: true });
-  addEventListener('touchend', e => { lastTouch = performance.now(); for (const t of e.changedTouches) { const p = taps.get(t.identifier); taps.delete(t.identifier); if (p && lastTouch - p.at < 300) I.tap = { x: p.x, y: p.y }; } });
+  addEventListener('touchend', e => { lastTouch = performance.now(); for (const t of e.changedTouches) { const p = taps.get(t.identifier); taps.delete(t.identifier); if (p && e.timeStamp - p.at < 300) I.tap = { x: p.x, y: p.y }; } });
   addEventListener('touchcancel', e => { for (const t of e.changedTouches) taps.delete(t.identifier); });
   document.getElementById('prompt').addEventListener('click', () => I.fire('interact')); // the label is as good as the button
   for (const b of document.querySelectorAll('#tbtns .tb')) {

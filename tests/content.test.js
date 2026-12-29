@@ -9,6 +9,7 @@ import { ENCOUNTERS, ENEMIES } from '../game/js/data/enemies.js';
 import { ITEMS, EVIDENCE } from '../game/js/data/items.js';
 import { CRATES } from '../game/js/data/wit.js';
 import { SHELF, VERDICTS, shelf, conduct, lines, verdict, report } from '../game/js/data/report.js';
+import { BANTER, remark, speaks } from '../game/js/data/banter.js';
 import { DLG_S, ITEMS_S, PLACES_S, ODD_CRATES } from '../game/js/data/strangers.js';
 import { STRETCHES } from '../game/js/dev/chapters.js';
 import { S, replay } from '../game/js/core/state.js';
@@ -55,7 +56,7 @@ test('the comic pause mark (~) is only used where it is a pause and not printed'
   for (const file of readdirSync(dir)) {
     const seen = new Set();
     const walk = (v, at) => {
-      if (typeof v === 'string') { if (v.includes('~') && !(/^DLG\w*\..*\.t$/.test(at) && !at.includes('choices') || /^PLACES\d*\..*items\.\d+\.text$/.test(at))) bad.push(`${file} ${at}`); }
+      if (typeof v === 'string') { if (v.includes('~') && !(/^DLG\w*\..*\.t$/.test(at) && !at.includes('choices') || /^BANTER\..*\.say\.\d+\.1$/.test(at) || /^PLACES\d*\..*items\.\d+\.text$/.test(at))) bad.push(`${file} ${at}`); }
       else if (v && typeof v === 'object' && !seen.has(v)) { seen.add(v); for (const k in v) walk(v[k], at + '.' + k); }
     };
     for (const [k, v] of Object.entries(await import(new URL(file, dir)))) walk(v, k);
@@ -128,4 +129,31 @@ test('the shelf has a place for every odd item, and the Conduct Report always ha
   for (const extra of [{}, { returned: 14 }, { charged: 6 }, { lies: 5 }, { crates: 50 }, { teas: 60 }, { losses: 9 }, { crates: 0, returned: 0, people: 0 }, { returned: 8 }, { charged: 2 }, { crates: 15 }]) got.add(verdict({ ...base, ...extra }).id);
   assert.equal(got.size, VERDICTS.length);
   for (let n = 0; n <= 120; n++) for (const [what, v, says] of lines({ ...base, crates: n, returned: Math.min(n, 14), charged: Math.min(n, 14), lies: Math.min(n, 14), people: Math.min(n, 26), teas: n, losses: n, heat: n })) assert.ok(what && String(v) && says, what);
+});
+
+test('whoever is with you has something to say about every stranger, once, and takes turns', () => {
+  const bad = [], since = { capella: 1, algol: 1, mirfak: 3, eta: 5, antares: 6, gomeisa: 6 }, chapter = {};
+  for (const [area, p] of Object.entries(PLACES_S)) for (const n of p.npcs || []) chapter[n.dlg] = AREAS[area].chapter || 1;
+  assert.deepEqual(Object.keys(BANTER).sort(), Object.keys(chapter).sort());
+  const things = Object.keys(ITEMS_S).map(k => k.slice(4)), texts = new Set();
+  for (const [id, list] of Object.entries(BANTER)) {
+    list.forEach((r, i) => {
+      const who = speaks(r); if (!who.length) bad.push(`${id} ${i}: nobody says it`);
+      for (const w of who) if (chapter[id] < since[w]) bad.push(`${id} ${i}: ${w} hasn't turned up yet`);
+      for (const [s, t] of r.say) { if (s !== 'n' && !SPEAKERS[s]) bad.push(`${id} ${i}: who is ${s}?`); if (!t || (t.match(/~/g) || []).length > 1 || /~\s|[\u2013\u2014]/.test(t)) bad.push(`${id} ${i}: ${t}`); if (t.length > 40 && texts.has(t)) bad.push(`twice: ${t}`); texts.add(t); }
+      for (const f of (r.if || '').match(/flag:(\w+)/g) || []) if (!JSON.stringify(DLG_S).includes(`"${f.slice(5)}"`)) bad.push(`${id} ${i}: nothing sets ${f}`);
+    });
+    // everything gets said in the end, in each way it can go, and nothing twice
+    const k = things.find(t => list.some(r => (r.if || '').includes('flag:ret_' + t))), heard = new Set(), party = ['sirius', ...Object.keys(since)];
+    for (const how of k ? [['lied'], ['ret', 'done'], ['fee', 'done'], []] : [Object.keys(DLG_S)]) for (const extra of [{}, ...[...JSON.stringify(list).matchAll(/flag:(st_\w+)/g)].map(m => ({ [m[1]]: true }))]) {
+      const flags = { ...Object.fromEntries(k ? how.map(h => [`${h}_${k}`, true]) : []), ...extra }, said = new Set(), last = {}; let turn = 0, x, first;
+      const cond = str => str.split('&').every(p => p.split('|').some(t => { t = t.trim(); const no = t[0] === '!'; return !!flags[t.slice(no ? 6 : 5)] !== no; }));
+      while ((x = remark(id, { party, cond, said: k => said.has(k), last }))) { assert.ok(!said.has(x.key)); first ||= x; said.add(x.key); heard.add(x.key); for (const w of x.who) last[w] = ++turn; }
+      if (how.includes('done') || how[0] === 'lied') assert.ok(first?.r.hot, `${id}: nobody minds what you did (${how})`);
+      assert.ok(remark(id, { party: ['sirius', 'capella', 'algol'], cond, said: () => false }), `${id}: Capella and Algol say nothing (${how} ${Object.keys(extra)})`);
+      assert.equal(remark(id, { party: ['sirius'], cond, said: () => false }), null);
+    }
+    if (heard.size !== list.length) bad.push(`${id}: ${list.length - heard.size} never said`);
+  }
+  none(bad);
 });

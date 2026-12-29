@@ -32,9 +32,9 @@ test('you are eased round a post, and a wall is still a wall', async () => {
 });
 
 test('a tap walks you there, a tap on somebody starts the conversation, and the stick takes over', async () => {
-  const tap = (x, y, ms = 40) => page.evaluate(async ([x, y, ms]) => { const el = document.elementFromPoint(x, y), t = new Touch({ identifier: 9, target: el, clientX: x, clientY: y }), go = (n, l) => el.dispatchEvent(new TouchEvent(n, { bubbles: true, cancelable: true, changedTouches: [t], touches: l })); go('touchstart', [t]); await new Promise(r => setTimeout(r, ms)); go('touchend', []); }, [x, y, ms]);
+  const tap = (x, y, ms = 40, stall = 0) => page.evaluate(async ([x, y, ms, stall]) => { const el = document.elementFromPoint(x, y), t = new Touch({ identifier: 9, target: el, clientX: x, clientY: y }), t0 = performance.now(), go = (n, l, at) => { const e = new TouchEvent(n, { bubbles: true, cancelable: true, changedTouches: [t], touches: l }); Object.defineProperty(e, 'timeStamp', { value: at }); el.dispatchEvent(e); }; go('touchstart', [t], t0); await new Promise(r => setTimeout(r, stall || ms)); go('touchend', [], t0 + ms); }, [x, y, ms, stall]); // stall: the game hitches, and hears about the finger late
   const trip = () => page.evaluate(() => { const t = window.__G.dbg.trip(); return t && { x: t.mx, z: t.mz }; });
-  await enter('still_city'); await page.waitForTimeout(500); await tap(120, 190); await page.waitForTimeout(150); const goal = await trip(); assert.ok(goal, 'the tap went nowhere');
+  await enter('still_city'); await page.waitForTimeout(500); await tap(120, 190, 40, 450); await page.waitForTimeout(150); const goal = await trip(); assert.ok(goal, 'the tap went nowhere');
   await page.waitForFunction(() => !window.__G.dbg.trip(), null, { timeout: 9000 }); const p = await at(); assert.ok(Math.hypot(p.x - goal.x, p.z - goal.z) < 0.6, 'stopped short');
   await tap(120, 190); await page.waitForTimeout(150); assert.ok(await trip()); await push(0, 40, 200); assert.equal(await trip(), null, 'the stick should win');
   await tap(120, 190, 500); await page.waitForTimeout(150); assert.equal(await trip(), null, 'resting a finger is not a tap');

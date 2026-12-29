@@ -198,7 +198,7 @@ function clearTemps() { for (const t of G.temps) t.dispose(); G.temps = []; }
 async function play(sceneId) {
   G.busy = true; UI.prompt(null); UI.hush();
   const speakers = new Set();
-  const q = await runScene(sceneId, { onLine: s => { const n = G.npcs.find(n => n.def.dlg === sceneId || n.def.model === s); if (n) n.actor.talking = 3; } });
+  const q = await runScene(sceneId, { onLine: s => { const n = G.npcs.find(n => n.def.dlg === sceneId || n.def.model === s), a = n?.actor || G.party[s]; if (a) a.talking = 3; } });
   clearTemps(); syncParty(); refreshNpcs();
   G.busy = false;
   await runQueue(q);
