@@ -797,7 +797,7 @@ export function chronoTarget(p, range = 11) {
 }
 function doChrono(p, mode) {
   const near = chronoTarget(p);
-  if (near?.type === 'bell') { if (p.ap < 2) return fail(p, 'Ringing a bell needs 2 AP'); if (mode !== 'rewind') return fail(p, 'Rewind the bell (R) to the moment it last rang.'); if (!applyChrono(near, 'rewind', true)) return fail(p, 'The crack is still re-forming. Give it a moment.'); p.ap -= 2; p.lock = 0.35; p.state = 'cast'; return true; }
+  if (near?.type === 'bell') { if (p.ap < 2) return fail(p, 'Ringing a bell needs 2 AP'); if (mode !== 'rewind') return fail(p, 'Rewind the bell to the moment it last rang.'); if (!applyChrono(near, 'rewind', true)) return fail(p, 'The crack is still re-forming. Give it a moment.'); p.ap -= 2; p.lock = 0.35; p.state = 'cast'; return true; }
   if (C.charges <= 0) return fail(p, 'No Chronometer charges left');
   if (p.ap < 2) return fail(p, 'Chronometer needs 2 AP');
   const o = chronoTarget(p); if (!o) return fail(p, 'Nothing in reach to rewind or age');

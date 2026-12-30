@@ -130,7 +130,7 @@ export const AREAS = {
   depot: {
     name: 'Deneb Terminal: Freight Depot', music: 'depot', fog: { color: 0x0e1218, density: 0.0075 }, ambient: 1.35, key: 0.7, keyColor: 0xc8ccd8, wet: 0.8, dress: false,
     hole: [0.3, 0.7, -0.5],
-    spawns: { fromConcourse: { x: -31, z: 0, rot: Math.PI / 2 }, bench: { x: 28, z: 6, rot: Math.PI }, start: { x: -31, z: 0, rot: Math.PI / 2 } },
+    spawns: { fromConcourse: { x: -31, z: 0, rot: Math.PI / 2 }, bench: { x: 28, z: 4.6, rot: Math.PI }, start: { x: -31, z: 0, rot: Math.PI / 2 } },
     props: [
       // layers: platform island (0), trackbed lanes (-1.0), gantry (4.5)
       { t: 'floor', x: 0, z: 0, w: 70, d: 28, mat: 'cobble', tile: 4, wet: true },

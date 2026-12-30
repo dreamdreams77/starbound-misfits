@@ -69,7 +69,7 @@ export const UI = {
   show(id, on = true) { $(id).classList.toggle('hidden', !on); },
   toast(msg, cls = '') {
     const d = document.createElement('div'); d.className = 'toast ' + cls; d.textContent = msg; $('toasts').prepend(d);
-    while ($('toasts').children.length > 4) $('toasts').lastChild.remove();
+    while ($('toasts').children.length > (innerWidth < 640 ? 3 : 4)) $('toasts').lastChild.remove();
     setTimeout(() => { d.remove(); this.stack(); }, Math.max(4200, 1800 + msg.length * 55)); this.stack();
   },
   flash(a = 0.5) { const f = $('fx-flash'); f.style.transition = 'none'; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = 'opacity .35s'; f.style.opacity = 0; }); },
@@ -233,6 +233,13 @@ export const UI = {
   prompt(text, key = 'E') {
     const p = $('prompt'); if (!text) { p.classList.add('hidden'); return; }
     p.innerHTML = `<kbd>${I.touch ? 'Use' : key}</kbd>${esc(text)}`; p.classList.remove('hidden');
+  },
+
+  // the Chronometer, out of a fight: a phone has no R and no F
+  chrono(o) {
+    const el = $('chrono'), k = o ? o.id + o.label + I.touch : ''; if (el.dataset.k === k) return; el.dataset.k = k; el.classList.toggle('hidden', !o); if (!o) return;
+    el.innerHTML = `<b>${esc(o.label)}</b>` + [['rewind', 'Rewind', 'R'], ['age', 'Fast-forward', 'F']].map(([a, n, key]) => `<button data-c="${a}"><span class="g">${icon(a)}</span>${n}${I.touch ? '' : ` <kbd>${key}</kbd>`}</button>`).join('');
+    for (const b of el.querySelectorAll('button')) b.onclick = () => { I.fire(b.dataset.c); b.blur(); };
   },
 
   // ---------------- dialogue box ----------------
@@ -428,7 +435,7 @@ export const UI = {
     $('m-title').onclick = () => { this.closeMenu(); bus.emit('quit'); };
   },
   tab_help() {
-    $('menu-body').innerHTML = `<div class="cols"><div class="card"><h4>Exploring</h4><div class="kv"><span>Move</span><span>Tap or click where you want to go, or WASD / left stick. Tap a person or a thing to walk over and use it</span><span>Run</span><span>Keep walking, or hold Shift to start at a run. On a stick, push further to go faster</span><span>Jump</span><span>Space</span><span>Camera</span><span>Left and right arrows, drag the mouse, two fingers sideways on a trackpad, or right stick. Scroll to zoom</span><span>Use / talk</span><span>E</span><span>Chronometer</span><span>R rewinds, F fast-forwards the nearest marked object</span><span>Wireless</span><span>V</span><span>Menu</span><span>Esc or M</span></div></div>
+    $('menu-body').innerHTML = `<div class="cols"><div class="card"><h4>Exploring</h4><div class="kv"><span>Move</span><span>Tap or click where you want to go, or WASD / left stick. Tap a person or a thing to walk over and use it</span><span>Run</span><span>Keep walking, or hold Shift to start at a run. On a stick, push further to go faster</span><span>Jump</span><span>Space</span><span>Camera</span><span>Left and right arrows, drag the mouse, two fingers sideways on a trackpad, or right stick. Scroll to zoom</span><span>Use / talk</span><span>E</span><span>Chronometer</span><span>Rewind (R) or fast-forward (F) what you are standing by. The buttons appear when there is something it works on</span><span>Wireless</span><span>V</span><span>Menu</span><span>Esc or M</span></div></div>
     <div class="card"><h4>Fighting</h4><div class="kv"><span>Attack</span><span>J or click (1 AP). Press again on the ring for a Perfect.</span><span>Heavy</span><span>K (2 AP). Leaves a Time-Echo.</span><span>Arts</span><span>1 and 2. Next to a partner's Echo they become a Double Exposure.</span><span>Stellar Burst</span><span>3 (3 AP)</span><span>Parry</span><span>L or right mouse as the red ring closes</span><span>Dodge</span><span>Space (1 AP)</span><span>Focus</span><span>Hold Q to slow time</span><span>Contradiction</span><span>C</span><span>Item</span><span>4</span><span>Switch character</span><span>Tab</span></div></div></div>`;
   },
 

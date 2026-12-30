@@ -323,7 +323,7 @@ export const DLG4 = {
     { s: 'sirius', t: 'Look at the Issuing Office. The Act\'s pinned up and it isn\'t burnt yet.' },
     { s: 'capella', t: 'And in three hundred years the refractor\'s pointing nowhere and the office is dark. If that lens was aimed at the window tonight, would the light still be travelling when we get back?' },
     { s: 'algol', t: 'Light doesn\'t care when it arrives. It\'s the most patient thing in the universe. Point the lens at the window and age it where it stands, and it\'ll be shining in there for three centuries.' },
-    { fx: [['quest', 'main4', 1], ['obj', 'In the past: age the great refractor (F) so it seizes pointing at the Issuing Office. And find out who signed for tonight\'s works.']] },
+    { fx: [['quest', 'main4', 1], ['obj', 'In the past: fast-forward the great refractor so it seizes pointing at the Issuing Office. And find out who signed for tonight\'s works.']] },
   ],
   mp_eta: [
     { s: 'eta_y', t: 'Who are you? No, don\'t tell me. Don\'t tell anyone anything tonight. Things are about to get very loud.' },

@@ -83,7 +83,7 @@ export const ENEMIES7 = {
   keeper: {
     name: 'The Lighthouse Keeper', model: 'keeper', hp: 3000, atk: 26, def: 12, speed: 2.5, radius: 0.9, xp: 600, scrip: 0, boss: true, reverse: true, startHp: 0.55, tune: { hp: 1.3, dmg: 0.88 },
     weak: ['ember', 'kinetic'], resist: ['frost'],
-    rule: { name: 'The Light Turns Back', desc: 'Everything he does has already happened: the hit lands first, then the wind-up plays backwards. Guard or dodge as the ring closes and the hit un-happens. While the lighthouse burns he un-dies a little every second. Age the lamp (F) near the lighthouse to put it out for fifteen seconds.' },
+    rule: { name: 'The Light Turns Back', desc: 'Everything he does has already happened: the hit lands first, then the wind-up plays backwards. Guard or dodge as the ring closes and the hit un-happens. While the lighthouse burns he un-dies a little every second. Fast-forward the lamp near the lighthouse to put it out for fifteen seconds.' },
     actions: [
       { id: 'sweep', name: 'Sweep of the Beam', kind: 'cone', windup: 1.6, range: 4, angle: 1.8, dmg: 1.0, weight: 3 },
       { id: 'goodbye', name: 'Goodbye', kind: 'line', windup: 1.8, range: 10, width: 1.4, dmg: 1.2, stagger: 20, weight: 2 },

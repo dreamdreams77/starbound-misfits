@@ -97,7 +97,7 @@ export const ENEMIES9 = {
   achernar: {
     name: 'First Clerk Achernar', model: 'achernar', hp: 3200, atk: 27, def: 13, speed: 2.3, radius: 0.9, xp: 800, scrip: 250, boss: true, tune: { hp: 0.6, dmg: 1.35 },
     weak: ['shock', 'ember'], resist: ['frost'],
-    rule: { name: 'One Afternoon', desc: 'In his court the afternoon has not moved for nine billion years: he takes 65% less damage. Age one of the four hourglasses (F) and its sand runs for twelve seconds. While it runs, time moves, he takes full damage and he staggers. The afternoon gives back a Chronometer charge every eighteen seconds.', dr: 0.65, hourglass: true },
+    rule: { name: 'One Afternoon', desc: 'In his court the afternoon has not moved for nine billion years: he takes 65% less damage. Fast-forward one of the four hourglasses and its sand runs for twelve seconds. While it runs, time moves, he takes full damage and he staggers. The afternoon gives back a Chronometer charge every eighteen seconds.', dr: 0.65, hourglass: true },
     actions: [
       { id: 'stamp', name: 'Approved', kind: 'circle', at: 'target', windup: 1.7, radius: 2.6, dmg: 1.3, stagger: 25, weight: 3 },
       { id: 'ruler', name: 'Ruled Line', kind: 'line', windup: 1.4, range: 13, width: 1.3, dmg: 1.1, weight: 3, stagger: 16 },

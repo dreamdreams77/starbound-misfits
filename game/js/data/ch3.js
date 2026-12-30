@@ -331,7 +331,7 @@ export const DLG3 = {
     { s: 'capella', t: 'Diversion valves. There\'s a siding. If we route the line, the bucket goes round the furnace instead of in.' },
     { s: 'sirius', t: 'And then?' },
     { s: 'capella', t: 'And then it\'s a star in a bucket on a siding, and we work out the rest. I never said I had a plan. I said I had valves.' },
-    { fx: [['obj', 'Read the pressure board, set the three valves with the Chronometer (R shuts, F rusts open), then pull the diversion lever.']] },
+    { fx: [['obj', 'Read the pressure board, set the three valves with the Chronometer (rewind shuts, fast-forward rusts open), then pull the diversion lever.']] },
   ],
   k_divert_ok: [
     { s: 'n', t: 'The lever drops. The line shudders. The bucket marked ALCYONE swings off the main line at the last junction and runs down the siding, away from the fire, humming.' },

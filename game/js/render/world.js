@@ -52,7 +52,8 @@ export class World {
       for (const c of this.circles) {
         if (hi < c.y0 || lo > c.y1) continue;
         const dx = x - c.x, dz = z - c.z, d2 = dx * dx + dz * dz, rr = r + c.r;
-        if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2); x += dx / d * (rr - d); z += dz / d * (rr - d); }
+        if (d2 >= rr * rr) continue; if (d2 < 1e-6) { x += rr; continue; } // dead centre is not a way through
+        const d = Math.sqrt(d2); x += dx / d * (rr - d); z += dz / d * (rr - d);
       }
       for (const s of this.sectors) if (!s.revealed) {
         if (x > s.minX - r && x < s.maxX + r && z > s.minZ - r && z < s.maxZ + r) {

@@ -5,7 +5,8 @@ export const AREAS2 = {
   penumbra_market: {
     name: 'Penumbra: the Market on Chains', chapter: 2, district: 'Penumbra', music: 'penumbra', fog: { color: 0x141220, density: 0.016 }, ambient: 0.5, key: 0.18, keyColor: 0x9a8ad8,
     sky: { top: 0x2a2048, bottom: 0x0a0808 }, hole: [0.3, 0.7, -0.5],
-    spawns: { start: { x: -4, z: 20.5, rot: Math.PI }, bench: { x: -10.5, z: 11.4, rot: Math.PI }, fromHospice: { x: 24, z: -18, rot: -Math.PI / 2, y: -4 }, fromClearing: { x: -17, z: -17, rot: Math.PI / 2, y: 4 } },
+    spawns: { start: { x: -4, z: 6.6, rot: Math.PI }, bench: { x: -10.5, z: 11.4, rot: Math.PI }, fromHospice: { x: 24, z: -18, rot: -Math.PI / 2, y: -4 }, fromClearing: { x: -17, z: -17, rot: Math.PI / 2, y: 4 } },
+    onLoad({ G }) { for (const [x, w] of [[5.5, 20], [23.7, 10.4]]) G.world.wallAbs(x, -9.9, w, 4, -6, -0.4); }, // the ground under the square: without it the camera backs into the cellars
     props: [
       { t: 'crate', x: 23.5, z: 13.5, s: 1.1 },
       { t: 'eclipse', dir: [-0.25, 0.5, -1], r: 28, i: 0.8 },
@@ -93,7 +94,7 @@ export const AREAS2 = {
   penumbra_hospice: {
     name: 'Penumbra: the Hospice of Last Light', chapter: 2, hush: true, district: 'Penumbra', music: 'hospice', dress: false, fog: { color: 0x262734, density: 0.014 }, ambient: 1.35, key: 0.15, stars: false, hole: null,
     onLoad({ G, S }) { G.world.flag = f => S.flag(f); G.world.leaderAt = () => G.leader?.pos; }, // the gates, the glass and the jars all wait on the Engine
-    spawns: { start: { x: 0, z: 22.6, rot: Math.PI }, fromMarket: { x: 0, z: 22.6, rot: Math.PI }, chapel: { x: 0, z: 1.6, rot: Math.PI }, bench: { x: 10.4, z: 23.4, rot: Math.PI } },
+    spawns: { start: { x: 0, z: 20.9, rot: Math.PI }, fromMarket: { x: 0, z: 20.9, rot: Math.PI }, chapel: { x: 0, z: 1.6, rot: Math.PI }, bench: { x: 10.4, z: 23.4, rot: Math.PI } },
     props: [
       { t: 'crate', x: 12.5, z: 10.5, s: 1.1 }, { t: 'crate', x: -3, z: 25.5, s: 0.95 },
       { t: 'floor', x: 0, z: 4, w: 29, d: 47, mat: 'concrete', tile: 4 },
@@ -138,7 +139,7 @@ export const PLACES2 = {
       { id: 'vela', model: 'vela', x: 14.4, z: 6, rot: -Math.PI / 2, dlg: 'p_vela', label: 'Vela (maps)' },
       { id: 'wezen', model: 'acolyte', x: -8, z: 2, rot: Math.PI / 2, dlg: 'p_wezen', label: 'Brother Wezen (Choir)', route: [[-8, 4, 6], [-8, -1, 6]] },
       { id: 'tonic', model: 'gacrux', x: 16.4, z: -4, rot: -Math.PI / 2, dlg: 'p_tonic', label: 'Tonic seller Mrs Ankaa', shopStall: true },
-      { id: 'mira_pn', model: 'mira', x: 12.5, z: 7.5, rot: -Math.PI / 2, label: 'Mira', sit: true, flicker: true, dlg: 'p_mira', if: 'flag:mira_safe' },
+      { id: 'mira_pn', model: 'mira', x: 12.4, z: 9.6, rot: -Math.PI / 2, label: 'Mira', sit: true, flicker: true, dlg: 'p_mira', if: 'flag:mira_safe' },
       { id: 'fom_pn', model: 'fomalhaut', x: -22, z: 21, rot: 0, dlg: 'p_fom', label: 'Fomalhaut' },
       { id: 'h1', model: 'commuter', x: -11.6, z: -2.4, rot: 0, dlg: 'p_hawker1', label: 'Hawker' },
       { id: 'h2', model: 'commuter2', x: 3.6, z: 6.2, rot: 0, dlg: 'p_hawker2', label: 'Customer' },
@@ -158,7 +159,7 @@ export const PLACES2 = {
       { id: 'freight', x: -14, z: 23, r: 2.6, label: 'Board the night freight to Kiln', action: 'toKiln', if: 'flag:clearing_done' },
     ],
     exits: [
-      { x: 27.5, z: -18, w: 1.5, d: 6, to: 'penumbra_hospice', spawn: 'fromMarket', label: 'Choir hospice', if: 'flag:sector_penumbra_market_lift', locked: 'The bucket lift is dark.' },
+      { x: 27.5, z: -18, y: -4, w: 1.5, d: 6, to: 'penumbra_hospice', spawn: 'fromMarket', label: 'Choir hospice', if: 'flag:sector_penumbra_market_lift', locked: 'The bucket lift is dark.' },
     ],
     triggers: [
       { id: 'p_arrive_t', x: -18, z: 21, r: 30, once: true, if: '!flag:p_arrived', scene: 'p_arrive', fx: [['flag', 'p_arrived']] },
@@ -236,7 +237,7 @@ export const ENEMIES2 = {
   quiet_engine: {
     name: 'The Quiet Engine', model: 'quietEngine', hp: 1700, atk: 20, def: 9, speed: 0, radius: 2.6, xp: 320, scrip: 120, boss: true, tune: { hp: 0.62, dmg: 0.68 }, big: true, hushR: 7.5,
     weak: ['kinetic', 'ember'], resist: ['frost'],
-    rule: { name: 'The Hush', desc: 'Inside the hush nobody can remember an art or a Stellar Burst, and the Engine takes 70% less damage. Rewind a cracked bell (R) to the moment it rang: the hush breaks for eight seconds.', dr: .7 },
+    rule: { name: 'The Hush', desc: 'Inside the hush nobody can remember an art or a Stellar Burst, and the Engine takes 70% less damage. Rewind a cracked bell to the moment it rang: the hush breaks for eight seconds.', dr: .7 },
     actions: [
       { id: 'unremember', name: 'Unremembering', kind: 'shot', windup: 1.6, range: 18, dmg: 0.8, speed: 9, homing: 1.1, count: 3, weight: 3, parryReflect: true, status: 'forgotten' },
       { id: 'lullaby', name: 'Lullaby', kind: 'circle', at: 'target', windup: 2.0, radius: 3.2, dmg: 1.3, stagger: 25, weight: 3 },
@@ -301,7 +302,7 @@ export const DLG2 = {
     { s: 'algol', t: 'The return in the briefcase has a remittance stamp. CLEARING HOUSE, PENUMBRA. Whoever bought Thuban\'s light paid for it here.' },
     { s: 'sirius', t: 'Follow the money. ~It\'ll be the only thing down here that\'s still got its memory.' },
     { if: 'flag:mira_safe', s: 'mira', t: 'There\'s a lady selling maps. I\'m going to look at the maps.' },
-    { fx: [['quest', 'main2', 0], ['obj', 'Find a way into the Clearing House. Ask around the market: Vela the map-seller hears everything.']] },
+    { fx: [['quest', 'main2', 0], ['obj', 'Find Vela the map-seller. She\'ll know a way into the Clearing House.']] },
   ],
   p_fom: [
     { s: 'fomalhaut', t: 'Freight leaves for Kiln when you\'re done. Or when the coal runs out. Or when I get bored. Two of those are close.' },
@@ -324,7 +325,7 @@ export const DLG2 = {
     { if: '!flag:met_vela', s: 'sirius', t: 'We need the Clearing House.' },
     { if: '!flag:met_vela', s: 'vela', t: 'Everyone needs the Clearing House. It only opens for remittances. The Choir sends theirs down the bucket lift every night, from the hospice under the Under-Deck. Their key goes with it.' },
     { if: '!flag:met_vela', s: 'vela', t: 'And if you\'re going down there, three of my pages blew off the stall in the last gale. One on the gallery, one in the bucket grease, one under the tonic stall. Bring them back and I\'ll make it worth your while. I mean that in the ordinary way.', fx: [['quest', 'vela', 0]] },
-    { if: '!flag:met_vela & !flag:hosp_seen & !flag:engine_done', fx: [['obj', 'Get to the Choir hospice: the bucket lift is on the Under-Deck. Vela wants three map pages back.']] },
+    { if: '!flag:met_vela & !flag:hosp_seen & !flag:engine_done', fx: [['obj', 'Get the dead bucket lift working, down on the Under-Deck. It goes to the Choir hospice.']] },
     { if: '!flag:met_vela', fx: [['flag', 'met_vela']], end: true },
     { if: 'flag:met_vela & item:map_scrap & !flag:vela_done', s: 'sirius', t: 'Your pages.' },
     { if: 'flag:met_vela & item:map_scrap & !flag:vela_done', s: 'vela', t: 'Let me count. I\'m not good at counting things that are there.' },

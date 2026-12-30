@@ -497,3 +497,16 @@ body.no-heat #heat,body.alone .tb[data-act=switch],.ab.hidden{display:none!impor
 #caption{padding:0 18px;box-sizing:border-box}
 #lesson{z-index:3}
 body.touch .ab .n{max-width:100%;overflow-wrap:anywhere}
+
+/* the Chronometer, out of a fight */
+#chrono{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:300px;pointer-events:auto}
+#chrono b{flex:1 0 100%;text-align:center;font:600 14px/1.2 var(--ui);color:#f1dcaa;text-shadow:0 1px 2px #000,0 0 8px #000}
+#chrono button{min-height:46px;min-width:0;padding:6px 12px;display:flex;align-items:center;gap:7px;font:600 14px var(--ui);letter-spacing:.02em;text-transform:none;color:#c9fbff;background:radial-gradient(ellipse at 50% 25%,#14454c,#08181b 78%);border:1px solid #4e9aa0;border-radius:4px}
+#chrono .g{font-size:20px;line-height:1;color:#a8f8ff}
+#chrono kbd{font:600 12px var(--ui);border:1px solid #4e9aa0;border-radius:3px;padding:0 5px}
+body:has(#prompt:not(.hidden)) #chrono{bottom:210px}
+body.touch #chrono{left:auto;right:8px;transform:none;max-width:none;bottom:84px}
+body.touch #chrono b{text-align:right}body.touch #chrono button{padding:6px 8px;gap:5px;font-size:13px}
+@media (max-width:640px){body.touch #chrono{width:232px;gap:5px;justify-content:flex-end}}
+body.touch:has(#prompt:not(.hidden)) #chrono{bottom:146px}
+body.in-combat #chrono,body:has(#dialogue:not(.hidden)) #chrono,body:has(#menu:not(.hidden)) #chrono{display:none!important}

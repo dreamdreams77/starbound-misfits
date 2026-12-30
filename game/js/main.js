@@ -97,6 +97,7 @@ async function boot() {
   bus.on('radio', i => tuneRadio(i));
   bus.on('state', d => { if (d.t === 'party' && G.leader && G.world) syncParty(); });
   bus.on('chronoUsed', ({ o, mode }) => {
+    if (o.id === 'lamp_lift' && mode === 'rewind' && !S.flag('lift_lit')) return ACTIONS.liftLamp();
     if (o.type === 'deskclock' && mode === 'age' && !S.flag('st_pass')) {
       const order = ['dc_r', 'dc_c', 'dc_s'], i = order.indexOf(o.id), done = order.filter(k => S.flag('st_' + k.slice(3)));
       if (i === done.length) { S.setFlag('st_' + o.id.slice(3), true, 'clerk'); UI.toast(['The Clerk of Receipts writes one line and slides a receipt along the desk.', 'The Clerk of Countersignatures signs, blots, and passes it on.', 'The Clerk of Stamps brings her stamp down with nine billion years behind it.'][i], 'cyan'); if (i === 2) play('st_pass'); }
@@ -411,8 +412,9 @@ function loop(now) {
 
 // a small brass pointer for people who have only just died: over the place if you can see it, at the edge of the screen if you can't
 function showWay() {
-  const el = $('way'), L = G.leader, to = S.options.way && G.mode === 'explore' && !G.busy && !G.paused && !G.simulating && heading(G.areaId, PLACES, cond), d = to ? dist(L.pos.x, L.pos.z, to.x, to.z) : 0;
-  el.classList.toggle('hidden', !to || d < 5); if (!to || d < 5) return;
+  for (const p of G.partyActors()) p.root.visible = p === G.leader || G.mode !== 'explore' || E.camera.position.distanceToSquared(p.pos) > 7; // nobody stands in front of the camera
+  const el = $('way'), L = G.leader, to = S.options.way && G.mode === 'explore' && !G.busy && !G.paused && !G.simulating && heading(G.areaId, PLACES, cond, L.pos, AREAS[G.areaId].props), d = to ? dist(L.pos.x, L.pos.z, to.x, to.z) : 0;
+  const crowded = (UI.low || 0) > innerHeight * 0.6 - 30, off0 = !to || d < 5 || crowded; el.classList.toggle('hidden', off0); if (off0) return;
   const p = toScreen(to.x, (to.y || 0) + 2.6, to.z), W = innerWidth, H = innerHeight, x0 = 46, x1 = W - 46, y1 = H - (I.touch ? Math.min(H * 0.4, 260) : 130), y0 = Math.min(Math.max(Math.min(H * 0.34, 210), (UI.low || 0) + 14), y1 - 40), cx = W / 2, cy = (y0 + y1) / 2;
   let dx = p.x - cx, dy = p.y - cy; if (!p.vis) { dx = -dx; dy = Math.abs(dy) + H; } // behind you
   const k = Math.max(1, Math.abs(dx) / (cx - x0), dy > 0 ? dy / (y1 - cy) : -dy / (cy - y0)), off = k > 1.02 || !p.vis;
@@ -569,9 +571,9 @@ function nearby() {
 }
 function interactions() {
   const t = nearby(); curTarget = t;
-  let chrono = null;
-  if (!t) { for (const o of G.world.objects.values()) { const d = dist(G.leader.pos.x, G.leader.pos.z, o.x, o.z); if (d < 4.5 && (!chrono || d < chrono.d)) chrono = { o, d }; } }
-  if (t) UI.prompt(t.label); else if (chrono) UI.prompt(`${chrono.o.label}: R rewind · F fast-forward`, 'R/F'); else UI.prompt(null);
+  let chrono = null; // with somebody or something to use beside you, only what you are right on top of, and never the furniture
+  for (const o of G.world.objects.values()) { const d = dist(G.leader.pos.x, G.leader.pos.z, o.x, o.z); if (d < (t ? 3 : 4.5) && Math.abs((o.y || 0) - G.leader.pos.y) < 2.5 && !(t && (['crate', 'pipe'].includes(o.type) || t.it && dist(t.it.x, t.it.z, o.x, o.z) < 1)) && (!chrono || d < chrono.d)) chrono = { o, d }; }
+  UI.prompt(t?.label); UI.chrono(chrono?.o);
   if (chrono && (I.pressed('rewind') || I.pressed('age'))) {
     const mode = I.pressed('rewind') ? 'rewind' : 'age';
     if (CB.applyChrono(chrono.o, mode, false)) { S.era(G.areaId, 'o:' + chrono.o.id, chrono.o.state, 'chrono'); bus.emit('chronoUsed', { o: chrono.o, mode, area: G.areaId }); UI.flash(0.2); if (chrono.o.id === 'lamp_under' && mode === 'rewind') lightUnder(); }
@@ -762,7 +764,7 @@ const ACTIONS = {
     G.busy = false;
   },
   async bench() { await openBench(); },
-  async liftLamp() { const o = G.world.objects.get('lamp_lift'); if (o && o.state === 'aged') { CB.applyChrono(o, 'rewind', false); S.era(G.areaId, 'o:lamp_lift', 'now'); } S.setFlag('lift_lit', true, 'lamp'); S.setFlag('sector_penumbra_market_lift', true, 'lamp'); G.world.revealSector('lift'); UI.toast('The lamp burns as it did the night it was hung. The bucket lift wakes up and the far end of the Under-Deck is no longer Unverified.', 'cyan'); },
+  async liftLamp() { const o = G.world.objects.get('lamp_lift'); if (o && o.state === 'aged') { CB.applyChrono(o, 'rewind', false); S.era(G.areaId, 'o:lamp_lift', 'now'); } S.setFlag('lift_lit', true, 'lamp'); S.setFlag('sector_penumbra_market_lift', true, 'lamp'); G.world.revealSector('lift'); if (S.flag('met_vela') && !S.flag('hosp_seen')) { S.meta.objective = 'Ride the bucket lift to the Choir hospice.'; UI.objective(S.meta.objective); } UI.toast('The lamp burns as it did the night it was hung. The bucket lift wakes up and the far end of the Under-Deck is no longer Unverified.', 'cyan'); },
   async clearingDoor() {
     if (S.flag('engine_done') || S.item('clearing_key')) { await travel('clearing_house', 'fromMarket'); return; }
     return say([['', 'A brass door with a slot marked REMITTANCES. A notice: "This House opens for remittances only. Remittances arrive by bucket lift from the Hospice of Last Light."']]);
