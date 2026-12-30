@@ -161,6 +161,7 @@ body.touch #gearline{display:none}
 .ev b{font-family:var(--ui);font-size:16px;display:block}
 .ev:hover,.ev:focus-visible{border-color:#b8860b;outline:none}
 .ev.used{opacity:.45}
+#clue-res:not(:empty){position:sticky;bottom:0;margin:8px 0 0;padding:8px 10px;background:#14110c;border-top:1px solid #b8860b}
 
 /* die */
 #die{background:#000c;flex-direction:column}
@@ -510,3 +511,16 @@ body.touch #chrono b{text-align:right}body.touch #chrono button{padding:6px 8px;
 @media (max-width:640px){body.touch #chrono{width:232px;gap:5px;justify-content:flex-end}}
 body.touch:has(#prompt:not(.hidden)) #chrono{bottom:146px}
 body.in-combat #chrono,body:has(#dialogue:not(.hidden)) #chrono,body:has(#menu:not(.hidden)) #chrono{display:none!important}
+
+/* ---------- a phone held sideways: party, turn order and enemy along the top; stick, abilities and buttons along the bottom, none on top of another ---------- */
+@media (max-height:480px) and (orientation:landscape){
+  body.touch.in-combat #aside{top:118px}
+  body.touch.in-combat #ribbon{left:242px;right:62px;width:auto;transform:none;top:6px}
+  body.touch.in-combat #actionbar{left:168px;right:202px;transform:none;width:auto;gap:2px;padding:0;border-width:5px;border-image-width:8px}
+  body.touch.in-combat #actionbar .ab{flex:1 1 0;width:0;min-width:0;min-height:54px;padding:1px 0;overflow:hidden}
+  body.touch.in-combat .ab .g{font-size:18px}body.touch.in-combat .ab .n{font-size:8px;letter-spacing:0;line-height:1}body.touch.in-combat .ab .c{font-size:8.5px;line-height:1}
+  body.touch #target{top:66px;width:190px;line-height:1.15}body.touch #target .tface{width:34px;height:36px;margin:0 0 0 6px}body.touch #target b{font-size:13px}
+  body.touch #target:not(.open) .rw:nth-of-type(n+5){display:none}
+  #dialogue{max-height:calc(100vh - 14px);max-height:calc(100dvh - 14px);overflow-y:auto;box-sizing:border-box}
+  #dlg-choices:has(button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}
+}

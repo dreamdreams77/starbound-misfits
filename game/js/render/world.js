@@ -256,8 +256,8 @@ export const PROPS = {
     const r = { minX: p.x - p.w / 2, maxX: p.x + p.w / 2, minZ: p.z - p.d / 2, maxZ: p.z + p.d / 2, h0: p.h0, h1: p.h1, axis: p.axis || 'z' };
     w.ramps.push(r);
     // solid underneath: you go up a stair, not into the side of it
-    const lo = Math.min(p.h0, p.h1), ax = p.axis === 'x', run = ax ? p.w : p.d, n = Math.ceil(run / 0.4);
-    for (let i = 0; i < n; i++) { const c = (i + 0.5) / n, h = Math.min(p.h0 + (p.h1 - p.h0) * i / n, p.h0 + (p.h1 - p.h0) * (i + 1) / n) - 0.15; if (h - lo > 0.6) w.wallAbs(ax ? r.minX + run * c : p.x, ax ? p.z : r.minZ + run * c, ax ? run / n : p.w, ax ? p.d : run / n, lo - 0.1, h); }
+    const lo = Math.min(p.h0, p.h1), ax = p.axis === 'x', run = ax ? p.w : p.d, n = Math.ceil(run / 0.4), give = Math.max(0.15, Math.abs(p.h1 - p.h0) / run * 0.85 - 0.3); // low enough that somebody running up a steep one never catches a toe
+    for (let i = 0; i < n; i++) { const c = (i + 0.5) / n, h = Math.min(p.h0 + (p.h1 - p.h0) * i / n, p.h0 + (p.h1 - p.h0) * (i + 1) / n) - give; if (h - lo > 0.6) w.wallAbs(ax ? r.minX + run * c : p.x, ax ? p.z : r.minZ + run * c, ax ? run / n : p.w, ax ? p.d : run / n, lo - 0.1, h); }
     const len = p.axis === 'x' ? p.w : p.d, rise = p.h1 - p.h0;
     const steps = Math.max(2, Math.round(Math.abs(rise) / 0.22));
     const m = matFor(p.mat || 'concrete', 1, 1);

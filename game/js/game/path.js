@@ -29,7 +29,7 @@ export function findPath(w, from, to, avoid = () => 0, keen = false) { // keen: 
   const h = (x, z, y) => Math.hypot(x - to.x, z - to.z) + Math.abs(y - to.y) * 1.2;
   const spots = new Map(), spot = (ix, iz, y0) => { // floor to stand on here, and how tight a squeeze it is
     const k = key(ix, iz, y0); if (spots.has(k)) return spots.get(k); const x = ix * STEP, z = iz * STEP, y = floor(x, z, y0); let s = null;
-    if (y !== -Infinity && y > y0 - 1.2) { const r = resolve(x, z, 0.35, y), off = Math.hypot(r.x - x, r.z - z), a = avoid(x, z); if (off < 0.28 && a < 1e6) { const q = resolve(x, z, 0.6, y); s = { x: r.x, z: r.z, y, cost: a + (Math.hypot(q.x - x, q.z - z) > 0.02 ? 0.35 : 0) }; } }
+    if (y !== -Infinity && y > y0 - 1.2) { const r = resolve(x, z, 0.35, y), off = Math.hypot(r.x - x, r.z - z), a = avoid(x, z); if (off < 0.28 && a < 1e6) { const b = resolve(r.x, r.z, 0.42, y), b2 = resolve(b.x, b.z, 0.42, y), q = resolve(x, z, 0.6, y); if (Math.hypot(b2.x - b.x, b2.z - b.z) < 0.04) /* a gap nobody fits in pushes you from both sides */ s = { x: r.x, z: r.z, y, cost: a + (Math.hypot(q.x - x, q.z - z) > 0.02 ? 0.35 : 0) }; } }
     spots.set(k, s); return s;
   };
   const first = { ix: Math.round(from.x / STEP), iz: Math.round(from.z / STEP), x: from.x, z: from.z, y: from.y, g: 0, prev: null }; first.f = h(first.x, first.z, first.y);

@@ -149,7 +149,7 @@ export const AREAS = {
       { t: 'block', x: -27.25, z: 22.15, w: 15.5, d: 0.3, y0: -3, y1: -0.35 }, { t: 'block', x: 9.25, z: 22.15, w: 51.5, d: 0.3, y0: -3, y1: -0.35 },
       { t: 'ramp', x: -10, z: -13, w: 3, d: 2, h0: -1.0, h1: 0, axis: 'z', mat: 'concrete' },
       { t: 'ramp', x: 10, z: 13, w: 3, d: 2, h0: 0, h1: -1.0, axis: 'z', mat: 'concrete' },
-      { t: 'ramp', x: 18, z: -22.5, w: 3, d: 1, h0: -1.0, h1: 0, axis: 'z' },
+      { t: 'ramp', x: 18, z: -22.5, w: 3, d: 1, h0: 0, h1: -1.0, axis: 'z' },
       { t: 'ramp', x: -18, z: 22.5, w: 3, d: 1, h0: -1.0, h1: 0, axis: 'z' },
       // edges
       ...[[-35.5, -17.5, 1, 27, 13], [-35.5, 17.5, 1, 27, 13], [0, -30.5, 70, 1, 13], [0, 30.5, 70, 1, 13], [35.5, 0, 1, 62, 13]].map(([x, z, w, d, hgt]) => ({ t: 'wall', x, z, w, d, hgt, mat: 'brick', plain: true, tile: 3, tint: 0xa89084 })),

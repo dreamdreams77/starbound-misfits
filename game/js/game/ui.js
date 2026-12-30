@@ -509,7 +509,7 @@ export const UI = {
       };
       const crack = (st, v) => { cracked[st.id] = true; comp -= v; sfx('crack'); this.flash(0.3); say(`"${st.reply}" ... ${st.after}`); sel = null; };
       const check = () => { if (comp <= 0) { setTimeout(() => finish('win'), 1100); say(D.statements.map(s => s.after).slice(-1)[0] + ' He has nothing left to stand on.'); } };
-      $('duel-leave').onclick = () => finish('leave');
+      $('duel-leave').onclick = () => finish(comp <= 0 ? 'win' : 'leave'); // walking off having already won is still winning
       say(D.intro); render();
     });
   },

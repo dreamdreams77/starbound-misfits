@@ -66,3 +66,23 @@ for (const area of Object.keys(AREAS)) test(AREAS[area].name + ' (' + area + ')'
   });
   assert.deepEqual(found, []); assert.deepEqual(game.errors.splice(0), []);
 });
+
+// The survey above asks where there is floor. This one sends somebody up every ramp on their own feet, at a walk and at a run, on quick phones and slow ones.
+test('every ramp can be walked up and down', async () => {
+  const bad = await game.page.evaluate(async () => {
+    const { AREAS, PLACES } = await import('/js/data/areas.js'), { Actor } = await import('/js/game/actors.js'), { S, enter } = window.__G.dbg, bad = []; let n = 0;
+    for (const area in AREAS) {
+      const ramps = (AREAS[area].props || []).filter(p => p.t === 'ramp'); if (!ramps.length) continue;
+      S.reset(0); S.sandbox = true; for (const s of AREAS[area].sectors || []) S.setFlag(`sector_${area}_${s.id}`, true); PLACES[area].triggers.length = 0; enter(area, Object.keys(AREAS[area].spawns)[0]);
+      // each end has to meet the floor beyond it: a ramp put in back to front goes from nowhere to nowhere
+      for (const r of ramps) for (const [end, h] of [[-1, r.h0], [1, r.h1]]) { const u = end * ((r.axis === 'x' ? r.w : r.d) / 2 + 0.3), g = window.__G.world.groundAt(r.x + (r.axis === 'x' ? u : 0), r.z + (r.axis === 'x' ? 0 : u), h + 0.05); if (g !== -Infinity && Math.abs(g - h) > 0.7) bad.push(`${area}: the ramp at ${r.x}, ${r.z} ends at height ${h}, and the floor there is at ${g}`); }
+      for (const r of ramps) for (const [from, to, s] of [[r.h0, r.h1, 1], [r.h1, r.h0, -1]]) for (const off of [-0.25, 0, 0.25]) for (const [speed, fps] of [[3.6, 60], [7, 60], [7, 20]]) {
+        const x = r.axis === 'x', run = x ? r.w : r.d, side = off * (x ? r.d : r.w), u = -s * (run / 2 - 0.05), a = new Actor({ id: 't', kind: 'party', model: 'sirius', x: r.x + (x ? u : side), z: r.z + (x ? side : u) }); a.pos.y = from; n++;
+        let there = false; for (let i = 0; i < fps * (run / speed + 1.5) && !there; i++) { a.step(1 / fps, window.__G.world, x ? { x: s * speed, z: 0 } : { x: 0, z: s * speed }, 30, true); there = s * ((x ? a.pos.x - r.x : a.pos.z - r.z)) > run / 2 - 0.45; }
+        if (!there) bad.push(`${area}: the ramp at ${r.x}, ${r.z}, from ${from} to ${to}, stops you part-way at height ${a.pos.y.toFixed(1)}`); a.dispose();
+      }
+    }
+    if (n < 100) bad.push('hardly any ramps tried: ' + n); return [...new Set(bad)];
+  });
+  assert.deepEqual(bad, []);
+});

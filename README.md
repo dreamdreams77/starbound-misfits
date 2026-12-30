@@ -65,8 +65,9 @@ PBR materials with procedural colour, roughness and normal maps (`js/render/text
 
 ```sh
 npm ci                  # playwright and three, for the tests only; the game has no build step
-npm test                # or test:content, test:world, test:auditor, test:story
+npm test                # or test:content, test:world, test:auditor, test:story, test:thumbs
 CHAPTER=ch4 VERBOSE=1 npm run test:story
+CHAPTER=ch4 WIDE=1 npm run test:thumbs   # the same, on a phone's buttons only; WIDE holds it sideways
 ```
 
 - **content**: every flag, scene, item and exit the data files mention exists.

@@ -24,6 +24,16 @@ export const STRETCHES = [
     flags: list('st_arrived met_mizar_still st_r st_c st_s st_pass sector_still_city_court_door st_achernar_done'), evidence: list('ev_index ev_minutes') },
 ];
 
+// The far end of Chapter 1 sends you all over the station for papers. Asked to be quick about it, go here, in this order.
+export const ERRANDS = [
+  { if: 'flag:winter_seen & !ev:ev_roster', in: 'concourse_winter', ids: ['schamali_y'] },
+  { if: 'ev:ev_roster & !era:concourse.counterweight', in: 'concourse_winter', ids: ['brake'] },
+  { if: 'ev:ev_roster & !ev:ev_order12', in: 'concourse', ids: ['order12', 'lift'] },
+  { if: 'ev:ev_order12 & !ev:ev_register', in: 'concourse', ids: ['lift_top', 'zaurak'] },
+  { if: 'ev:ev_register & !flag:omega_open', in: 'concourse', ids: ['schamali'] },
+  { if: 'flag:omega_open & !flag:p_arrived', in: 'omega', ids: [] },
+];
+
 // What the story turns on, place by place: the automated player tries these before it stops to chat.
 export const ROUTE = new Set(list(`mira_cr vela liftlamp penumbra_hospice chapel_door clearing_door orders collateral freight
   nashira chits lumen_gate kiln_furnace lever kiln_depot eta oldlight sadachbia redaction_order oldlight_p issuing_ledger
