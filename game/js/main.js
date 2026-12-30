@@ -89,7 +89,7 @@ async function boot() {
   $('ledger-close').onclick = () => UI.show('ledger', false);
   $('btn-options').onclick = () => { UI.show('options'); syncOptForm(); };
   $('opt-close').onclick = () => { readOptForm(); UI.show('options', false); };
-  $('menu-btn').onclick = () => { if (G.mode === 'explore' && !G.busy) UI.openMenu('items'); };
+  $('menu-btn').onclick = () => { if (G.mode === 'explore' && !G.busy) UI.openMenu(S.options.way && heading(G.areaId, PLACES, cond, G.leader.pos, [])?.board ? 'clue' : 'items'); };
   $('radio-btn').onclick = () => bus.emit('radio');
   bus.on('switchTo', id => switchTo(id));
   bus.on('save', slot => saveTo(slot));
@@ -413,8 +413,13 @@ function loop(now) {
 // a small brass pointer for people who have only just died: over the place if you can see it, at the edge of the screen if you can't
 function showWay() {
   for (const p of G.partyActors()) p.root.visible = p === G.leader || G.mode !== 'explore' || E.camera.position.distanceToSquared(p.pos) > 7; // nobody stands in front of the camera
-  const el = $('way'), L = G.leader, to = S.options.way && G.mode === 'explore' && !G.busy && !G.paused && !G.simulating && heading(G.areaId, PLACES, cond, L.pos, AREAS[G.areaId].props), d = to ? dist(L.pos.x, L.pos.z, to.x, to.z) : 0;
+  const el = $('way'), L = G.leader, to = S.options.way && G.mode === 'explore' && !G.busy && !G.paused && !G.simulating && heading(G.areaId, PLACES, cond, L.pos, AREAS[G.areaId].props), d = to?.board ? 99 : to ? dist(L.pos.x, L.pos.z, to.x, to.z) : 0;
   const crowded = (UI.low || 0) > innerHeight * 0.6 - 30, off0 = !to || d < 5 || crowded; el.classList.toggle('hidden', off0); if (off0) return;
+  if (to.board) { // up at the menu button, which opens on the right page
+    const b = $('menu-btn').getBoundingClientRect(), q = $('radio-btn').getBoundingClientRect(), side = q.width > 0 && q.top > b.top + 20, x = side ? b.left - 13 : b.left + b.width / 2, edge = side ? b.left - 2 : innerWidth, s = el.lastElementChild; // beside it if the wireless is underneath
+    el.style.transform = `translate(${x}px,${side ? b.top + b.height / 2 - 7 : b.bottom + 14}px)`; el.firstElementChild.style.transform = `rotate(${side ? -1.5708 : 3.1416}rad)`;
+    if (s.textContent !== to.name) { s.textContent = to.name; el.half = s.offsetWidth / 2 + 8; } s.style.transform = `translateX(${Math.min(0, edge - el.half - x)}px) translateX(-50%)`; return;
+  }
   const p = toScreen(to.x, (to.y || 0) + 2.6, to.z), W = innerWidth, H = innerHeight, x0 = 46, x1 = W - 46, y1 = H - (I.touch ? Math.min(H * 0.4, 260) : 130), y0 = Math.min(Math.max(Math.min(H * 0.34, 210), (UI.low || 0) + 14), y1 - 40), cx = W / 2, cy = (y0 + y1) / 2;
   let dx = p.x - cx, dy = p.y - cy; if (!p.vis) { dx = -dx; dy = Math.abs(dy) + H; } // behind you
   const k = Math.max(1, Math.abs(dx) / (cx - x0), dy > 0 ? dy / (y1 - cy) : -dy / (cy - y0)), off = k > 1.02 || !p.vis;

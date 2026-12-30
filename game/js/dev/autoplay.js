@@ -4,7 +4,7 @@
 // It only does what a player can: it goes where the floor lets it, uses what is in reach, and picks from the choices shown.
 import { AREAS, PLACES } from '../data/areas.js';
 import { DUELS } from '../data/dialogue.js';
-import { ROUTE, SETTINGS, ERRANDS } from './chapters.js';
+import { ROUTE, SETTINGS } from './chapters.js';
 import { heading } from '../data/guide.js';
 import { $ } from '../core/util.js';
 
@@ -138,17 +138,13 @@ export async function autoplay(G, { mode = 'fast', until = '', lose = false, max
     return out.filter(t => t.cells.length);
   }
   // Trouble first, then whatever the story turns on, then new things, a second word with everybody, somewhere new, and going over it all again.
-  const errand = all => { // the next errand here, or the way out to it
-    const e = ERRANDS.find(e => D.cond(e.if)); if (!e) return null; if (e.in !== G.areaId) return (e.in === 'concourse_winter' && all.find(t => t.o.id === 'lightwell'))?.o || all.find(t => t.kind === 'exit' && t.o.to === e.in)?.o || all.find(t => t.kind === 'exit' && t.o.to === 'concourse')?.o || all.find(t => /back into the present/.test(t.o.label))?.o || null;
-    for (const id of e.ids) { const t = all.find(t => t.o.id === id); if (t) return t.o; } return null;
-  };
   let lead = null; const turn = t => lead && t.n < 3 && t.kind !== 'chrono' && Math.hypot(t.o.x - lead.x, t.o.z - lead.z) < 1.5 ? -1.5 + t.n / 10 : t.kind === 'trigger' && t.n < 2 ? -2 : (ROUTE.has(t.o.id || t.o.to) || SETTINGS[t.o.id]) && t.n < 5 ? -1 + t.n / 10 : t.kind === 'exit' ? S.flag('visited_' + t.o.to) ? 3 + t.n : 2 : t.n === 0 ? 0 : t.kind === 'chrono' ? 1.5 + t.n : t.n === 1 ? 1 : 2 + t.n;
   const inReach = () => { const n = D.nearby(); return n && (n.kind === 'npc' ? n.n.def.id : n.it.id); };
 
   await settle(); let dry = 0, dryAt = null;
   while (!over() && !reached()) {
     if (hands && await hands.clues()) { if (!await settle()) break; continue; }
-    const now = progress(), all = targets(); if (guided) lead = heading(G.areaId, PLACES, D.cond, G.leader.pos, AREAS[G.areaId].props) || errand(all); // go where the pointer points, and see to the rest on the way
+    const now = progress(), all = targets(); if (guided) lead = heading(G.areaId, PLACES, D.cond, G.leader.pos, AREAS[G.areaId].props); // go where the pointer points, and see to the rest on the way
     const next = all.filter(t => t.kind === 'chrono' && SETTINGS[t.o.id] ? t.o.state !== SETTINGS[t.o.id] && t.at !== now && t.n < 9 : t.n === 0 || t.at !== now && t.n < (t.kind === 'chrono' ? 2 : 7) || t.kind === 'exit' && t.n < 9)
       .sort((a, b) => turn(a) - turn(b) || a.rank - b.rank || a.n - b.n)[0];
     if (!next && hands) { const A = G.areaId; for (let i = 0; i < 150 && free(A); i++) await frame(); if (!free(A) && G.areaId !== A || !free(G.areaId)) { if (!await settle()) break; continue; } } // between scenes, perhaps

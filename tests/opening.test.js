@@ -48,3 +48,25 @@ test('something always points the way, and stops when you get there', async () =
   await page.evaluate(() => { window.__G.dbg.S.options.way = false; }); await move(-20, 0); await page.waitForTimeout(400); assert.ok(await page.evaluate(() => document.getElementById('way').classList.contains('hidden')), 'switched off');
   assert.deepEqual(errors, []);
 });
+
+test('the pointer sees Chapter 1 through to the end: the roster, the lift, the papers, the gate', async () => {
+  await page.evaluate(() => { const { S, enter, PLACES } = window.__G.dbg; S.reset(0); S.sandbox = true; S.options.way = true; for (const a of ['concourse', 'concourse_winter', 'omega', 'undercroft']) PLACES[a].triggers.length = 0; for (const f of 'tut_combat con_started van_open got_return lockdown met_capella depot_clear algol_joined mira_fled gienah_done mira_safe winter_seen'.split(' ')) S.setFlag(f); });
+  const spot = async (area, at, where, name) => {
+    await page.evaluate(async ([area, at]) => { const { AREAS } = await import('/js/data/areas.js'), { enter, moveParty } = window.__G.dbg; if (window.__G.areaId !== area) enter(area, Object.keys(AREAS[area].spawns)[0]); if (at) moveParty(at); }, [area, at]);
+    await free(); await page.waitForTimeout(500); assert.match(await text('way'), where, `in ${area}`); assert.ok(await shown('way') || !(await page.evaluate(() => document.getElementById('way').classList.contains('hidden')))); if (name) { await page.waitForTimeout(600); await shot(name); }
+    const s = await page.evaluate(() => { const r = document.querySelector('#way span').getBoundingClientRect(); return [r.left, r.right]; }); assert.ok(s[0] >= 0 && s[1] <= 360, `"${await text('way')}" is cut off`);
+  };
+  const paces = async n => assert.ok(Math.abs(+(await text('way')).match(/(\d+) paces/)[1] - n) <= 2, `${await text('way')}, not ${n}`);
+  const has = (t, id) => page.evaluate(([t, id]) => { window.__G.dbg.S.do({ t, id }, 'x'); }, [t, id]), start = { x: 0, y: 0, z: -6 };
+  await spot('concourse', start, /^The Inspector, first day/); await paces(12); await spot('concourse_winter', { x: 0, y: 0, z: 8 }, /^The Inspector, first day/, 'j1');
+  await has('evidence', 'ev_roster'); await spot('concourse_winter', { x: 0, y: 0, z: 8 }, /^The lift, seizing up/, 'j2');
+  await page.evaluate(() => window.__G.dbg.S.era('concourse', 'counterweight', true, 'chrono')); await spot('concourse_winter', { x: 0, y: 0, z: -8 }, /^Stationmaster's office/); await paces(14);
+  await spot('concourse', start, /^Stationmaster's office/, 'j3'); await paces(26); await spot('concourse', { x: 6, y: 5, z: 22 }, /^Stationmaster's office/); await paces(8);
+  await has('evidence', 'ev_order12'); await spot('concourse', start, /^Clue Board$/, 'j4');
+  assert.equal(await page.evaluate(() => { const s = document.querySelector('#way span').getBoundingClientRect(); return ['menu-btn', 'radio-btn', 'chapter-tag', 'objective'].filter(id => { const e = document.getElementById(id), words = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), g = document.createRange(), lines = []; while (words.nextNode()) { g.selectNodeContents(words.currentNode); lines.push(...g.getClientRects()); } return (/btn/.test(id) ? [e.getBoundingClientRect()] : lines).some(r => r.width && s.left < r.right && s.right > r.left && s.top < r.bottom - 2 && s.bottom > r.top + 2); }).join(); }), '', 'the label is on top of something');
+  await click('#menu-btn'); await page.waitForTimeout(200); assert.equal(await page.evaluate(() => document.querySelector('#menu-tabs .on').dataset.t), 'clue'); await click('#menu-close');
+  await has('contradiction', 'c_relief'); await spot('concourse', { x: 14, y: 5, z: 22 }, /^Zaurak, Arrivals/, 'j5'); await paces(9); await spot('concourse', start, /^Zaurak, Arrivals/); await paces(18);
+  await has('evidence', 'ev_register'); await spot('concourse', start, /^Clue Board$/); await has('contradiction', 'c_relief2'); await spot('concourse', start, /^The Omega gate/, 'j6');
+  await page.evaluate(() => window.__G.dbg.S.setFlag('omega_open')); await spot('concourse', start, /^Officer Zuben/); await spot('omega', null, /^Officer Zuben/, 'j7');
+  assert.deepEqual(errors, []);
+});
