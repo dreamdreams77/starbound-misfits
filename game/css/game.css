@@ -485,3 +485,15 @@ body.touch:not(.in-combat) #party,body.touch:not(.in-combat) #party *{pointer-ev
 #report p{margin:0}#report p:empty{display:none}#report .menu-buttons{margin:0;flex:none}
 @media (min-height:521px){.shelf-card{position:sticky;top:-10px;z-index:1;box-shadow:0 6px 10px #0b0e11}}
 @media (max-height:520px){#menu-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}#menu-tabs button{flex:none}.shelf-wrap{display:grid;grid-template-columns:minmax(220px,2fr) 3fr;gap:12px;align-items:start}.shelf-card{position:sticky;top:0}.shelf{margin:0}.menu-panel>.menu-buttons{margin-top:4px}}
+
+/* the first ten minutes */
+body.no-heat #heat,body.alone .tb[data-act=switch],.ab.hidden{display:none!important}
+#dlg-skip{position:absolute;right:0;top:-46px;min-height:0;min-width:0;padding:7px 14px;font:500 14px var(--ui);letter-spacing:.04em;text-transform:none;color:#d9ccac;background:#0b0d10d0;border:1px solid #6b5326;border-radius:3px;box-shadow:none}
+#dialogue:has(#dlg-choices button) #dlg-skip{display:none}
+#way{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
+#way i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;filter:drop-shadow(0 2px 3px #000)}
+#way i::before{content:'';position:absolute;inset:0;background:#ffd98a;clip-path:polygon(50% 100%,0 25%,50% 45%,100% 25%)}
+#way span{position:absolute;left:0;top:14px;white-space:nowrap;font:600 13px/1.2 var(--ui);color:#f1dcaa;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 10px #000}
+#caption{padding:0 18px;box-sizing:border-box}
+#lesson{z-index:3}
+body.touch .ab .n{max-width:100%;overflow-wrap:anywhere}

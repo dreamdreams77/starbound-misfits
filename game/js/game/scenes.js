@@ -93,7 +93,7 @@ export async function runScene(id, hooks = {}) {
     if (n.go) { const j = jump(nodes, n.go); if (j >= 0) { i = j; continue; } }
     i++;
   }
-  await chipIn(id, hooks);
+  if (!UI.skipping) await chipIn(id, hooks);
   UI.closeDialogue();
   hooks.onEnd?.(id);
   return queue;

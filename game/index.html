@@ -43,7 +43,7 @@
       <h1>Starbound<br>Misfits</h1>
       <p class="sub">Chapter 1: The Redacted Briefcase</p>
       <div id="title-buttons" class="menu-buttons">
-        <button id="btn-new">New ledger</button>
+        <button id="btn-new">New game</button>
         <button id="btn-continue">Open a ledger</button>
         <button id="btn-ng" class="hidden">The Second Audit (New Game+)</button>
         <button id="btn-report" class="hidden">Your Conduct Report</button>
@@ -71,6 +71,7 @@
       <label><input type="checkbox" id="opt-autoparry"> Automatic parry</label>
       <label>Graphics <select id="opt-quality"><option value="auto">Automatic</option><option value="high">High: shadows, ambient occlusion, full effects</option><option value="medium">Medium: for most phones</option><option value="low">Low: fastest</option></select></label>
       <label><input type="checkbox" id="opt-follow" checked> Camera follows you (not keyboard)</label>
+      <label><input type="checkbox" id="opt-way" checked> Point the way in Chapter 1</label>
       <label>Music <input type="range" id="opt-music" min="0" max="1" step="0.05" value="0.6"></label>
       <label>Effects <input type="range" id="opt-sfx" min="0" max="1" step="0.05" value="0.8"></label>
       <label><input type="checkbox" id="opt-voice" checked> Radio voices (uses your device's speech voices)</label>
@@ -87,6 +88,7 @@
     <div id="heat" title="Bureaucracy Heat">HEAT <b id="heat-val">0</b></div>
     <div id="currency"><span title="Transit Scrip">Scrip <b id="cur-scrip">0</b></span><span title="Redacted Dust">Dust <b id="cur-dust">0</b></span><span title="Notarized Favors">Favors <b id="cur-favor">0</b></span></div>
     <div id="objective"></div>
+    <div id="way" class="hidden" aria-hidden="true"><i></i><span></span></div>
     <div id="ribbon" class="hidden">
       <div class="ribbon-label">TIMELINE RIBBON</div>
       <div id="ribbon-track"><div id="ribbon-red"></div><div id="ribbon-now">NOW</div></div>
@@ -126,6 +128,7 @@
     <div id="dlg-text"></div>
     <div id="dlg-choices"></div>
     <div id="dlg-next">▸</div>
+    <button id="dlg-skip">Skip</button>
   </div>
 
   <!-- Duel (Receipt & Redaction) -->

@@ -2,6 +2,7 @@
 // interaction, triggers and the chapter's scripted beats. Systems live in js/game/*, content in js/data/*.
 import * as THREE from 'three';
 import { CHAPTERS } from './data/chapters.js';
+import { heading } from './data/guide.js';
 import './render/props1.js';
 import './render/props2.js';
 import './render/props3.js';
@@ -32,7 +33,7 @@ import './render/props27.js';
 import './render/props28.js';
 import { icon } from './game/icons.js';
 import { pickGround, findPath } from './game/path.js';
-import { E, initEngine, updateCamera, render, shake, qualityFor, watchSpeed } from './render/engine.js';
+import { toScreen, E, initEngine, updateCamera, render, shake, qualityFor, watchSpeed } from './render/engine.js';
 import { preloadFaces } from './render/figure.js';
 import { World, PROPS } from './render/world.js';
 import { Actor, NPC, portraitFor } from './game/actors.js';
@@ -79,7 +80,7 @@ async function boot() {
   await preloadFaces();
   $('load-progress').textContent = 'The Terminal is open. Mind the gap.';
   $('btn-ng').classList.toggle('hidden', !S.ngReceipt()); $('btn-report').classList.toggle('hidden', !S.lastReport()); $('btn-report').onclick = () => { first(); showReport(S.lastReport()); };
-  const anySave = Object.keys(S.slots()).length > 0; $('btn-continue').disabled = !anySave;
+  const anySave = Object.keys(S.slots()).length > 0; $('btn-continue').disabled = !anySave; $('btn-continue').classList.toggle('hidden', !anySave);
   const first = () => { initAudio(S.options); setVolumes(S.options.music, S.options.sfx); resumeAudio(); music('title'); };
   G.wake = first;
   $('btn-new').onclick = () => { first(); newGame(0); };
@@ -115,8 +116,8 @@ async function boot() {
   window.claude?.hot?.snapshot?.(() => ({ area: S.meta.area, party: S.d.party, heat: S.d.heat, mode: G.mode }));
   requestAnimationFrame(loop);
 }
-function syncOptForm() { const o = S.options; $('opt-diff').value = o.diff; $('opt-autoparry').checked = o.autoparry; $('opt-quality').value = o.quality || (o.lowfx ? 'low' : 'auto'); $('opt-music').value = o.music; $('opt-sfx').value = o.sfx; $('opt-voice').checked = o.voice; $('opt-follow').checked = o.follow !== false; }
-function readOptForm() { const o = S.options; const low = o.quality; o.diff = $('opt-diff').value; o.autoparry = $('opt-autoparry').checked; o.quality = $('opt-quality').value; o.lowfx = o.quality === 'low'; o.music = +$('opt-music').value; o.sfx = +$('opt-sfx').value; o.voice = $('opt-voice').checked; o.follow = $('opt-follow').checked; S.saveOptions(); setVolumes(o.music, o.sfx); if (low !== o.quality) UI.toast('The new graphics setting applies the next time the page loads.'); }
+function syncOptForm() { const o = S.options; $('opt-diff').value = o.diff; $('opt-autoparry').checked = o.autoparry; $('opt-quality').value = o.quality || (o.lowfx ? 'low' : 'auto'); $('opt-music').value = o.music; $('opt-sfx').value = o.sfx; $('opt-voice').checked = o.voice; $('opt-way').checked = o.way; $('opt-follow').checked = o.follow !== false; }
+function readOptForm() { const o = S.options; const low = o.quality; o.diff = $('opt-diff').value; o.autoparry = $('opt-autoparry').checked; o.quality = $('opt-quality').value; o.lowfx = o.quality === 'low'; o.music = +$('opt-music').value; o.sfx = +$('opt-sfx').value; o.voice = $('opt-voice').checked; o.follow = $('opt-follow').checked; o.way = $('opt-way').checked; S.saveOptions(); setVolumes(o.music, o.sfx); if (low !== o.quality) UI.toast('The new graphics setting applies the next time the page loads.'); }
 
 async function newGame(ng) {
   S.reset(ng);
@@ -140,7 +141,7 @@ function clearArea() {
   if (G.world) G.world.dispose();
 }
 function loadArea(id, spawnKey = 'start', titleOnly = false) {
-  clearArea();
+  clearArea(); UI.hush();
   const def = AREAS[id];
   const pl = PLACES[id] || {}; G.world = new World(def, { id, avoid: [...(pl.triggers || []), ...(pl.items || []), ...(pl.npcs || []), ...Object.values(def.spawns || {})].map(o => [o.x, o.z]) }); G.areaId = id; CB.C.world = G.world;
   S.meta.area = id; S.meta.epoch = def.epoch || 'now';
@@ -404,8 +405,20 @@ function loop(now) {
     if (G.leader) updateCamera(dt, G.leader.pos, (o, d, m) => Math.max(1.6, G.world.rayDist(o, d, m) - 0.3));
   }
   if (G.world && !G.blind && $('die').classList.contains('hidden')) render(G.t); // blind: the automated tests have nobody watching
-  if (G.mode !== 'title' && G.leader) UI.update(dt);
+  if (G.mode !== 'title' && G.leader) { UI.update(dt); showWay(); }
   I.endFrame();
+}
+
+// a small brass pointer for people who have only just died: over the place if you can see it, at the edge of the screen if you can't
+function showWay() {
+  const el = $('way'), L = G.leader, to = S.options.way && G.mode === 'explore' && !G.busy && !G.paused && !G.simulating && heading(G.areaId, PLACES, cond), d = to ? dist(L.pos.x, L.pos.z, to.x, to.z) : 0;
+  el.classList.toggle('hidden', !to || d < 5); if (!to || d < 5) return;
+  const p = toScreen(to.x, (to.y || 0) + 2.6, to.z), W = innerWidth, H = innerHeight, x0 = 46, x1 = W - 46, y1 = H - (I.touch ? Math.min(H * 0.4, 260) : 130), y0 = Math.min(Math.max(Math.min(H * 0.34, 210), (UI.low || 0) + 14), y1 - 40), cx = W / 2, cy = (y0 + y1) / 2;
+  let dx = p.x - cx, dy = p.y - cy; if (!p.vis) { dx = -dx; dy = Math.abs(dy) + H; } // behind you
+  const k = Math.max(1, Math.abs(dx) / (cx - x0), dy > 0 ? dy / (y1 - cy) : -dy / (cy - y0)), off = k > 1.02 || !p.vis;
+  el.style.transform = `translate(${cx + dx / k}px,${cy + dy / k}px)`; el.firstElementChild.style.transform = `rotate(${off ? Math.atan2(dy, dx) - Math.PI / 2 : 0}rad)`;
+  const t = `${to.name} · ${Math.round(d)} paces`; if (el.lastElementChild.textContent !== t) { el.lastElementChild.textContent = t; el.half = el.lastElementChild.offsetWidth / 2 + 8; }
+  el.lastElementChild.style.transform = `translateX(${clamp(0, el.half - cx - dx / k, W - el.half - cx - dx / k)}px) translateX(-50%)`;
 }
 
 function moveVector(yaw) {
@@ -498,7 +511,7 @@ function explore(dt) {
       if (mv.m > 0.3 && !L.air) { const ex = (L.pos.x - a.x) / d, ez = (L.pos.z - a.z) / d, w = Math.hypot(want.x, want.z) || 1; if ((ex * want.x + ez * want.z) / w < -0.5) { const k = (ez * want.x - ex * want.z >= 0 ? 1 : -1) * 2.6 * dt, q = G.world.resolve(L.pos.x + ez * k, L.pos.z - ex * k, L.radius, L.pos.y); if (G.world.groundAt(q.x, q.z, L.pos.y + 0.05) !== -Infinity) { L.pos.x = q.x; L.pos.z = q.z; } } } // excuse me
     }
     cameraFollow(dt, dist(px, pz, L.pos.x, L.pos.z) / dt); cameraTrip(dt);
-    if (I.touch && !S.options.tapHint && !G.simMove && (tapHint += dt) > 5) { S.options.tapHint = true; S.saveOptions(); UI.toast('Tap where you want to go and Sirius will walk there. Tap a person to talk to them.'); }
+    if (I.touch && !S.options.tapHint && !G.simMove && (tapHint += dt) > 0.8) { S.options.tapHint = true; S.saveOptions(); UI.toast('Tap where you want to go and Sirius will walk there. Tap a person to talk to them.'); }
     if (L.landed) { L.landed = false; sfx('step', 0.5); }
     L.animate(dt, s);
     if (s > 1 && Math.floor(G.t * (run ? 3.4 : 2.2)) !== Math.floor((G.t - dt) * (run ? 3.4 : 2.2))) sfx('step', 0.25);

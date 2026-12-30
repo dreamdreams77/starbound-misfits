@@ -323,7 +323,8 @@ export const PLACES = {
     triggers: [
       { id: 't_start', x: 0, z: 18, r: 40, once: true, if: '!flag:con_started', scene: 'con_start', fx: [['flag', 'con_started']] },
       { id: 't_fom', x: 11, z: -32, r: 7, once: true, if: '!flag:van_open', scene: 'fom_algol' },
-      { id: 't_mirfak', x: 18, z: -34, r: 9, once: true, if: 'flag:got_return & !flag:lockdown', scene: 'mirfak_seize', leave: true },
+      { id: 't_algol_note', x: 18, z: -35, r: 5.2, once: true, if: 'flag:van_open & !flag:got_return', scene: 'algol_note' },
+      { id: 't_mirfak', x: 12, z: -29, r: 6, once: true, if: 'flag:got_return & !flag:lockdown', scene: 'mirfak_seize', leave: true },
       { id: 't_algol', x: 22, z: 5, r: 14, once: true, if: 'flag:depot_clear & !flag:algol_joined', scene: 'algol_join', spawnNpc: { model: 'algol', x: 24, z: 2 } },
       { id: 't_mira', x: 6, z: 10, r: 9, once: true, if: 'flag:algol_joined & !flag:mira_fled', scene: 'mira_gienah', spawnNpc: { model: 'gienah', x: 6, z: 15.5, temp: true } },
       { id: 't_omega_hint', x: 28, z: -17, r: 6, once: true, if: '!flag:algol_joined & flag:lockdown', text: 'Inspector Zubeneschamali stands at the gate as if he were part of it.' },

@@ -70,7 +70,7 @@ export const UI = {
   toast(msg, cls = '') {
     const d = document.createElement('div'); d.className = 'toast ' + cls; d.textContent = msg; $('toasts').prepend(d);
     while ($('toasts').children.length > 4) $('toasts').lastChild.remove();
-    setTimeout(() => d.remove(), 4200);
+    setTimeout(() => { d.remove(); this.stack(); }, Math.max(4200, 1800 + msg.length * 55)); this.stack();
   },
   flash(a = 0.5) { const f = $('fx-flash'); f.style.transition = 'none'; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = 'opacity .35s'; f.style.opacity = 0; }); },
   banner(title, sub = '') {
@@ -81,10 +81,17 @@ export const UI = {
     const d = document.createElement('div'); d.className = 'fnum ' + cls; d.textContent = text; $('hud').appendChild(d);
     floats.push({ d, x, y, z, t: 0, dx: (Math.random() - .5) * 30, stack: floats.filter(f => f.t < 0.3).length });
   },
-  objective(t) { $('objective').textContent = t || ''; },
+  objective(t) { $('objective').textContent = t || ''; this.stack(); },
+  // the objective, the tannoy and the notices queue down the screen instead of standing on each other
+  stack() {
+    const a = $('aside'), t = $('toasts'), free = G?.mode === 'combat' || document.body.classList.contains('in-combat'); if (free) { a.style.top = t.style.top = ''; return; }
+    const end = id => { const el = $(id), r = el.getBoundingClientRect(); return r.height && r.top < innerHeight / 2 ? r.bottom : 0; };
+    let y = Math.max(end('objective'), end('radio-btn'), end('chapter-tag')) + 8; a.style.top = y + 'px';
+    if (!a.classList.contains('hidden')) y = Math.max(y, end('aside') + 8); t.style.top = y + 'px'; this.low = Math.max(y, t.children.length ? t.getBoundingClientRect().bottom : 0);
+  },
   combatOn(on) {
     this.show('ribbon', on); this.show('actionbar', on); this.show('target', false);
-    document.body.classList.toggle('in-combat', on);
+    document.body.classList.toggle('in-combat', on); this.stack();
     if (on) this.buildActionBar();
   },
   // the guided first fight: one card at a time, worded for the controls in use
@@ -110,10 +117,10 @@ export const UI = {
   lessonNow(on) { if (this._now !== on) { this._now = on; document.body.classList.toggle('teach-now', on); } },
   // a caption nobody asked for: the tannoy, or somebody muttering mid-fight
   aside(name, text) {
-    const el = $('aside'); el.innerHTML = `<b>${esc(name)}</b> ${esc(text)}`; el.classList.remove('hidden'); clearTimeout(this._at);
-    this._at = setTimeout(() => el.classList.add('hidden'), 2200 + text.length * 55);
+    const el = $('aside'); el.innerHTML = `<b>${esc(name)}</b> ${esc(text)}`; el.classList.remove('hidden'); clearTimeout(this._at); this.stack();
+    this._at = setTimeout(() => this.hush(), 2200 + text.length * 55);
   },
-  hush() { clearTimeout(this._at); $('aside').classList.add('hidden'); },
+  hush() { clearTimeout(this._at); $('aside').classList.add('hidden'); this.stack(); },
   saved() { const el = $('saved'); el.classList.remove('hidden', 'go'); void el.offsetWidth; el.classList.add('go'); },
   hudArea(name, ch = 1) { $('area-name').textContent = name; $('chap-name').textContent = CHAPTERS[ch] || CHAPTERS[1]; },
 
@@ -123,10 +130,11 @@ export const UI = {
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i]; f.t += dt;
       const p = toScreen(f.x, f.y + f.t * 1.1, f.z);
-      f.d.style.transform = `translate(${p.x + f.dx - 30}px,${p.y - f.stack * 22}px)`; f.d.style.opacity = clamp(1.6 - f.t * 1.3, 0, 1);
+      f.w ||= f.d.offsetWidth; f.d.style.transform = `translate(${clamp(p.x + f.dx - 30, 4, Math.max(4, innerWidth - f.w - 4))}px,${p.y - f.stack * 22}px)`; f.d.style.opacity = clamp(1.6 - f.t * 1.3, 0, 1);
       if (!p.vis) f.d.style.opacity = 0;
       if (f.t > 1.3) { f.d.remove(); floats.splice(i, 1); }
     }
+    document.body.classList.toggle('no-heat', !S.d.heat); document.body.classList.toggle('alone', G.partyActors().length < 2);
     $('heat-val').textContent = S.d.heat; $('heat').title = `Bureaucracy Heat ${S.d.heat}/5: ${['quiet', 'noticed', 'patrols in the depot', 'extra enforcers in every fight', 'enemies hit 20% harder', 'they know your shoe size'][S.d.heat]}`;
     $('cur-scrip').textContent = S.d.money.scrip; $('cur-dust').textContent = S.d.money.dust; $('cur-favor').textContent = S.d.money.favor;
     this.partyCards();
@@ -193,6 +201,7 @@ export const UI = {
       if (a === 'item') { const n = (S.d.inv.tea || 0) + (S.d.inv.salts || 0) + (S.d.inv.firebomb || 0); b.querySelector('.c').textContent = `1 AP · ${n} left`; ok = ok && n > 0; }
       if (a === 'burst') { const syn = combatApi.synergyOf(L.id); b.querySelector('.c').textContent = syn ? `3 AP · ${syn.name}` : '3 AP'; }
       const forgot = C.forgotten?.has(a) && !L.stats?.fx?.remembers; if (forgot) { ok = false; b.querySelector('.c').textContent = 'forgotten'; }
+      b.classList.toggle('hidden', a === 'contradict' && !C.enemies.some(e => e.def.rule) || (a === 'rewind' || a === 'age') && !!C.enc?.tutorial); // nothing to use it on yet
       b.classList.toggle('na', !ok); b.classList.toggle('forgot', !!forgot);
     }
   },
@@ -228,6 +237,7 @@ export const UI = {
 
   // ---------------- dialogue box ----------------
   say(name, text, spk) {
+    if (this.skipping) return Promise.resolve();
     const port = $('dlg-port'); const key = spk && (PAINTED.has(PORTRAIT_ALIAS[spk] || spk) || LOOKS[spk]) ? spk : null;
     if (port) { if (key && name) { port.style.backgroundImage = `url(${this.portrait(key, PAINTED.has(PORTRAIT_ALIAS[key] || key) ? 'bust' : 'face')})`; port.classList.remove('hidden'); $('dialogue').classList.add('has-port'); } else { port.classList.add('hidden'); $('dialogue').classList.remove('has-port'); } }
     $('dialogue').classList.remove('hidden'); $('dlg-name').textContent = name; $('dlg-choices').innerHTML = ''; $('dlg-next').classList.remove('hidden');
@@ -241,12 +251,14 @@ export const UI = {
       if (beats.has(0)) this._tw = setTimeout(tick, beats.get(0)); else tick(); // a silence before the reply
       const adv = () => { if (!done) { done = true; clearTimeout(this._tw); el.innerHTML = narr ? `<em>${esc(full)}</em>` : esc(full); return; } cleanup(); sfx('ui', 0.3); res(); };
       const key = () => { if (I.pressed('interact') || I.pressed('confirm') || I.pressed('attack') || I.pressed('click')) adv(); };
+      $('dlg-skip').onclick = e => { e.stopPropagation(); this.skipping = true; done = true; clearTimeout(this._tw); cleanup(); sfx('ui', 0.3); res(); }; // on to the next choice, or the end
       const box = $('dialogue'); box.onclick = adv; box.style.pointerEvents = 'auto';
       const iv = setInterval(key, 16);
       const cleanup = () => { clearInterval(iv); box.onclick = null; };
     });
   },
   choose(opts, name = '') {
+    this.skipping = false;
     $('dialogue').classList.remove('hidden'); if (name !== null) $('dlg-name').textContent = name; $('dlg-next').classList.add('hidden');
     const host = $('dlg-choices');
     host.innerHTML = opts.map((o, i) => `<button data-i="${i}">${o.tag ? `<span class="tagc">${esc(o.tag)}</span>` : ''}${i + 1}. ${esc(o.t)}</button>`).join('');
@@ -264,7 +276,7 @@ export const UI = {
       }, 16);
     });
   },
-  closeDialogue() { $('dialogue').classList.add('hidden'); $('dlg-choices').innerHTML = ''; },
+  closeDialogue() { this.skipping = false; $('dialogue').classList.add('hidden'); $('dlg-choices').innerHTML = ''; },
   letterbox(on, caption = '', sub = '') { if (on) this.hush(); this.show('letterbox', on); const art = on && (CHAPTER_ART[caption] || (/^Dossier/.test(caption) ? 'desk' : null)); $('letterbox').classList.toggle('art', !!art); $('letterbox').style.backgroundImage = art ? `${art === 'pleiades' ? 'linear-gradient(180deg,#000c 0%,#0009 30%,#000b 50%,#0009 70%,#000d 100%)' : 'linear-gradient(180deg,#0009 0%,#0002 30%,#0006 50%,#0003 70%,#000b 100%)'},url(assets/art/${art}.jpg)` : ''; $('caption').innerHTML = caption ? `${esc(caption)}${sub ? `<small>${esc(sub)}</small>` : ''}` : ''; },
   fade(on) { $('fade').classList.toggle('on', on); return new Promise(r => setTimeout(r, 520)); },
 

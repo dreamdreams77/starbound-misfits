@@ -157,7 +157,7 @@ function migrate(save) {
 }
 
 function loadOptions() {
-  const def = { diff: 'standard', autoparry: false, lowfx: false, quality: 'auto', music: 0.6, sfx: 0.8, voice: true, follow: true };
+  const def = { diff: 'standard', autoparry: false, lowfx: false, quality: 'auto', music: 0.6, sfx: 0.8, voice: true, follow: true, way: true };
   try { return { ...def, ...JSON.parse(localStorage.getItem(SAVE_KEY + '-opt') || '{}') }; } catch { return def; }
 }
 
