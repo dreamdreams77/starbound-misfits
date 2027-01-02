@@ -10,7 +10,8 @@ const thumb = (type, x, y) => page.evaluate(([type, x, y]) => {
   document.body.classList.add('touch'); const el = document.getElementById('stick-zone'), r = el.getBoundingClientRect(), t = new Touch({ identifier: 7, target: el, clientX: r.left + r.width / 2 + x, clientY: r.top + r.height / 2 + y });
   el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, changedTouches: [t], touches: type === 'touchend' ? [] : [t] }));
 }, [type, x, y]);
-const push = async (x, y, ms) => { await thumb('touchstart', 0, 0); await thumb('touchmove', x, y); await page.waitForTimeout(ms); const p = await at(); await thumb('touchend', x, y); return p; };
+const frames = n => page.evaluate(async n => { for (let i = 0; i < n; i++) await new Promise(r => requestAnimationFrame(r)); }, n); // a slow machine gets as many turns as a quick one
+const push = async (x, y, ms) => { await thumb('touchstart', 0, 0); await thumb('touchmove', x, y); await Promise.all([page.waitForTimeout(ms), frames(Math.ceil(ms / 50))]); const p = await at(); await thumb('touchend', x, y); return p; };
 
 test('the camera comes round with one thumb, and stays put when told to', async () => {
   await enter('coalsack_wood'); let a = await at(), b = await push(30, -26, 1500);
@@ -34,12 +35,12 @@ test('you are eased round a post, and a wall is still a wall', async () => {
 test('a tap walks you there, a tap on somebody starts the conversation, and the stick takes over', async () => {
   const tap = (x, y, ms = 40, stall = 0) => page.evaluate(async ([x, y, ms, stall]) => { const el = document.elementFromPoint(x, y), t = new Touch({ identifier: 9, target: el, clientX: x, clientY: y }), t0 = performance.now(), go = (n, l, at) => { const e = new TouchEvent(n, { bubbles: true, cancelable: true, changedTouches: [t], touches: l }); Object.defineProperty(e, 'timeStamp', { value: at }); el.dispatchEvent(e); }; go('touchstart', [t], t0); await new Promise(r => setTimeout(r, stall || ms)); go('touchend', [], t0 + ms); }, [x, y, ms, stall]); // stall: the game hitches, and hears about the finger late
   const trip = () => page.evaluate(() => { const t = window.__G.dbg.trip(); return t && { x: t.mx, z: t.mz }; });
-  await enter('still_city'); await page.waitForTimeout(500); await tap(120, 190, 40, 450); await page.waitForTimeout(150); const goal = await trip(); assert.ok(goal, 'the tap went nowhere');
-  await page.waitForFunction(() => !window.__G.dbg.trip(), null, { timeout: 9000 }); const p = await at(); assert.ok(Math.hypot(p.x - goal.x, p.z - goal.z) < 0.6, 'stopped short');
-  await tap(120, 190); await page.waitForTimeout(150); assert.ok(await trip()); await push(0, 40, 200); assert.equal(await trip(), null, 'the stick should win');
-  await tap(120, 190, 500); await page.waitForTimeout(150); assert.equal(await trip(), null, 'resting a finger is not a tap');
+  await enter('still_city'); await page.waitForTimeout(500); await page.waitForFunction(() => !window.__G.busy && window.__G.mode === 'explore'); await frames(4); await tap(120, 190, 40, 450); await page.waitForTimeout(150); await frames(4); const goal = await trip(); assert.ok(goal, 'the tap went nowhere');
+  await page.waitForFunction(() => !window.__G.dbg.trip(), null, { timeout: 40000 }); const p = await at(); assert.ok(Math.hypot(p.x - goal.x, p.z - goal.z) < 0.6, 'stopped short');
+  await tap(120, 190); await page.waitForTimeout(150); await frames(4); assert.ok(await trip()); await push(0, 40, 200); assert.equal(await trip(), null, 'the stick should win');
+  await tap(120, 190, 500); await page.waitForTimeout(150); await frames(4); assert.equal(await trip(), null, 'resting a finger is not a tap');
   await enter('coalsack_wood'); await page.evaluate(() => { const D = window.__G.dbg, n = window.__G.npcs.find(n => n.def.dlg); D.setOff({ x: n.actor.pos.x, y: n.actor.pos.y, z: n.actor.pos.z }, { kind: 'npc', n }); });
-  await page.waitForFunction(() => !document.getElementById('dialogue').classList.contains('hidden'), null, { timeout: 25000 });
+  await page.waitForFunction(() => !document.getElementById('dialogue').classList.contains('hidden'), null, { timeout: 60000 });
 });
 
 test('there is a way on foot from every way in to every person, thing, crate and door', async () => {
@@ -55,6 +56,21 @@ test('there is a way on foot from every way in to every person, thing, crate and
       }
     }
     return bad;
+  });
+  assert.deepEqual(bad, []);
+});
+
+test('no route goes through a gap too narrow for anybody', async () => {
+  const bad = await page.evaluate(async () => {
+    const G = window.__G, { S, PLACES, enter } = G.dbg, { AREAS } = await import('/js/data/areas.js'), { findPath, wedged } = await import('/js/game/path.js'), bad = []; S.reset(0); S.sandbox = true;
+    for (const area of Object.keys(PLACES)) {
+      PLACES[area].triggers.length = 0; const names = Object.keys(AREAS[area].spawns); enter(area, names[0]); await new Promise(r => setTimeout(r, 60)); G.busy = true; const w = G.world, from = [G.leader.pos.clone()];
+      // from beside every piece of furniture, as well as from the door
+      for (const c of w.circles) if (c.y0 < 1 && from.length < 40) for (const a of [0, 2, 4]) { const q = w.resolve(c.x + Math.cos(a) * (c.r + 0.5), c.z + Math.sin(a) * (c.r + 0.5), 0.42, 0); if (Math.abs(w.groundAt(q.x, q.z, 0.5)) < 0.1 && !wedged(w, q.x, q.z, 0)) from.push({ x: q.x, y: 0, z: q.z }); }
+      const to = [...PLACES[area].exits, ...G.npcs.map(n => n.actor.pos)].slice(0, 4);
+      for (const a of from) for (const b of to) for (const p of findPath(w, a, { x: b.x, y: b.y || 0, z: b.z }).path.slice(0, -1)) { const q = w.resolve(p.x, p.z, 0.42, p.y); if (wedged(w, q.x, q.z, p.y, 0.3)) bad.push(`${area} at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`); }
+    }
+    return [...new Set(bad)];
   });
   assert.deepEqual(bad, []);
 });

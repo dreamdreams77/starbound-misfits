@@ -37,7 +37,7 @@ test('Skip goes to the next choice, or the end, and still hands everything over'
 test('something always points the way, and stops when you get there', async () => {
   await page.evaluate(() => { const { S, enter } = window.__G.dbg; S.reset(0); S.sandbox = true; S.setFlag('tut_combat'); enter('concourse', 'start'); });
   await talking(); await click('#dlg-skip'); await free(); await page.waitForTimeout(1200); await shot('h4'); assert.match(await text('way'), /Platform 4 · \d+ paces/); assert.ok(await page.evaluate(() => !document.getElementById('way').classList.contains('hidden')));
-  await page.evaluate(() => window.__G.dbg.UI.aside('Station announcement', 'The knocking from the luggage van has stopped. Thank you for your patience.')); await page.waitForTimeout(100); await shot('h5');
+  await page.evaluate(() => window.__G.dbg.UI.toast('Received: Tea')); await page.evaluate(() => window.__G.dbg.UI.aside('Station announcement', 'The knocking from the luggage van has stopped. Thank you for your patience.')); await page.waitForTimeout(100); await shot('h5');
   const on = await apart(); assert.ok(on.includes('aside') && on.includes('toasts') && on.includes('objective'), on.join());
   await page.evaluate(() => { window.__G.dbg.E.cam.yaw += Math.PI; }); await page.waitForTimeout(700); await shot('h6');
   const at = await page.evaluate(() => { const r = document.querySelector('#way i').getBoundingClientRect(), s = document.querySelector('#way span').getBoundingClientRect(); return [r.left, r.top, s.left, s.right]; }); assert.ok(at[0] > 0 && at[0] < 350 && at[1] > 100 && at[1] < 450 && at[2] >= 0 && at[3] <= 360, `the pointer is at ${at}`);

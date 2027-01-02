@@ -20,6 +20,13 @@ function patches(w) {
   };
 }
 
+// Still inside something after being pushed out of everything: the gap between a desk and its chair, pushing back equally from both sides.
+export function wedged(w, x, z, y, r = 0.36) {
+  const lo = y + 0.25, hi = y + 1.6;
+  return w.circles.some(c => hi >= c.y0 && lo <= c.y1 && Math.hypot(x - c.x, z - c.z) < r + c.r) ||
+    w.walls.some(b => hi >= b.y0 && lo <= b.y1 && Math.hypot(x - Math.max(b.minX, Math.min(x, b.maxX)), z - Math.max(b.minZ, Math.min(z, b.maxZ))) < r);
+}
+
 // `avoid(x, z)` is an extra cost for a spot (people), or Infinity for somewhere not to wander into by accident (doors).
 export function findPath(w, from, to, avoid = () => 0, keen = false) { // keen: there is somebody there, so look everywhere before settling for close by
   const patch = patches(w), resolve = (x, z, r, y) => patch(x, z).resolve(x, z, r, y), floor = (x, z, y) => patch(x, z).groundAt(x, z, y, 0.7);
@@ -29,7 +36,7 @@ export function findPath(w, from, to, avoid = () => 0, keen = false) { // keen: 
   const h = (x, z, y) => Math.hypot(x - to.x, z - to.z) + Math.abs(y - to.y) * 1.2;
   const spots = new Map(), spot = (ix, iz, y0) => { // floor to stand on here, and how tight a squeeze it is
     const k = key(ix, iz, y0); if (spots.has(k)) return spots.get(k); const x = ix * STEP, z = iz * STEP, y = floor(x, z, y0); let s = null;
-    if (y !== -Infinity && y > y0 - 1.2) { const r = resolve(x, z, 0.35, y), off = Math.hypot(r.x - x, r.z - z), a = avoid(x, z); if (off < 0.28 && a < 1e6) { const b = resolve(r.x, r.z, 0.42, y), b2 = resolve(b.x, b.z, 0.42, y), q = resolve(x, z, 0.6, y); if (Math.hypot(b2.x - b.x, b2.z - b.z) < 0.04) /* a gap nobody fits in pushes you from both sides */ s = { x: r.x, z: r.z, y, cost: a + (Math.hypot(q.x - x, q.z - z) > 0.02 ? 0.35 : 0) }; } }
+    if (y !== -Infinity && y > y0 - 1.2) { const r = resolve(x, z, 0.35, y), off = Math.hypot(r.x - x, r.z - z), a = avoid(x, z); if (off < 0.28 && a < 1e6) { const b = resolve(r.x, r.z, 0.42, y), b2 = resolve(b.x, b.z, 0.42, y), q = resolve(x, z, 0.6, y); if (Math.hypot(b2.x - b.x, b2.z - b.z) < 0.04 && !wedged(patch(b.x, b.z), b.x, b.z, y)) /* a gap nobody fits in pushes you from both sides */ s = { x: r.x, z: r.z, y, cost: a + (Math.hypot(q.x - x, q.z - z) > 0.02 ? 0.35 : 0) }; } }
     spots.set(k, s); return s;
   };
   const first = { ix: Math.round(from.x / STEP), iz: Math.round(from.z / STEP), x: from.x, z: from.z, y: from.y, g: 0, prev: null }; first.f = h(first.x, first.z, first.y);
@@ -47,7 +54,7 @@ export function findPath(w, from, to, avoid = () => 0, keen = false) { // keen: 
   const raw = []; for (let c = near; c; c = c.prev) raw.unshift(c);
   const clear = (a, b) => { // could you just walk straight there?
     const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / 0.25); let y = a.y;
-    for (let i = 1; i <= n; i++) { const x = a.x + (b.x - a.x) * i / n, z = a.z + (b.z - a.z) * i / n, g = floor(x, z, y); if (g === -Infinity || Math.abs(g - y) > 0.7 || avoid(x, z) > 0) return false; const r = resolve(x, z, 0.44, g); if (Math.hypot(r.x - x, r.z - z) > 0.01) return false; y = g; }
+    for (let i = 1; i <= n; i++) { const x = a.x + (b.x - a.x) * i / n, z = a.z + (b.z - a.z) * i / n, g = floor(x, z, y); if (g === -Infinity || Math.abs(g - y) > 0.7 || avoid(x, z) > 0) return false; const r = resolve(x, z, 0.44, g); if (Math.hypot(r.x - x, r.z - z) > 0.01 || wedged(patch(x, z), x, z, g)) return false; y = g; }
     return Math.abs(y - b.y) < 0.5;
   };
   const path = []; let i = 0; while (i < raw.length - 1) { let j = i + 1; for (let hop = 8; hop >= 1; hop >>= 1) while (j + hop < raw.length && j - i < 60 && clear(raw[i], raw[j + hop])) j += hop; path.push({ x: raw[j].x, y: raw[j].y, z: raw[j].z }); i = j; }
