@@ -130,7 +130,7 @@ export const UI = {
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i]; f.t += dt;
       const p = toScreen(f.x, f.y + f.t * 1.1, f.z);
-      f.w ||= f.d.offsetWidth; f.d.style.transform = `translate(${clamp(p.x + f.dx - 30, 4, Math.max(4, innerWidth - f.w - 4))}px,${p.y - f.stack * 22}px)`; f.d.style.opacity = clamp(1.6 - f.t * 1.3, 0, 1);
+      f.w ||= f.d.offsetWidth; f.d.style.transform = `translate(${clamp(p.x + f.dx - 30, 4, Math.max(4, E.hudW - f.w - 4))}px,${p.y - f.stack * 22}px)`; f.d.style.opacity = clamp(1.6 - f.t * 1.3, 0, 1);
       if (!p.vis) f.d.style.opacity = 0;
       if (f.t > 1.3) { f.d.remove(); floats.splice(i, 1); }
     }

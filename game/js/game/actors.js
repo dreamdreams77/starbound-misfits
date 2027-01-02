@@ -2,6 +2,7 @@
 // stepping between layers, collision). The player controller drives whichever party member is active.
 import * as THREE from 'three';
 import { E } from '../render/engine.js';
+import { footShadow } from '../render/glow.js';
 import { buildModel, animate, updateFlash, glowMat, LOOKS } from '../render/models.js';
 import { S } from '../core/state.js';
 import { damp, dampAng, angTo, dist } from '../core/util.js';
@@ -24,12 +25,11 @@ export class Actor {
     this.sync();
   }
   shadowBlob() {
-    const m = new THREE.Mesh(new THREE.CircleGeometry(this.radius * 1.4, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
-    m.rotation.x = -Math.PI / 2; m.renderOrder = 1; E.scene.add(m); this.blob = m;
+    this.blob = footShadow(this.radius * 1.9); E.scene.add(this.blob);
   }
   sync() {
     this.root.position.copy(this.pos); this.root.rotation.y = this.rot;
-    if (this.blob) { this.blob.position.set(this.pos.x, (this.groundY ?? this.pos.y) + 0.03, this.pos.z); }
+    if (this.blob) { const g = this.groundY ?? this.pos.y; this.blob.position.set(this.pos.x, g + 0.03, this.pos.z); this.blob.scale.setScalar(this.radius * 1.9 * Math.max(0.5, 1 - (this.pos.y - g) * 0.3)); } // smaller as they leave the ground
   }
   dispose() { E.scene.remove(this.root); if (this.blob) E.scene.remove(this.blob); }
   face(x, z, k = 12, dt = 1) { this.wantRot = angTo(this.pos.x, this.pos.z, x, z); }

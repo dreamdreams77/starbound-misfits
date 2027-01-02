@@ -35,10 +35,23 @@ function inkCloth() {
   }
   inkTex = new THREE.CanvasTexture(c); inkTex.wrapS = inkTex.wrapT = THREE.RepeatWrapping; inkTex.colorSpace = THREE.SRGBColorSpace; inkTex.anisotropy = 4; return inkTex;
 }
-// A cool rim so figures separate from the dark behind them.
+// A soft lift towards the edge so figures separate from the dark behind them. It is mostly the cloth's own colour, and it
+// lets go where the surface turns away faster than the pixels can follow: a bright line thinner than a pixel, right up
+// against the ink, breaks into white specks.
+// Everybody also has a lit side and a shaded side: warm from the nearest lamp, window or furnace, cool from the other way.
+// One direction does for the whole crowd (it is worked out where you are standing), so it costs nothing to speak of.
+const figDir = { value: new THREE.Vector3(0, 1, 0) }, figWarm = { value: new THREE.Color() }, figCool = { value: new THREE.Color() }, aim = new THREE.Vector3(0, 1, 0), want = new THREE.Vector3(), tone = new THREE.Color(), warmed = new THREE.Color(0.2, 0.15, 0.1);
+export function lightFigures(w, dt, at, cam) {
+  const key = w.key, bright = w.def.day || w.haze.r > 0.4; want.copy(key.position).normalize().multiplyScalar(0.12); let sum = 0.12; tone.copy(key.color).multiplyScalar(0.12);
+  for (const g of w.glows) { const x = g.x - at.x, y = g.y - at.y - 1, z = g.z - at.z, d2 = x * x + y * y + z * z, k = g.k * (g.lamp ? 1.6 : g.s * 0.5) / (d2 + 6), d = Math.sqrt(d2) + 0.01; want.x += x / d * k; want.y += y / d * k * 0.5; want.z += z / d * k; sum += k; tone.r += g.col.r * k; tone.g += g.col.g * k; tone.b += g.col.b * k; }
+  const e = 1 - Math.exp(-3 * dt), amount = Math.min(1, 0.45 + sum * 0.8) * (bright ? 0.35 : 1); want.y += 0.25 * want.length(); aim.lerp(want.normalize(), e).normalize(); warmed.lerp(tone.multiplyScalar(amount / sum), e);
+  figDir.value.copy(aim).transformDirection(cam.matrixWorldInverse); figWarm.value.copy(warmed); figCool.value.setRGB(0.1, 0.15, 0.21).multiplyScalar(bright ? 0.4 : 1);
+}
+// It fades out at the very edge of a figure, against the ink line, for the same reason the rim does.
+const SIDES = `float side = dot(normal, figDir); outgoingLight *= mix(0.72, 1.12, smoothstep(-0.7, 0.6, side)); outgoingLight += (diffuseColor.rgb + 0.012) * (figWarm * 0.85 * smoothstep(-0.05, 0.95, side) + figCool * 0.9 * smoothstep(0.0, 0.9, -side)) * smoothstep(0.12, 0.5, facing) * (1.0 - smoothstep(0.08, 0.3, fwidth(facing)));`;
 function rimmed(m, k = 1) {
   m.userData.rim = k;
-  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float rimF = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 4.2); outgoingLight += vec3(0.07, 0.13, 0.15) * rimF * ${k.toFixed(2)} + diffuseColor.rgb * 0.07;\n#include <opaque_fragment>`); };
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { figDir, figWarm, figCool }); s.fragmentShader = 'uniform vec3 figDir, figWarm, figCool;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `float facing = clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), rimF = pow(1.0 - facing, 2.6) * (1.0 - smoothstep(0.06, 0.26, fwidth(facing))) * smoothstep(0.0, 0.3, facing); outgoingLight += (vec3(0.02, 0.032, 0.036) + diffuseColor.rgb * 0.22) * rimF * ${k.toFixed(2)} + diffuseColor.rgb * 0.07; ${SIDES}\n#include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'rim' + k; return m;
 }
 export function cloneMat(m) { const c = m.clone(); if (m.userData.rim) rimmed(c, m.userData.rim); return c; }

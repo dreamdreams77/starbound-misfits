@@ -28,11 +28,13 @@ Object.assign(PROPS, {
   // A huge disc in the sky: Betelgeuse over Kiln.
   sun(w, p) {
     const d = new THREE.Vector3(...(p.dir || [0.2, 0.35, -1])).normalize();
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(p.r || 40, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(p.color ?? 0xff3a1a).multiplyScalar(1.4), fog: false, toneMapped: false }));
-    disc.position.copy(d.clone().multiplyScalar(170)); disc.lookAt(0, 0, 0); w.add(disc);
-    const corona = new THREE.Mesh(new THREE.RingGeometry((p.r || 40) * 1.0, (p.r || 40) * 1.5, 48), new THREE.MeshBasicMaterial({ color: p.color ?? 0xff3a1a, transparent: true, opacity: 0.25, fog: false, side: THREE.DoubleSide }));
-    corona.position.copy(disc.position); corona.lookAt(0, 0, 0); w.add(corona);
-    w.updaters.push((dt, t) => { const k = 1 + Math.sin(t * 0.4) * 0.04; disc.scale.setScalar(k); corona.material.opacity = 0.2 + Math.sin(t * 0.7) * 0.06; });
+    // No hard rim: seen through smoke it has none, and on a phone the rim ran down the screen like a split in the picture.
+    const u = { c: { value: new THREE.Color(p.color ?? 0xff3a1a).multiplyScalar(1.15) }, k: { value: 1 } };
+    const disc = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false,
+      vertexShader: 'varying vec2 q; void main(){ q=position.xy*1.9; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: 'uniform vec3 c; uniform float k; varying vec2 q; void main(){ float d=length(q)/k, a=smoothstep(1.3,.35,d)*.72+.2*pow(max(0.,1.-d/1.9),1.5); gl_FragColor=vec4(c*mix(.75,1.,smoothstep(1.,.2,d)),a); }' }));
+    disc.scale.setScalar((p.r || 40) * 1.9); disc.position.copy(d.clone().multiplyScalar(170)); disc.lookAt(0, 0, 0); disc.renderOrder = -1; w.add(disc);
+    w.updaters.push((dt, t) => { u.k.value = 1 + Math.sin(t * 0.4) * 0.04; });
   },
   // Penumbra's eclipse: a black disc with a hard rim of white fire.
   eclipse(w, p) {

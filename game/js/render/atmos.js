@@ -17,21 +17,11 @@ function volumeMaterial(color, strength) {
   });
   coneMat.set(k, m); return m;
 }
-let poolTex = null;
-function radial() {
-  if (poolTex) return poolTex;
-  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
-  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.4, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); poolTex = new THREE.CanvasTexture(c); return poolTex;
-}
 export function lampVolume(w, x, y, z, color, { h = 4, r = 1.8, strength = 0.22, pool = true } = {}) {
+  if (pool) { const col = new THREE.Color(color); w.glows.push({ x, y, z, nx: 0, nz: 0, s: r * 1.9, k: 0.95, col, lamp: true }); w.halos.push({ x, y: y - 0.1, z, s: 2.6, k: 0.55, col }); }
   if (E.lowfx) return;
   const geo = new THREE.ConeGeometry(r, h, 24, 1, true); geo.translate(0, -h / 2, 0);
   const cone = new THREE.Mesh(geo, volumeMaterial(color, strength)); cone.position.set(x, y, z); cone.renderOrder = 5; w.add(cone);
-  if (pool) {
-    const m = new THREE.MeshBasicMaterial({ map: radial(), color: new THREE.Color(color).multiplyScalar(0.55), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-    const d = new THREE.Mesh(new THREE.PlaneGeometry(r * 3, r * 3), m); d.rotation.x = -Math.PI / 2; d.position.set(x, Math.max(0, y - h) + 0.03, z); d.renderOrder = 4; w.add(d);
-  }
   return cone;
 }
 

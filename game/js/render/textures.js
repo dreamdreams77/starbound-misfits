@@ -56,7 +56,7 @@ const KINDS = {
       const ck = Math.abs(fbm(x * 4 + 11, y * 4 + 3, 4, 4) - 0.5), crack = !joint && ck < 0.0045 && vnoise(id * 3.1, 2.2) > 0.45 ? 1 : 0;
       let c = mix3(hex(0x74716a), hex(0x4c4a46), n); c = mix3(c, hex(0x5e4f3c), vnoise(id * 1.7, 4.4) * 0.6); c = mix3(c, hex(0x2c2418), clamp01((stain - 0.52) * 2.4));
       const g = (0.9 + (grit - 0.5) * 0.2) * (0.86 + vnoise(id * 2.3, 9.1) * 0.28) * lerp(0.72, 1, bevel); c = c.map(v => v * g * (joint ? 0.3 : crack ? 0.45 : 1));
-      set(i, c[0], c[1], c[2], joint ? 0.05 : 0.45 + bevel * 0.3 + n * 0.2 + grit * 0.1 - crack * 0.3, joint ? 0.95 : lerp(0.45, 0.8, n));
+      set(i, c[0], c[1], c[2], joint ? 0.05 : 0.45 + bevel * 0.3 + n * 0.2 + grit * 0.1 - crack * 0.3, joint ? 0.95 : clamp01(lerp(0.42, 0.78, n) + (vnoise(id * 5.3, 6.6) - 0.5) * 0.36)); // some slabs are worn smooth and catch the light; their neighbours don't
     }
   },
   plate: ({ N, set }) => { // painted structural iron: pale so it can be tinted, with rust blooms, chips and streaks
@@ -89,7 +89,7 @@ const KINDS = {
       let c = tile ? hex(0x4a5050) : hex(0x363c3e); c = c.map(v => v * (0.9 + fbm(x * 10, y * 10, 3, 10) * 0.2));
       if (vein) c = mix3(c, [0.6, 0.6, 0.58], 0.35);
       if (dia || edge) c = hex(0x9a7434);
-      set(i, c[0], c[1], c[2], (dia || edge) ? 0.8 : 0.5 - vein * 0.1, (dia || edge) ? 0.28 : 0.14 + fbm(x * 5, y * 5, 3, 5) * 0.12);
+      set(i, c[0], c[1], c[2], (dia || edge) ? 0.8 : 0.5 - vein * 0.1, (dia || edge) ? 0.3 : 0.24 + fbm(x * 5, y * 5, 3, 5) * 0.3); // worn unevenly, so a lamp overhead is a sheen and not a second lamp
     }
   },
   bark: ({ N, set }) => { for (let i = 0; i < N * N; i++) { const x = i % N / N, y = ((i / N) | 0) / N; const w = fbm(x * 4, y * 3, 3, 4) * 1.6; const r = Math.abs(Math.sin((x * 9 + w) * Math.PI)); const k = Math.pow(r, 0.55) * (0.7 + 0.3 * fbm(x * 24, y * 8, 3, 24)); const moss = Math.max(0, fbm(x * 5 + 3, y * 5, 3, 5) - 0.5) * 2.2; const c = mix3(mix3(hex(0x2c241e), hex(0xa08a72), k), hex(0x6c7a4c), Math.min(0.7, moss)); set(i, c[0], c[1], c[2], k, 0.95); } },

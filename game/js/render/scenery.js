@@ -87,14 +87,16 @@ export class Pen {
   rod(cls, col, a, b, r, seg = 8) { const d = b.clone().sub(a), L = d.length(); const q = new THREE.Quaternion().setFromUnitVectors(up, d.divideScalar(L || 1)); this.b.add(cls, cyl(seg), col, this.m.clone().multiply(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), q, V(r, L, r)))); return this; }
   bar(cls, col, a, b, w, h = w) { const d = b.clone().sub(a), L = d.length(); const o = new THREE.Object3D(); o.position.copy(a).add(b).multiplyScalar(0.5); o.up.set(0, 1, 0); if (Math.abs(d.y) > L * 0.99) o.up.set(1, 0, 0); o.lookAt(b); o.scale.set(w, h, L); o.updateMatrix(); this.b.add(cls, unitBox, col, this.m.clone().multiply(o.matrix)); return this; }
   rivets(x0, y0, z0, x1, y1, z1, n, r = 0.035, col = IRON) { if (E.quality !== 'high') { if (E.lowfx) return this; n = Math.ceil(n / 2); r *= 1.25; } for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : 0.5; this.geo('plate', RIV, col, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t, 0, 0, 0, r); } return this; }
-  halo(col, x, y, z, s, k = 0.5, o = {}) { if (E.lowfx) return this; return this.geo('halo', new THREE.PlaneGeometry(1, 1), new THREE.Color(col).multiplyScalar(k), x, y, z, o.rx || 0, o.ry || 0, 0, s, o.sy || s, 1); }
+  halo(col, x, y, z, s, k = 0.5, o = {}) { // anything with a halo also lights the floor in front of it
+    const w = this.b.world; if (w) { const m = this.m.clone().multiply(m4(x, y, z, o.rx || 0, o.ry || 0, 0, 1, 1, 1)).elements, n = Math.hypot(m[8], m[10]), g = { x: m[12], y: m[13], z: m[14], nx: n > 0.5 ? m[8] / n : 0, nz: n > 0.5 ? m[10] / n : 0, s: Math.min(s, 6), k: Math.min(1, 0.35 + k), col: new THREE.Color(col) }; w.halos.push({ ...g, k }); if (n > 0.5 && s > 0.9) w.glows.push(g); }
+    if (E.lowfx) return this; return this.geo('halo', new THREE.PlaneGeometry(1, 1), new THREE.Color(col).multiplyScalar(k), x, y, z, o.rx || 0, o.ry || 0, 0, s, o.sy || s, 1); }
 }
 
 // Every world owns one Kit: static scenery goes into the block it stands in; anything that can vanish,
 // fade or be aged gets its own group instead.
 export class Kit {
   constructor(w) { this.w = w; this.cells = new Map(); }
-  cell(x, z) { const k = Math.floor(x / 26) + ',' + Math.floor(z / 26); if (!this.cells.has(k)) this.cells.set(k, new Bag()); return this.cells.get(k); }
+  cell(x, z) { const k = Math.floor(x / 26) + ',' + Math.floor(z / 26); if (!this.cells.has(k)) { const b = new Bag(); b.world = this.w; this.cells.set(k, b); } return this.cells.get(k); }
   pen(x, y, z, ry = 0) { return new Pen(this.cell(x, z), m4(x, y, z, 0, ry, 0, 1, 1, 1)); }
   // Draw prop p with fn(pen). Returns the group when it stands alone, else null.
   prop(p, zone, fn, own = false) {

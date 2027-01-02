@@ -145,7 +145,7 @@ export function initEngine(canvas, quality) {
   if (!lowfx) E.scene.environment = makeEnv(r);
   E.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
   E.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType })); E.composer.setPixelRatio(r.getPixelRatio());
-  if (lowfx) E.composer.addPass(new RenderPass(E.scene, E.camera));
+  if (lowfx) { E.composer.renderTarget2.samples = 2; E.composer.addPass(new RenderPass(E.scene, E.camera)); } // the buffer the scene is drawn into: nothing else smooths edges on this setting
   else { E.noir = new NoirPass(high ? 4 : 2); E.noir.material.defines = { STEPS: high ? 24 : 14, REFLECT: 1 }; E.composer.addPass(E.noir); }
   if (high) { E.ao = new GTAOPass(E.scene, E.camera, 512, 512); E.ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.1 }); E.ao.blendIntensity = 0.85; const cache = E.ao._visibilityCache; E.ao.overrideVisibility = () => E.scene.traverse(o => { cache.set(o, o.visible); if (o.isPoints || o.isLine || o.isSprite || o.material?.transparent || o.material?.depthWrite === false || o.material?.alphaTest > 0) o.visible = false; }); // smoke, signs and glows cast no contact shadow
   E.composer.addPass(E.ao); }
@@ -158,10 +158,14 @@ export function initEngine(canvas, quality) {
   E.composer.addPass(E.grade);
   resize();
   window.addEventListener('resize', resize);
+  // Phones change the size of the page without always saying so (toolbars sliding away, turning round, split screen), and the picture was left stretched or short.
+  const hud = document.getElementById('hud'), fit = () => { if (canvas.clientWidth !== E.w || canvas.clientHeight !== E.h || (hud?.clientWidth && (hud.offsetLeft !== E.left || hud.offsetTop !== E.top || hud.clientWidth !== E.hudW || hud.clientHeight !== E.hudH))) resize(); };
+  if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(canvas); if (hud) ro.observe(hud); }
 }
 
 export function resize() {
-  const w = window.innerWidth, h = window.innerHeight;
+  const c = E.renderer.domElement, w = E.w = c.clientWidth || window.innerWidth, h = E.h = c.clientHeight || window.innerHeight, hud = document.getElementById('hud');
+  E.left = hud?.offsetLeft || 0; E.top = hud?.offsetTop || 0; E.hudW = hud?.clientWidth || w; E.hudH = hud?.clientHeight || h; // the buttons keep clear of the notch; the picture does not
   E.renderer.setSize(w, h, false);
   E.composer.setSize(w, h);
   if (E.fxaa) { const k = E.renderer.getPixelRatio(); E.fxaa.uniforms.resolution.value.set(1 / (w * k), 1 / (h * k)); }
@@ -170,12 +174,14 @@ export function resize() {
   E.camera.updateProjectionMatrix();
 }
 
-// Keep the game moving on slower phones: when frames run long, draw fewer pixels, then drop the bloom.
+// Keep the game moving on slower phones: when frames run long, stop smoothing edges (on Low), then draw fewer pixels, then drop the bloom.
 let slow = 0, seen = 0, level = 0, skip = 0;
 export function watchSpeed(ms) {
   if (document.hidden || ms > 1000 || level >= 4) return; if (skip > 0) { skip--; return; }
   slow += ms; if (++seen < 40) return; const avg = slow / seen; slow = seen = 0;
-  if (avg < 34) return; level++; skip = 20;
+  if (avg < 34) return; skip = 20; const rt = E.composer.renderTarget2;
+  if (E.lowfx && rt.samples) { rt.samples = 0; rt.dispose(); return; } // smooth edges are the first thing a struggling machine can do without
+  level++;
   if (level === 4) { E.bloom.enabled = false; return; }
   const k = Math.max(0.6, E.renderer.getPixelRatio() * 0.8); E.renderer.setPixelRatio(k); E.composer.setPixelRatio(k); resize();
 }
@@ -247,5 +253,5 @@ export function shake(n = 0.6) { E.cam.shake = Math.min(1.2, E.cam.shake + n); }
 const pv = new THREE.Vector3();
 export function toScreen(x, y, z) {
   pv.set(x, y, z).project(E.camera);
-  return { x: (pv.x * 0.5 + 0.5) * window.innerWidth, y: (-pv.y * 0.5 + 0.5) * window.innerHeight, vis: pv.z < 1 };
+  return { x: (pv.x * 0.5 + 0.5) * E.w - E.left, y: (-pv.y * 0.5 + 0.5) * E.h - E.top, vis: pv.z < 1 };
 }
