@@ -174,12 +174,14 @@ export function resize() {
   E.camera.updateProjectionMatrix();
 }
 
-// Keep the game moving on slower phones: when frames run long, draw fewer pixels, then drop the bloom.
+// Keep the game moving on slower phones: when frames run long, stop smoothing edges (on Low), then draw fewer pixels, then drop the bloom.
 let slow = 0, seen = 0, level = 0, skip = 0;
 export function watchSpeed(ms) {
   if (document.hidden || ms > 1000 || level >= 4) return; if (skip > 0) { skip--; return; }
   slow += ms; if (++seen < 40) return; const avg = slow / seen; slow = seen = 0;
-  if (avg < 34) return; level++; skip = 20;
+  if (avg < 34) return; skip = 20; const rt = E.composer.renderTarget2;
+  if (E.lowfx && rt.samples) { rt.samples = 0; rt.dispose(); return; } // smooth edges are the first thing a struggling machine can do without
+  level++;
   if (level === 4) { E.bloom.enabled = false; return; }
   const k = Math.max(0.6, E.renderer.getPixelRatio() * 0.8); E.renderer.setPixelRatio(k); E.composer.setPixelRatio(k); resize();
 }

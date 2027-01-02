@@ -9,6 +9,7 @@ test('no bright fringe round the characters', async () => {
     const r = await page.evaluate(async () => {
       const { begin } = await import('/js/dev/chapters.js'), { outlineMat } = await import('/js/render/figure.js'), { render, E } = await import('/js/render/engine.js'), G = window.__G;
       await begin(G, 'ch7'); for (const p of Object.values(G.dbg.PLACES)) p.triggers.length = 0; G.dbg.enter('retrograde_saltmarch', 'start'); await new Promise(r => setTimeout(r, 3000)); G.paused = true;
+      const rt = E.composer.renderTarget2; if (!rt.samples) { rt.samples = 2; rt.dispose(); } // a slow test machine will have given up smoothing by now; this is about how it looks with it
       const people = []; E.scene.traverse(o => { if (o.isMesh && o.material === outlineMat) for (const c of o.parent.children) if (c.isMesh) people.push(c); });
       const c = E.renderer.domElement, k = document.createElement('canvas'), W = k.width = c.width; k.height = c.height; const x = k.getContext('2d', { willReadFrequently: true });
       const grab = () => { render(1); x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, W, k.height).data; return Float32Array.from({ length: d.length / 4 }, (_, i) => 0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2]); };
