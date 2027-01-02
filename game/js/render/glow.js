@@ -11,12 +11,16 @@ const NOISE = `float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.
 // Each glow is { x, y, z, nx, nz, s, k, col, lamp }: where it is, which way it faces, how wide and how strong.
 const POOL = {
   vertexShader: `attribute vec3 src; attribute vec3 tint; varying vec3 vW, vS, vC; varying vec2 vQ; void main(){ vQ=uv; vS=src; vC=tint; vW=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`,
+  // SHINE is for Low; the other settings have real reflections from the picture itself.
   // What is already there gets brighter (so the stones keep their joints and grime), then a little of the lamp is added on top.
   fragmentShader: `uniform float fog, wet; varying vec3 vW, vS, vC; varying vec2 vQ; ${NOISE}
-    void main(){ float d=length(vQ); if(d>=1.) discard; float f=1.-d; f*=f; vec3 V=vW-cameraPosition; float far=length(V); V/=far;
+    void main(){ float d=length(vQ); if(d>=1.) discard; float f=1.-d; f*=f; vec3 V=vW-cameraPosition; float far=length(V), shine=0.; V/=far;
+      #ifdef SHINE
       float worn=nn(vW.xz*1.1)*.65+nn(vW.xz*4.3)*.35, gloss=smoothstep(.3,.72,worn);
       vec3 R=normalize(vec3(V.x+(nn(vW.xz*11.)-.5)*.34,-V.y,V.z+(nn(vW.zx*11.+9.)-.5)*.34)); float s=pow(max(0.,dot(R,normalize(vS-vW))),30.);
-      float shine=s*(.25+.75*pow(1.-abs(V.y),2.))*(.05+gloss)*(.35+wet)*smoothstep(1.5,7.,far)*min(1.,(1.-d)*2.5), air=exp(-fog*fog*far*far);
+      shine=s*(.25+.75*pow(1.-abs(V.y),2.))*(.05+gloss)*(.35+wet)*smoothstep(1.5,7.,far)*min(1.,(1.-d)*2.5);
+      #endif
+      float air=exp(-fog*fog*far*far);
       gl_FragColor=vec4(vC*(f*.045+shine*.34)*air, 1.+f*1.25*dot(vC,vec3(.5,.35,.15))*air); }`,
 };
 export function floorGlow(w, wet = 0.5) {
@@ -40,7 +44,7 @@ export function floorGlow(w, wet = 0.5) {
     idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
   });
   const geo = new THREE.BufferGeometry(), put = (n, a, k) => geo.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); put('position', pos, 3); put('uv', uv, 2); put('src', src, 3); put('tint', tint, 3); geo.setIndex(idx);
-  const m = new THREE.ShaderMaterial({ ...POOL, uniforms: { fog: { value: E.scene.fog.density }, wet: { value: wet } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  const m = new THREE.ShaderMaterial({ ...POOL, defines: E.lowfx ? { SHINE: 1 } : {}, uniforms: { fog: { value: E.scene.fog.density }, wet: { value: wet } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
   const mesh = new THREE.Mesh(geo, m); mesh.renderOrder = 1; mesh.name = 'floor glow'; w.add(mesh); return mesh;
 }
