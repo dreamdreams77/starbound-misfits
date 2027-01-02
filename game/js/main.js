@@ -420,7 +420,7 @@ function showWay() {
     el.style.transform = `translate(${x}px,${side ? b.top + b.height / 2 - 7 : b.bottom + 14}px)`; el.firstElementChild.style.transform = `rotate(${side ? -1.5708 : 3.1416}rad)`;
     if (s.textContent !== to.name) { s.textContent = to.name; el.half = s.offsetWidth / 2 + 8; } s.style.transform = `translateX(${Math.min(0, edge - el.half - x)}px) translateX(-50%)`; return;
   }
-  const p = toScreen(to.x, (to.y || 0) + 2.6, to.z), W = innerWidth, H = innerHeight, x0 = 46, x1 = W - 46, y1 = H - (I.touch ? Math.min(H * 0.4, 260) : 130), y0 = Math.min(Math.max(Math.min(H * 0.34, 210), (UI.low || 0) + 14), y1 - 40), cx = W / 2, cy = (y0 + y1) / 2;
+  const p = toScreen(to.x, (to.y || 0) + 2.6, to.z), W = E.hudW, H = E.hudH, x0 = 46, x1 = W - 46, y1 = H - (I.touch ? Math.min(H * 0.4, 260) : 130), y0 = Math.min(Math.max(Math.min(H * 0.34, 210), (UI.low || 0) + 14), y1 - 40), cx = W / 2, cy = (y0 + y1) / 2;
   let dx = p.x - cx, dy = p.y - cy; if (!p.vis) { dx = -dx; dy = Math.abs(dy) + H; } // behind you
   const k = Math.max(1, Math.abs(dx) / (cx - x0), dy > 0 ? dy / (y1 - cy) : -dy / (cy - y0)), off = k > 1.02 || !p.vis;
   el.style.transform = `translate(${cx + dx / k}px,${cy + dy / k}px)`; el.firstElementChild.style.transform = `rotate(${off ? Math.atan2(dy, dx) - Math.PI / 2 : 0}rad)`;

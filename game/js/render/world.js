@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { E, setMood } from './engine.js';
 import { matFor } from './textures.js';
 import { groundFog, dress } from './atmos.js';
+import { floorGlow, lampGlows, drift } from './glow.js';
+import { lightFigures } from './figure.js';
 import { buildModel } from './models.js';
 import { Kit, LightPool, facade, landmark, skyDome, skyline, tickScenery } from './scenery.js';
 
@@ -14,7 +16,7 @@ export class World {
     this.group = new THREE.Group();
     this.walls = []; this.circles = []; this.floors = []; this.ramps = [];
     this.updaters = []; this.objects = new Map(); this.sectors = []; this.fadeZones = [];
-    this.lights = []; this.boards = []; this.anchorsVis = []; this.smash = [];
+    this.lights = []; this.boards = []; this.glows = []; this.halos = []; this.anchorsVis = []; this.smash = [];
     E.scene.add(this.group);
     this.build();
   }
@@ -80,7 +82,8 @@ export class World {
     // The haze an area's own colour implies, lifted to the slate-green dusk of the concept art.
     const fogC = new THREE.Color(d.fog?.color ?? 0x0b1418), hsl = fogC.getHSL({}); const bright = hsl.l > 0.45, open = d.stars !== false;
     const haze = bright ? fogC.clone() : new THREE.Color().setHSL(hsl.h, Math.min(0.42, hsl.s * 0.62), Math.max(hsl.l, open ? 0.185 : 0.125));
-    if (!bright && !d.past) haze.lerp(new THREE.Color(d.night ? 0x222e40 : open ? 0x3a4844 : 0x26302c), 0.45);
+    const smoky = d.weather === 'ash' && fogC.r > fogC.b; // over a furnace the dusk is brown, not green
+    if (!bright && !d.past) haze.lerp(new THREE.Color(d.night ? 0x222e40 : smoky ? 0x4c3a30 : open ? 0x3a4844 : 0x26302c), 0.45);
     E.scene.fog = new THREE.FogExp2(haze, (d.fog?.density ?? 0.022) * (open ? 0.9 : 0.75));
     E.scene.background = haze.clone(); this.haze = haze;
     if (open) skyDome(this, haze.clone().multiplyScalar(bright ? 1 : 1.15 * (d.night || 1)), bright ? haze.clone().multiplyScalar(0.8) : haze.clone().multiplyScalar(0.34 * (d.night || 1)), haze.clone().lerp(new THREE.Color(0xb4c4b4), d.night ? 0.12 : 0.35));
@@ -95,17 +98,14 @@ export class World {
     this.add(key); this.add(key.target); this.key = key;
     if (d.stars !== false && !d.day) this.buildSky(d);
     if (d.weather === 'rain') this.buildRain(0x9ab8c8, 1100, 22);
-    if (d.weather === 'snow') this.buildRain(0xe8f0ff, 1200, 3, true);
-    if (d.weather === 'ash') this.buildRain(0xff9a6a, 900, 1.6, true);
+    if (['ash', 'motes', 'snow', 'petals'].includes(d.weather)) drift(this, d.weather);
     if (d.weather === 'uprain') this.buildRain(0xb8c8d8, 1100, -9);
-    if (d.weather === 'motes') this.buildRain(0xfff0c0, 500, -0.6, true);
-    if (d.weather === 'petals') this.buildRain(0xffc8e0, 500, 1.1, true);
     for (const f of d.fade || []) this.addFade(f); // before the props, which sign up to them
     for (const p of d.props || []) { const fn = PROPS[p.t]; if (fn) fn(this, p); else console.warn('no prop', p.t); }
     for (const s of d.sectors || []) this.addSector(s);
     groundFog(this, d);
     try { this.scenery(d); dress(this, d, this.ctx); } catch (e) { console.warn('dressing', e); }
-    this.kit.flush(); this.pool = new LightPool(this);
+    this.kit.flush(); floorGlow(this, wet); lampGlows(this); this.pool = new LightPool(this);
   }
   // Facades on every wall worth looking at, kerbs round the floors, and the city beyond.
   scenery(d) {
@@ -130,7 +130,7 @@ export class World {
       col.set([c.r, c.g, c.b], k * 3); k++;
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, k * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(col.slice(0, k * 3), 3));
-    const m = new THREE.PointsMaterial({ size: 1.4, vertexColors: true, sizeAttenuation: false, depthWrite: false, fog: false, toneMapped: false, transparent: true, opacity: 0.95 });
+    const m = new THREE.PointsMaterial({ size: 1.4, vertexColors: true, sizeAttenuation: false, depthWrite: false, fog: false, toneMapped: false, transparent: true, opacity: d.weather === 'ash' ? 0.22 : d.weather === 'uprain' ? 0.5 : 0.95 }); // smoke and cloud hide most of them
     const stars = new THREE.Points(g, m); this.add(stars); this.stars = stars;
     if (d.hole !== null) { // a faint ring where a star used to be
       const ring = new THREE.Mesh(new THREE.RingGeometry(9, 9.6, 48), new THREE.MeshBasicMaterial({ color: 0x6ff3ff, transparent: true, opacity: 0.18, fog: false, side: THREE.DoubleSide }));
@@ -138,22 +138,21 @@ export class World {
     }
     this.updaters.push((dt, t) => { stars.rotation.y = t * 0.002; if (this.holeRing) this.holeRing.material.opacity = (0.12 + Math.sin(t * 0.8) * 0.06) * (d.ring || 1); });
   }
-  buildRain(color, count, speed, snow = false) {
+  buildRain(color, count, speed) {
     const pos = new Float32Array(count * 6), vel = new Float32Array(count);
-    for (let i = 0; i < count; i++) { const x = (Math.random() - .5) * 50, y = Math.random() * 30, z = (Math.random() - .5) * 50; const l = snow ? 0.05 : 0.5; pos.set([x, y, z, x + 0.05, y - l, z], i * 6); vel[i] = speed * (0.7 + Math.random() * 0.6); }
+    for (let i = 0; i < count; i++) { const x = (Math.random() - .5) * 50, y = Math.random() * 30, z = (Math.random() - .5) * 50; const l = 0.5; pos.set([x, y, z, x + 0.05, y - l, z], i * 6); vel[i] = speed * (0.7 + Math.random() * 0.6); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const m = new THREE.LineBasicMaterial({ color, depthWrite: false, transparent: true, opacity: snow ? 0.9 : 0.2 });
+    const m = new THREE.LineBasicMaterial({ color, depthWrite: false, transparent: true, opacity: 0.2 });
     const rain = new THREE.LineSegments(g, m); rain.frustumCulled = false; this.add(rain);
     const covered = this.def.roofed || [];
     this.updaters.push((dt, t) => {
       const cp = E.camera.position; const a = g.attributes.position.array, mul = this.rainMul ?? 1; // Saltmarch can change its mind about which way is down
       for (let i = 0; i < count; i++) {
-        const o = i * 6; let y = a[o + 1] - vel[i] * mul * dt; let x = a[o], z = a[o + 2];
-        if (snow) { x += Math.sin(t + i) * dt * 0.5; }
+        const o = i * 6; let y = a[o + 1] - vel[i] * mul * dt, x = a[o], z = a[o + 2];
         if (y < -1 || y > cp.y + 28 || Math.abs(x - cp.x) > 25 || Math.abs(z - cp.z) > 25) { x = cp.x + (Math.random() - .5) * 50; z = cp.z + (Math.random() - .5) * 50; y = vel[i] * mul < 0 ? -0.5 + Math.random() * 4 : cp.y + 10 + Math.random() * 16; }
         let inside = false; for (const r of covered) if (x > r[0] && x < r[2] && z > r[1] && z < r[3]) { inside = true; break; }
-        const l = snow ? 0.06 : 0.55;
-        a[o] = x; a[o + 1] = y; a[o + 2] = z; a[o + 3] = x + (snow ? 0.04 : 0.05); a[o + 4] = inside ? y : y - l; a[o + 5] = z;
+        const l = 0.55;
+        a[o] = x; a[o + 1] = y; a[o + 2] = z; a[o + 3] = x + 0.05; a[o + 4] = inside ? y : y - l; a[o + 5] = z;
       }
       g.attributes.position.needsUpdate = true;
     });
@@ -195,7 +194,7 @@ export class World {
       } });
     }
   }
-  update(dt, t) { tickScenery(t); for (const u of this.updaters) u(dt, t); if (this.pool) this.pool.update(dt, E.cam.mode === 'follow' ? E.cam.target : E.cam.look); }
+  update(dt, t) { tickScenery(t); lightFigures(this, dt, E.cam.mode === 'follow' ? E.cam.target : E.cam.look, E.camera); for (const u of this.updaters) u(dt, t); if (this.pool) this.pool.update(dt, E.cam.mode === 'follow' ? E.cam.target : E.cam.look); }
   dispose() {
     E.scene.remove(this.group);
     this.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });

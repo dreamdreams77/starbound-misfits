@@ -524,3 +524,17 @@ body.in-combat #chrono,body:has(#dialogue:not(.hidden)) #chrono,body:has(#menu:n
   #dialogue{max-height:calc(100vh - 14px);max-height:calc(100dvh - 14px);overflow-y:auto;box-sizing:border-box}
   #dlg-choices:has(button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}
 }
+
+/* ---------- edge to edge: the picture goes under the notch and the home bar, the buttons stay clear of them ---------- */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+html,body{width:100%}
+#hud,#touch{inset:var(--st) var(--sr) var(--sb) var(--sl)}
+#stick-zone{margin:0 0 var(--sb) var(--sl)}
+#dialogue{margin-bottom:var(--sb)}
+.screen{padding:var(--st) var(--sr) var(--sb) var(--sl)}
+
+/* ---------- lamplight on the brass ---------- */
+#menu-btn,#radio-btn{box-shadow:0 0 10px #ffb04a40,0 0 26px #ff9a3a1f,inset 0 0 8px #ffb04a1c}
+.pcard{box-shadow:0 0 12px #ffae4a2e}
+.pcard.active{box-shadow:0 0 14px #6ff3ff59}
+#chapter-tag,#area-name,.pcard .nm{text-shadow:0 1px 2px #000,0 0 12px #ffb04a66}

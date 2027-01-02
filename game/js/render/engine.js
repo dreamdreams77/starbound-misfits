@@ -158,10 +158,14 @@ export function initEngine(canvas, quality) {
   E.composer.addPass(E.grade);
   resize();
   window.addEventListener('resize', resize);
+  // Phones change the size of the page without always saying so (toolbars sliding away, turning round, split screen), and the picture was left stretched or short.
+  const hud = document.getElementById('hud'), fit = () => { if (canvas.clientWidth !== E.w || canvas.clientHeight !== E.h || (hud?.clientWidth && (hud.offsetLeft !== E.left || hud.offsetTop !== E.top || hud.clientWidth !== E.hudW || hud.clientHeight !== E.hudH))) resize(); };
+  if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(canvas); if (hud) ro.observe(hud); }
 }
 
 export function resize() {
-  const w = window.innerWidth, h = window.innerHeight;
+  const c = E.renderer.domElement, w = E.w = c.clientWidth || window.innerWidth, h = E.h = c.clientHeight || window.innerHeight, hud = document.getElementById('hud');
+  E.left = hud?.offsetLeft || 0; E.top = hud?.offsetTop || 0; E.hudW = hud?.clientWidth || w; E.hudH = hud?.clientHeight || h; // the buttons keep clear of the notch; the picture does not
   E.renderer.setSize(w, h, false);
   E.composer.setSize(w, h);
   if (E.fxaa) { const k = E.renderer.getPixelRatio(); E.fxaa.uniforms.resolution.value.set(1 / (w * k), 1 / (h * k)); }
@@ -247,5 +251,5 @@ export function shake(n = 0.6) { E.cam.shake = Math.min(1.2, E.cam.shake + n); }
 const pv = new THREE.Vector3();
 export function toScreen(x, y, z) {
   pv.set(x, y, z).project(E.camera);
-  return { x: (pv.x * 0.5 + 0.5) * window.innerWidth, y: (-pv.y * 0.5 + 0.5) * window.innerHeight, vis: pv.z < 1 };
+  return { x: (pv.x * 0.5 + 0.5) * E.w - E.left, y: (-pv.y * 0.5 + 0.5) * E.h - E.top, vis: pv.z < 1 };
 }

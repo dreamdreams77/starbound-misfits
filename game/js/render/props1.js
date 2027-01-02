@@ -51,7 +51,7 @@ Object.assign(PROPS, {
     });
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), glowMat(col, p.off ? 0.2 : 2.6)); bulb.position.set(X, h - 0.46, 0); g.add(bulb);
     const wp = V(X, 0, 0).applyAxisAngle(V(0, 1, 0), p.rot || 0), y = p.y || 0;
-    const cone = lampVolume(w, p.x + wp.x, y + h - 0.38, p.z + wp.z, col, { h: h - 0.38, r: 1.5 + h * 0.2, strength: p.color === 'cyan' ? 0.14 : 0.2 }); if (cone) { g.userData.cone = cone; cone.visible = !p.off; }
+    const cone = lampVolume(w, p.x + wp.x, y + h - 0.38, p.z + wp.z, col, { h: h - 0.38, r: 1.5 + h * 0.2, strength: p.color === 'cyan' ? 0.14 : 0.2, pool: !p.off && !p.sector && !p.fade }); if (cone) { g.userData.cone = cone; cone.visible = !p.off; }
     g.position.set(p.x, y, p.z); g.rotation.y = p.rot || 0; w.add(g); inZone(w, p, g); w.circle(p.x, p.z, 0.25, y - 1, y + h);
     if (!E.lowfx || p.important) {
       const base = (p.i ?? 18) * 1.7, L = pointLight(w, p.x + wp.x, y + h - 0.55, p.z + wp.z, col, p.off ? 0 : base, (p.dist ?? 14) * 1.15);
