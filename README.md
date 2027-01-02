@@ -65,11 +65,12 @@ PBR materials with procedural colour, roughness and normal maps (`js/render/text
 
 ```sh
 npm ci                  # playwright and three, for the tests only; the game has no build step
-npm test                # or test:content, test:world, test:auditor, test:story, test:thumbs
+npm test                # or test:content, test:world, test:auditor, test:story, test:thumbs, test:pointer
 CHAPTER=ch4 VERBOSE=1 npm run test:story
 CHAPTER=ch4 WIDE=1 npm run test:thumbs   # the same, on a phone's buttons only; WIDE holds it sideways
 ```
 
+- **pointer**: chapters 2 to 10 by somebody who only ever goes where the gold pointer says. `PICK=1` has them give the second answer to everything.
 - **content**: every flag, scene, item and exit the data files mention exists.
 - **world**: loads every place in the real engine, floods the floor on foot, checks that everybody and everything can be reached, then slices every solid mesh at chest height to find walls you could walk through.
 - **story**: an automated player gets through the main story of all ten chapters, losing each fight once on the way. At the end, replaying the ledger from nothing has to give exactly the live state.

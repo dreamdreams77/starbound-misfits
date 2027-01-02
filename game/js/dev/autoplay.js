@@ -4,6 +4,7 @@
 // It only does what a player can: it goes where the floor lets it, uses what is in reach, and picks from the choices shown.
 import { AREAS, PLACES } from '../data/areas.js';
 import { DUELS } from '../data/dialogue.js';
+import { CONTRADICTIONS } from '../data/items.js';
 import { ROUTE, SETTINGS } from './chapters.js';
 import { heading } from '../data/guide.js';
 import { $ } from '../core/util.js';
@@ -29,8 +30,8 @@ export function flood(G, from = G.leader.pos) {
   return q;
 }
 
-// opts: mode 'fast' | 'watch', until (flag or area), lose (lose each fight once first), max (ms), say(text), stopped()
-export async function autoplay(G, { mode = 'fast', until = '', lose = false, max = Infinity, say = () => {}, stopped = () => false, pick = 0, chatty = mode === 'watch', guided = false } = {}) {
+// opts: mode 'fast' | 'watch', guided (where the pointer points comes first), strict (nowhere else at all), until (flag or area), lose (lose each fight once first), max (ms), say(text), stopped()
+export async function autoplay(G, { mode = 'fast', until = '', lose = false, max = Infinity, say = () => {}, stopped = () => false, pick = 0, chatty = mode === 'watch', guided = false, strict = false } = {}) {
   const D = G.dbg, S = D.S, C = D.CB.C, watch = mode === 'watch', phone = mode === 'thumbs', t0 = performance.now();
   const problems = [], used = {}, picked = {}, lost = new Set(), unreachable = new Map(); let goal = null, fights = 0, losses = 0;
   const over = () => stopped() || performance.now() - t0 > max;
@@ -138,14 +139,25 @@ export async function autoplay(G, { mode = 'fast', until = '', lose = false, max
     return out.filter(t => t.cells.length);
   }
   // Trouble first, then whatever the story turns on, then new things, a second word with everybody, somewhere new, and going over it all again.
+  async function board() { // every pair there is to be had, through the menu like anybody else
+    const has = id => S.d.evidence.includes(id) || S.d.contradictions.includes(id), [, k] = Object.entries(CONTRADICTIONS).find(([id, c]) => !has(id) && has(c.a) && has(c.b)) || []; if (!k) return;
+    $('menu-btn').click(); await frame(); document.querySelector('#menu-tabs [data-t=clue]').click(); await frame();
+    for (const d of [k.a, k.b]) { document.querySelector(`#menu-body .ev[data-id="${d}"]`).click(); await frame(); } $('menu-close').click(); await frame(); await settle();
+  }
+  let astray = 0, lastLead = '', lastAt = null; // only for strict
+  const spotAt = p => { const cells = flood(G).filter(c => Math.abs(c.y - (p.y || 0)) < 1.5).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, 1); return cells.length && Math.hypot(cells[0].x - p.x, cells[0].z - p.z) < 4 ? { kind: 'trigger', o: { id: p.name, label: p.name }, cells, n: 0, key: 'spot ' + p.name } : null; };
   let lead = null; const turn = t => lead && t.n < 3 && t.kind !== 'chrono' && Math.hypot(t.o.x - lead.x, t.o.z - lead.z) < 1.5 ? -1.5 + t.n / 10 : t.kind === 'trigger' && t.n < 2 ? -2 : (ROUTE.has(t.o.id || t.o.to) || SETTINGS[t.o.id]) && t.n < 5 ? -1 + t.n / 10 : t.kind === 'exit' ? S.flag('visited_' + t.o.to) ? 3 + t.n : 2 : t.n === 0 ? 0 : t.kind === 'chrono' ? 1.5 + t.n : t.n === 1 ? 1 : 2 + t.n;
   const inReach = () => { const n = D.nearby(); return n && (n.kind === 'npc' ? n.n.def.id : n.it.id); };
 
   await settle(); let dry = 0, dryAt = null;
   while (!over() && !reached()) {
     if (hands && await hands.clues()) { if (!await settle()) break; continue; }
-    const now = progress(), all = targets(); if (guided) lead = heading(G.areaId, PLACES, D.cond, G.leader.pos, AREAS[G.areaId].props); // go where the pointer points, and see to the rest on the way
-    const next = all.filter(t => t.kind === 'chrono' && SETTINGS[t.o.id] ? t.o.state !== SETTINGS[t.o.id] && t.at !== now && t.n < 9 : t.n === 0 || t.at !== now && t.n < (t.kind === 'chrono' ? 2 : 7) || t.kind === 'exit' && t.n < 9)
+    const now = progress(), all = targets(); if (guided || strict) lead = heading(G.areaId, PLACES, D.cond, G.leader.pos, AREAS[G.areaId].props); // go where the pointer points, and see to the rest on the way
+    if (strict && !lead) { problem('the pointer has nothing to say', `${G.areaId}, "${S.meta.objective || ''}"`); break; }
+    if (strict) { astray = lead.name === lastLead && now === lastAt ? astray + 1 : 0; lastLead = lead.name; lastAt = now; if (astray > 12) { problem('following the pointer gets nowhere', `${lead.name}, from ${G.areaId}`); break; } }
+    if (strict && lead.board) { await board(); continue; }
+    const follow = strict && (t => Math.hypot(t.o.x - lead.x, t.o.z - lead.z) < 1.5), set = t => t.kind === 'chrono' && SETTINGS[t.o.id] && t.o.state !== SETTINGS[t.o.id];
+    const next = strict ? all.filter(t => t.kind === 'chrono' ? set(t) : follow(t)).sort((a, b) => a.n - b.n || (a.kind === 'chrono') - (b.kind === 'chrono'))[0] || spotAt(lead) : all.filter(t => t.kind === 'chrono' && SETTINGS[t.o.id] ? t.o.state !== SETTINGS[t.o.id] && t.at !== now && t.n < 9 : t.n === 0 || t.at !== now && t.n < (t.kind === 'chrono' ? 2 : 7) || t.kind === 'exit' && t.n < 9)
       .sort((a, b) => turn(a) - turn(b) || a.rank - b.rank || a.n - b.n)[0];
     if (!next && hands) { const A = G.areaId; for (let i = 0; i < 150 && free(A); i++) await frame(); if (!free(A) && G.areaId !== A || !free(G.areaId)) { if (!await settle()) break; continue; } } // between scenes, perhaps
     if (!next) { dry = dryAt === now ? dry + 1 : 1; dryAt = now; if (dry > 1) { problem('nothing left to do', [G.areaId, `standing at ${G.leader.pos.toArray().map(v => v.toFixed(2))} with ${flood(G).length} steps of floor in reach`, ...[...G.world.objects.values()].map(o => `${o.id} ${o.state}`)].join(', ')); break; } for (const k in used) if (k.includes(' chrono ')) delete used[k]; continue; }

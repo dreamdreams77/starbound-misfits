@@ -156,7 +156,8 @@ export const PLACES2 = {
       { id: 'bin', x: -17, z: -1.6, r: 1.7, label: 'Bargain jars', scene: 'p_bin' },
       { id: 'bench', x: -10.5, z: 11.9, r: 1.8, label: 'Waiting Bench (save)', action: 'bench' },
       { id: 'clearing_door', x: -25, z: -17, r: 2.2, y: 4, label: 'Clearing House door', action: 'clearingDoor' },
-      { id: 'freight', x: -14, z: 23, r: 2.6, label: 'Board the night freight to Kiln', action: 'toKiln', if: 'flag:clearing_done' },
+      { id: 'freight', x: -14, z: 23, r: 2.6, label: 'Board the night freight to Kiln', action: 'toKiln', if: 'flag:clearing_done & !flag:act2' },
+      { id: 'long_exposure', x: -14, z: 23, r: 2.4, label: 'The Long Exposure', action: 'longExposure', if: 'flag:act2' },
     ],
     exits: [
       { x: 27.5, z: -18, y: -4, w: 1.5, d: 6, to: 'penumbra_hospice', spawn: 'fromMarket', label: 'Choir hospice', if: 'flag:sector_penumbra_market_lift', locked: 'The bucket lift is dark.' },

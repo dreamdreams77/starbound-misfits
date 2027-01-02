@@ -617,7 +617,7 @@ async function act(t) {
   if (it.evidence) { applyFx([['evidence', it.evidence]], []); return; }
   if (it.give) { applyFx([['give', it.give, it.n || 1]], []); if (it.flag) S.setFlag(it.flag, true, 'pickup'); for (const [k, n] of it.also || []) applyFx([['give', k, n]], []); return; }
   if (it.money) { applyFx([['money', it.money[0], it.money[1]]], []); if (it.flag) S.setFlag(it.flag, true, 'pickup'); return; }
-  if (it.text) { G.busy = true; await UI.say('', it.text); UI.closeDialogue(); G.busy = false; return; }
+  if (it.text) { if (it.flag) S.setFlag(it.flag, true, 'read'); G.busy = true; await UI.say('', it.text); UI.closeDialogue(); G.busy = false; return; }
   if (it.action) return ACTIONS[it.action]?.(it);
 }
 function nextStop(a) {

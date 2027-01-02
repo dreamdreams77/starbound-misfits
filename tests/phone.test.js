@@ -24,17 +24,19 @@ test('Chapter 9: three clerks, three clocks, with the clerks in the way', async 
   for (const k of ['r', 'c', 's']) { await press('dc_' + k, 'age'); if (k === 'r') await shot('p2'); await talk(); assert.ok(await page.evaluate(k => window.__G.dbg.S.flag('st_' + k), k), 'clock ' + k); }
   await talk(); assert.ok(await page.evaluate(() => window.__G.dbg.S.flag('st_pass')));
 });
-test('Chapter 2: the pointer takes you from the train to Mother Adhara, ramps and all', async () => {
+test('Chapter 2: the pointer takes you from the train to Mother Adhara, by way of the papers that beat her', async () => {
   await enter('penumbra_market', ['sirius', 'capella', 'algol'], 'tut_combat con_started van_open got_return lockdown met_capella depot_clear algol_joined mira_fled gienah_done mira_safe winter_seen omega_open zuben_done e_under'.split(' '), false); await page.waitForTimeout(900); await shot('p3');
   const far = await page.evaluate(() => { const G = window.__G; return window.__G.dbg.E.camera.position.distanceTo(G.leader.pos); }); assert.ok(far > 5, `the camera is in his coat (${far.toFixed(1)})`);
   const seen = []; await page.evaluate(async () => { window.way = { ...(await import('/js/data/guide.js')), ...(await import('/js/game/scenes.js')), ...(await import('/js/data/areas.js')) }; });
   const t0 = Date.now(); let shots = 0;
   while (Date.now() - t0 < 70000) {
     const at = await page.evaluate(() => {
-      const G = window.__G, D = G.dbg, L = G.leader, { S } = D; if (S.flag('hosp_seen') && !G.busy && D.nearby()?.n?.def.id === 'adhara') return 'ADHARA'; if (G.mode === 'combat') return 'FIGHT';
+      const G = window.__G, D = G.dbg, L = G.leader, { S } = D; if (S.flag('hosp_seen') && S.d.contradictions.includes('c_remit') && !G.busy && D.nearby()?.n?.def.id === 'adhara') return 'ADHARA'; if (G.mode === 'combat') return 'FIGHT';
       if (G.busy) { const c = document.querySelector('#dlg-choices button'); c ? c.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true })) : document.getElementById('dialogue').click(); return 'talk'; }
-      const n = D.nearby(), want = !S.flag('met_vela') ? 'vela' : !S.flag('lift_lit') ? 'liftlamp' : ''; if (want && (n?.n?.def.id || n?.it?.id) === want) { document.getElementById('prompt').click(); return 'use ' + want; }
-      const h = way.heading(G.areaId, D.PLACES, way.cond, L.pos, way.AREAS[G.areaId].props); if (!h) return 'LOST'; if (!D.trip() && !D.setOff({ x: h.x, y: h.y || 0, z: h.z })) { const d = Math.hypot(h.x - L.pos.x, h.z - L.pos.z); if (d > 3) return 'STUCK ' + JSON.stringify(h) + JSON.stringify(L.pos); } return 'to ' + h.name;
+      const h = way.heading(G.areaId, D.PLACES, way.cond, L.pos, way.AREAS[G.areaId].props); if (!h) return 'LOST';
+      if (h.board) { document.getElementById('menu-btn').click(); document.querySelector('#menu-tabs [data-t=clue]').click(); for (const d of ['ev_remit', 'ev_pricelist']) document.querySelector(`#menu-body .ev[data-id="${d}"]`).click(); document.getElementById('menu-close').click(); return 'the Clue Board'; }
+      const n = D.nearby(), o = n?.n?.def || n?.it; if (o && Math.hypot(o.x - h.x, o.z - h.z) < 0.6) { document.getElementById('prompt').click(); return 'use ' + o.id; }
+      if (!D.trip() && !D.setOff({ x: h.x, y: h.y || 0, z: h.z })) { const d = Math.hypot(h.x - L.pos.x, h.z - L.pos.z); if (d > 3) return 'STUCK ' + JSON.stringify(h) + JSON.stringify(L.pos); } return 'to ' + h.name;
     });
     if (seen.at(-1) !== at) { if (process.env.SHOTS) console.error(((Date.now() - t0) / 1000).toFixed(0), at); seen.push(at); if (/^to /.test(at) && shots < 4) { await page.waitForTimeout(700); await shot('p' + (4 + shots++)); } } if (/ADHARA|FIGHT|LOST|STUCK/.test(at)) break; await page.waitForTimeout(80);
   }

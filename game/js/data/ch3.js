@@ -101,6 +101,7 @@ export const PLACES3 = {
     ],
     items: [
       { id: 'chits', x: 30, z: 2, r: 1.8, label: 'A drawer of overtime chits', if: '!flag:got_chits', give: 'chits', flag: 'got_chits' },
+      { id: 'long_exposure', x: -20, z: 20, r: 2.4, label: 'The Long Exposure', action: 'longExposure', if: 'flag:act2' },
       { id: 'k_month', x: 18, z: 4.4, r: 1.7, label: 'Employee of the month', scene: 'k_month' },
       { id: 'k_lunch', x: -31.4, z: 12, r: 2, label: 'Lunchboxes', text: 'A shelf of tin lunchboxes. There is a notice from the Combine: UNCOLLECTED LUNCHES WILL BE DISPOSED OF. ~It has been there three hundred years. Nobody has touched one.' },
       { id: 'k_slag', x: -25, z: -9, r: 1.6, label: 'Slag heap', text: 'What\'s left when a star\'s been used up. It\'s still warm. ~DO NOT MAKE WISHES ON THE SLAG. IT HAS ENOUGH ON.' },
@@ -122,7 +123,7 @@ export const PLACES3 = {
   kiln_furnace: {
     npcs: [{ id: 'kochab', model: 'kochab', x: -4.4, z: -10.4, rot: 0.3, dlg: 'k_kochab', label: 'Kochab (keeps the furnace)' }],
     items: [
-      { id: 'gauge', x: -16, z: 6.8, r: 2, label: 'Pressure board', text: 'DIVERSION TO SIDING: VALVE 1 OPEN · VALVE 2 SHUT · VALVE 3 OPEN. Scrawled underneath in grease pencil: "Rusted ones count as open. Nobody\'s turned a wheel in this place since the Cold Winter. Get the old man\'s lamp to it."' },
+      { id: 'gauge', flag: 'k_gauge', x: -16, z: 6.8, r: 2, label: 'Pressure board', text: 'DIVERSION TO SIDING: VALVE 1 OPEN · VALVE 2 SHUT · VALVE 3 OPEN. Scrawled underneath in grease pencil: "Rusted ones count as open. Nobody\'s turned a wheel in this place since the Cold Winter. Get the old man\'s lamp to it."' },
       { id: 'k_tags', x: -20, z: -10, r: 1.9, label: 'A chest of old tags', scene: 'k_tags' },
       { id: 'lever', x: 15, z: 7.6, r: 2, label: 'Diversion lever', action: 'divert', if: '!flag:alcyone_done' },
     ],

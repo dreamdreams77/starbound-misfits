@@ -297,6 +297,7 @@ export const PLACES = {
       { id: 'enf2', model: 'enforcer', x: 24, z: -8, rot: -Math.PI / 2, label: 'Audit Enforcer', if: 'flag:lockdown & !flag:omega_open' },
     ],
     items: [
+      { id: 'long_exposure', x: 4, z: -35.5, r: 2.4, label: 'The Long Exposure', action: 'longExposure', if: 'flag:act2' },
       { id: 'van', x: 18, z: -36.3, r: 2.4, label: 'Luggage van', if: 'flag:van_open & !flag:got_return', scene: 'van_body' },
       { id: 'van_locked', x: 18, z: -36.3, r: 2.4, label: 'Luggage van (locked)', if: '!flag:van_open', text: 'Locked. The conductor has the key and a strong opinion. Something inside is knocking, very slowly, and then it isn\'t.' },
       { id: 'fare', x: 6, z: 13.2, r: 1.6, label: 'Something on the bench', if: 'flag:mira_fled & !ev:ev_fare', evidence: 'ev_fare' },
