@@ -35,10 +35,12 @@ function inkCloth() {
   }
   inkTex = new THREE.CanvasTexture(c); inkTex.wrapS = inkTex.wrapT = THREE.RepeatWrapping; inkTex.colorSpace = THREE.SRGBColorSpace; inkTex.anisotropy = 4; return inkTex;
 }
-// A cool rim so figures separate from the dark behind them.
+// A soft lift towards the edge so figures separate from the dark behind them. It is mostly the cloth's own colour, and it
+// lets go where the surface turns away faster than the pixels can follow: a bright line thinner than a pixel, right up
+// against the ink, breaks into white specks.
 function rimmed(m, k = 1) {
   m.userData.rim = k;
-  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float rimF = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 4.2); outgoingLight += vec3(0.07, 0.13, 0.15) * rimF * ${k.toFixed(2)} + diffuseColor.rgb * 0.07;\n#include <opaque_fragment>`); };
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float facing = clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), rimF = pow(1.0 - facing, 2.6) * (1.0 - smoothstep(0.06, 0.26, fwidth(facing))) * smoothstep(0.0, 0.3, facing); outgoingLight += (vec3(0.02, 0.032, 0.036) + diffuseColor.rgb * 0.22) * rimF * ${k.toFixed(2)} + diffuseColor.rgb * 0.07;\n#include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'rim' + k; return m;
 }
 export function cloneMat(m) { const c = m.clone(); if (m.userData.rim) rimmed(c, m.userData.rim); return c; }
