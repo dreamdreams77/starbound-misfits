@@ -283,7 +283,7 @@ export const PLACES = {
       { id: 'gacrux', model: 'gacrux', x: -10, z: 2, dlg: 'gacrux_talk', label: 'Mrs Gacrux', route: [[-10, 2, 5], [-10, -6, 5]], if: '!era:concourse.tarazed' },
       { id: 'gacrux2', model: 'gacrux', x: 8, z: 6, dlg: 'gacrux_talk', label: 'Mrs Gacrux (tea)', route: [[8, 6, 4], [-4, 6, 4], [-4, -6, 4], [8, -6, 4]], trolley: true, if: 'era:concourse.tarazed' },
       { id: 'zaurak', model: 'zaurak', x: -12, z: -19.4, rot: 0, dlg: 'zaurak_talk', label: 'Zaurak (Arrivals)' },
-      { id: 'antares', model: 'antares', x: -27, z: -17.4, rot: 0, dlg: 'antares_talk', label: 'Antares', sit: true },
+      { id: 'antares', model: 'antares', x: -27, z: -17.4, rot: 0, dlg: 'antares_talk', label: 'Antares', sit: true, if: '!flag:l_back & !flag:antares_joined' },
       { id: 'mira_bench', model: 'mira', x: 6, z: 12.4, rot: Math.PI, dlg: null, label: 'Mira', sit: true, if: '!flag:mira_fled', flicker: true },
       { id: 'mira_lp', model: 'mira', x: -24, z: 20, rot: Math.PI, dlg: 'mira_lp', label: 'Mira', if: 'flag:mira_safe', flicker: true },
       { id: 'schamali', model: 'schamali', x: 29.5, z: -17, rot: -Math.PI / 2, dlg: 'schamali_old', label: 'Inspector Zubeneschamali', if: '!flag:omega_open' },

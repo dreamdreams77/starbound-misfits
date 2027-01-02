@@ -157,3 +157,14 @@ test('whoever is with you has something to say about every stranger, once, and t
   }
   none(bad);
 });
+
+test('people at Deneb, Penumbra and Kiln have news when you come back, say it once, and then carry on as usual', async () => {
+  const { DLG_R } = await import('../game/js/data/returns.js'), base = ['met_canopus', 'mira_safe', 'hamal_fixed', 'met_vela', 'vela_done', 'met_nashira', 'alcyone_done'];
+  const ways = [['act2'], ['act2', 'r_chosen', 'saltmarch_restored'], ['act2', 'r_chosen', 'saltmarch_sealed'], ['act2', 'r_chosen', 'saltmarch_restored', 'act3'], ['act2', 'r_chosen', 'saltmarch_sealed', 'act3']], bad = [], spoke = {};
+  for (const flags of [[], ...ways]) for (const crew of [['capella', 'algol', 'mirfak'], ['algol']]) for (const [id, back] of Object.entries(DLG_R)) {
+    const has = new Set([...base, ...flags]), ok = c => !c || c.split('&').every(t => { t = t.trim(); const not = t[0] === '!', [k, v] = t.replace(/^!/, '').split(':'); return (k === 'flag' ? has.has(v) : crew.includes(v)) !== not; });
+    const talk = () => { const out = []; for (const n of back) { if (!ok(n.if)) continue; if (n.t) out.push(n.t); for (const f of n.fx || []) has.add(f[1]); if (n.end) return out; } return out.length ? bad.push(`${id} runs on into the usual lines`) : out; };
+    const first = talk(), again = talk(); if (first.length) (spoke[flags.join()] ||= new Set()).add(id); if (!flags.length && first.length) bad.push(`${id} has news before there is any`); if (again.length) bad.push(`${id} says it twice (${flags})`);
+  }
+  assert.deepEqual(bad, []); for (const w of ways) assert.ok(spoke[w.join()]?.size >= 10, `${w}: only ${spoke[w.join()]?.size} people have anything to say`);
+});
