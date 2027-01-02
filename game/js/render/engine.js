@@ -145,7 +145,7 @@ export function initEngine(canvas, quality) {
   if (!lowfx) E.scene.environment = makeEnv(r);
   E.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
   E.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType })); E.composer.setPixelRatio(r.getPixelRatio());
-  if (lowfx) E.composer.addPass(new RenderPass(E.scene, E.camera));
+  if (lowfx) { E.composer.renderTarget2.samples = 2; E.composer.addPass(new RenderPass(E.scene, E.camera)); } // the buffer the scene is drawn into: nothing else smooths edges on this setting
   else { E.noir = new NoirPass(high ? 4 : 2); E.noir.material.defines = { STEPS: high ? 24 : 14, REFLECT: 1 }; E.composer.addPass(E.noir); }
   if (high) { E.ao = new GTAOPass(E.scene, E.camera, 512, 512); E.ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.1 }); E.ao.blendIntensity = 0.85; const cache = E.ao._visibilityCache; E.ao.overrideVisibility = () => E.scene.traverse(o => { cache.set(o, o.visible); if (o.isPoints || o.isLine || o.isSprite || o.material?.transparent || o.material?.depthWrite === false || o.material?.alphaTest > 0) o.visible = false; }); // smoke, signs and glows cast no contact shadow
   E.composer.addPass(E.ao); }
